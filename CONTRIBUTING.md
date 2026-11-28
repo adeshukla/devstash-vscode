@@ -43,4 +43,4 @@ Each extension folder has a `CLAUDE.md` with its rules, for contributors who use
 
 ## Releases
 
-Each extension is released on its own, from a tag: `stackfizz@v0.2.0`, or `devstack-<name>@v0.2.0` for the others. See `docs/PUBLISHING.md`.
+Each extension is released on its own, from a tag: `stackfizz@v0.2.0`, or `stackfizz-<name>@v0.2.0` for later extensions. See `docs/PUBLISHING.md`.

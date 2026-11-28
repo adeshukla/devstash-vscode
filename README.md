@@ -1,22 +1,27 @@
-# DevStack Suite (working name)
+# devstash VS Code extensions
 
-A suite of free, open-source (MIT) VS Code extensions that replace XAMPP-, Laragon- and Herd-style local servers **inside VS Code**: no Docker required, on Windows, macOS and Linux, with no account and no paid tier.
-
-> **The name "DevStack" can't be the public name.** OpenStack already has a well-known project called DevStack, and a VS Code extension is already marketed as "DevStack". Choose the final name before the first Marketplace release. Read [docs/NAMING.md](docs/NAMING.md) and use `scripts/rename-suite.mjs`.
+Free, open-source (MIT) VS Code extensions that replace XAMPP-, Laragon- and Herd-style local servers **inside VS Code**: no Docker required, on Windows, macOS and Linux, with no account and no paid tier.
 
 ## Folders
 
-| Folder | Extension | Who it's for | Needs | Phase |
-| --- | --- | --- | --- | --- |
-| `00-shared-api` | Shared API package (not published) | The other extensions | – | 1 |
-| `01-core` | Stackfizz | Every user | Nothing | 1 |
-| `02-web-server` | DevStack Web Server | PHP developers (WordPress, Laravel, plain PHP) | Core | 2 |
-| `03-databases` | DevStack Databases | Anyone using a database | Core | 2 |
-| `04-mail-share` | DevStack Mail + Share | Apps that send email, client demos, webhooks | Core | 3 |
-| `05-ai-agents` | DevStack AI Agents | Copilot, Claude and Cursor users | Core (Databases recommended) | 4 |
-| `06-utilities` | DevStack Utilities | Every frontend developer | Nothing (works alone) | Later |
-| `07-container-templates` | DevStack Container Templates | Docker or Podman users | Core + a container engine | Later |
-| `08-theme-fonts` | DevStack Theme + Fonts | Everyone | Nothing | Later |
+| Folder | What it is | Status |
+| --- | --- | --- |
+| [`stackfizz/`](stackfizz) | **Stackfizz**: Live Server with instant reload, phone preview, port manager and Doctor | Pre-release |
+| [`shared-api/`](shared-api) | Shared API types, bundled into the extensions (not published on its own) | v1 |
+
+### Planned extensions
+
+Each gets its own `stackfizz-<name>/` folder when work on it starts. Plans and order: [docs/ROADMAP.md](docs/ROADMAP.md).
+
+| Planned folder | For | Needs |
+| --- | --- | --- |
+| `stackfizz-web-server` | PHP developers (WordPress, Laravel, plain PHP) | Stackfizz |
+| `stackfizz-databases` | Anyone using a database | Stackfizz |
+| `stackfizz-mail-share` | Apps that send email, client demos, webhooks | Stackfizz |
+| `stackfizz-ai-agents` | Copilot, Claude and Cursor users | Stackfizz (Databases recommended) |
+| `stackfizz-utilities` | Every frontend developer | Nothing |
+| `stackfizz-container-templates` | Docker or Podman users | Stackfizz + a container engine |
+| `stackfizz-theme-fonts` | Everyone | Nothing |
 
 Every extension folder has the same layout:
 

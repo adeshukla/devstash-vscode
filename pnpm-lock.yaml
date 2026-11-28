@@ -45,7 +45,7 @@ importers:
         specifier: ^5.1.1
         version: 5.1.1(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2))
 
-  00-shared-api:
+  shared-api:
     devDependencies:
       '@types/node':
         specifier: ^22.20.0
@@ -57,7 +57,7 @@ importers:
         specifier: ^5.1.1
         version: 5.1.1(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2))
 
-  01-core:
+  stackfizz:
     dependencies:
       qrcode:
         specifier: ^1.5.4
@@ -71,7 +71,7 @@ importers:
     devDependencies:
       '@devstack/api':
         specifier: workspace:*
-        version: link:../00-shared-api
+        version: link:../shared-api
       '@types/mocha':
         specifier: ^10.0.10
         version: 10.0.10
@@ -93,168 +93,6 @@ importers:
       '@vscode/test-electron':
         specifier: ^3.1.0
         version: 3.1.0
-      '@vscode/vsce':
-        specifier: ^4.1.1
-        version: 4.1.1
-      esbuild:
-        specifier: ^0.28.2
-        version: 0.28.2
-      typescript:
-        specifier: ~6.0.3
-        version: 6.0.3
-      vitest:
-        specifier: ^5.1.1
-        version: 5.1.1(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2))
-
-  02-web-server:
-    devDependencies:
-      '@devstack/api':
-        specifier: workspace:*
-        version: link:../00-shared-api
-      '@types/node':
-        specifier: ^22.20.0
-        version: 22.20.5
-      '@types/vscode':
-        specifier: 1.105.0
-        version: 1.105.0
-      '@vscode/vsce':
-        specifier: ^4.1.1
-        version: 4.1.1
-      esbuild:
-        specifier: ^0.28.2
-        version: 0.28.2
-      typescript:
-        specifier: ~6.0.3
-        version: 6.0.3
-      vitest:
-        specifier: ^5.1.1
-        version: 5.1.1(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2))
-
-  03-databases:
-    devDependencies:
-      '@devstack/api':
-        specifier: workspace:*
-        version: link:../00-shared-api
-      '@types/node':
-        specifier: ^22.20.0
-        version: 22.20.5
-      '@types/vscode':
-        specifier: 1.105.0
-        version: 1.105.0
-      '@vscode/vsce':
-        specifier: ^4.1.1
-        version: 4.1.1
-      esbuild:
-        specifier: ^0.28.2
-        version: 0.28.2
-      typescript:
-        specifier: ~6.0.3
-        version: 6.0.3
-      vitest:
-        specifier: ^5.1.1
-        version: 5.1.1(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2))
-
-  04-mail-share:
-    devDependencies:
-      '@devstack/api':
-        specifier: workspace:*
-        version: link:../00-shared-api
-      '@types/node':
-        specifier: ^22.20.0
-        version: 22.20.5
-      '@types/vscode':
-        specifier: 1.105.0
-        version: 1.105.0
-      '@vscode/vsce':
-        specifier: ^4.1.1
-        version: 4.1.1
-      esbuild:
-        specifier: ^0.28.2
-        version: 0.28.2
-      typescript:
-        specifier: ~6.0.3
-        version: 6.0.3
-      vitest:
-        specifier: ^5.1.1
-        version: 5.1.1(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2))
-
-  05-ai-agents:
-    devDependencies:
-      '@devstack/api':
-        specifier: workspace:*
-        version: link:../00-shared-api
-      '@types/node':
-        specifier: ^22.20.0
-        version: 22.20.5
-      '@types/vscode':
-        specifier: 1.105.0
-        version: 1.105.0
-      '@vscode/vsce':
-        specifier: ^4.1.1
-        version: 4.1.1
-      esbuild:
-        specifier: ^0.28.2
-        version: 0.28.2
-      typescript:
-        specifier: ~6.0.3
-        version: 6.0.3
-      vitest:
-        specifier: ^5.1.1
-        version: 5.1.1(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2))
-
-  06-utilities:
-    devDependencies:
-      '@types/node':
-        specifier: ^22.20.0
-        version: 22.20.5
-      '@types/vscode':
-        specifier: 1.105.0
-        version: 1.105.0
-      '@vscode/vsce':
-        specifier: ^4.1.1
-        version: 4.1.1
-      esbuild:
-        specifier: ^0.28.2
-        version: 0.28.2
-      typescript:
-        specifier: ~6.0.3
-        version: 6.0.3
-      vitest:
-        specifier: ^5.1.1
-        version: 5.1.1(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2))
-
-  07-container-templates:
-    devDependencies:
-      '@devstack/api':
-        specifier: workspace:*
-        version: link:../00-shared-api
-      '@types/node':
-        specifier: ^22.20.0
-        version: 22.20.5
-      '@types/vscode':
-        specifier: 1.105.0
-        version: 1.105.0
-      '@vscode/vsce':
-        specifier: ^4.1.1
-        version: 4.1.1
-      esbuild:
-        specifier: ^0.28.2
-        version: 0.28.2
-      typescript:
-        specifier: ~6.0.3
-        version: 6.0.3
-      vitest:
-        specifier: ^5.1.1
-        version: 5.1.1(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2))
-
-  08-theme-fonts:
-    devDependencies:
-      '@types/node':
-        specifier: ^22.20.0
-        version: 22.20.5
-      '@types/vscode':
-        specifier: 1.105.0
-        version: 1.105.0
       '@vscode/vsce':
         specifier: ^4.1.1
         version: 4.1.1

@@ -7,7 +7,7 @@ on:
   push:
     tags:
       - "stackfizz@v*"
-      - "devstack-*@v*"
+      - "stackfizz-*@v*"
 
 permissions:
   contents: read

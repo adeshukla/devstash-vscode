@@ -10,7 +10,7 @@ if (!wanted) {
 }
 
 for (const dir of readdirSync(".", { withFileTypes: true })) {
-  if (!dir.isDirectory() || !/^\d\d-/.test(dir.name)) continue;
+  if (!dir.isDirectory() || dir.name.startsWith(".") || dir.name === "node_modules") continue;
   const file = join(dir.name, "package.json");
   if (!existsSync(file)) continue;
   const pkg = JSON.parse(readFileSync(file, "utf8"));

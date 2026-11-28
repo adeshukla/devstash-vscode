@@ -36,7 +36,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
 ## Core API v1 (contract)
 
-Defined in `00-shared-api/src/index.ts`. Summary:
+Defined in `shared-api/src/index.ts`. Summary:
 
 | Member | Purpose |
 | --- | --- |

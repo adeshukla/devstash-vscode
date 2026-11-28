@@ -6,19 +6,19 @@ Status values: Planned · In progress · Pre-release · Released · Paused
 
 | Extension | Status | Version | Next milestone | Blocked by |
 | --- | --- | --- | --- | --- |
-| 00-shared-api | Done for v1 | 1.0.0 | – | – |
-| 01-core (Stackfizz) | Code done (v0.1–v0.4); installed + 8 integration tests pass in VS Code 1.145.2 | 0.0.1 | Manual checks (F5, phone, screen readers, WSL/SSH, languages), README GIFs | Publisher account + homepage page (before publish). Public repo: github.com/adeshukla/devstash-vscode |
-| 02-web-server | Planned | 0.0.1 | v0.1: PHP + Caddy on Windows | Core v0.1 |
-| 03-databases | Planned | 0.0.1 | v0.1: MariaDB + DB viewer | Core v0.1 |
-| 04-mail-share | Planned | 0.0.1 | v0.1: Mailpit inbox | Core v0.2 |
-| 05-ai-agents | Planned | 0.0.1 | v0.1: read-only MCP server | Databases v0.2 |
-| 06-utilities | Planned | 0.0.1 | v0.1: minify/unminify + whitespace | – |
-| 07-container-templates | Planned | 0.0.1 | v0.1: compose templates | Core v0.2 |
-| 08-theme-fonts | Planned | 0.0.1 | v0.1: dark + light theme | – |
+| shared-api | Done for v1 | 1.0.0 | – | – |
+| stackfizz | Code done (v0.1–v0.4); installed + 8 integration tests pass in VS Code 1.145.2 | 0.0.1 | Manual checks (F5, phone, screen readers, WSL/SSH, languages), README GIFs | Publisher account + homepage page (before publish). |
+| stackfizz-web-server | Planned | 0.0.1 | v0.1: PHP + Caddy on Windows | Core v0.1 |
+| stackfizz-databases | Planned | 0.0.1 | v0.1: MariaDB + DB viewer | Core v0.1 |
+| stackfizz-mail-share | Planned | 0.0.1 | v0.1: Mailpit inbox | Core v0.2 |
+| stackfizz-ai-agents | Planned | 0.0.1 | v0.1: read-only MCP server | Databases v0.2 |
+| stackfizz-utilities | Planned | 0.0.1 | v0.1: minify/unminify + whitespace | – |
+| stackfizz-container-templates | Planned | 0.0.1 | v0.1: compose templates | Core v0.2 |
+| stackfizz-theme-fonts | Planned | 0.0.1 | v0.1: dark + light theme | – |
 
 ## Suite-level to-dos
-- [ ] Choose the final suite name (docs/NAMING.md) and run `node scripts/rename-suite.mjs`
-- [ ] Create the GitHub repo (public, MIT) and push this folder
+- [x] Name: Stackfizz; later extensions are `stackfizz-<name>`. Planned extensions aren't in the repo until work starts
+- [x] Public repo: github.com/adeshukla/devstash-vscode
 - [ ] Create the Marketplace publisher `devstash` and an Open VSX namespace
 - [ ] Turn on 2FA for GitHub, Microsoft and Eclipse accounts
 - [ ] Set up Trusted Publishing (docs/PUBLISHING.md)
