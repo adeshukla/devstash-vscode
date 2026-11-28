@@ -8,4 +8,4 @@
 - O Modo Restrito, que impede os serviços de iniciar
 - Outras extensões de prévia que fazem o mesmo trabalho
 
-Outras extensões do DevStack adicionam suas próprias verificações. Cada item explica o problema em palavras simples; escolha um marcado com seta para aplicar a correção.
+Outras extensões do Stackfizz adicionam suas próprias verificações. Cada item explica o problema em palavras simples; escolha um marcado com seta para aplicar a correção.

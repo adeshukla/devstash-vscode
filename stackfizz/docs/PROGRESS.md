@@ -67,6 +67,12 @@
 - [x] Licensing: all bundled code MIT (qrcode, pngjs, dijkstrajs, ws, zod); full texts generated into `dist/THIRD-PARTY-NOTICES.txt` on production builds and shipped in the VSIX
 - [x] Performance: activation 20-45 ms, bundle 187 KB minified (budget 500 KB), watcher only while Live Server runs, no work on startup unless `.stackfizz.json` exists or the view opens
 
+## Final fixes before publish (2026-11-28)
+- [x] Port owner: accept `127.0.0.1:0` as a listening socket (newer Windows); unit test added
+- [x] Leftover "DevStack" words in the ports list, dashboard and walkthrough (8 languages)
+- [x] Smoke test: reports SKIP when Windows leaves a fresh listener out of its port table (seen on build 26300 with netstat and Get-NetTCPConnection alike); a wrong owner still fails
+- [x] Integration tests: 8 passing in VS Code 1.105.0 and in the user's VS Code 1.148.0; VSIX installed
+
 ## Next session: start here
 1. `pnpm install` at the repo root (see CONTRIBUTING.md).
 2. Open `stackfizz` in VS Code, press **F5**, open any folder with an `index.html` in the new window, click **Start** in the Stackfizz dashboard.

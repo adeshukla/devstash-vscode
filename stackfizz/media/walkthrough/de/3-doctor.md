@@ -8,4 +8,4 @@
 - Den eingeschränkten Modus, der den Start von Diensten verhindert
 - Andere Vorschau-Erweiterungen, die dieselbe Aufgabe übernehmen
 
-Andere DevStack-Erweiterungen bringen eigene Prüfungen mit. Jeder Befund erklärt das Problem in einfachen Worten; wähle einen Eintrag mit Pfeil, um seine Lösung auszuführen.
+Andere Stackfizz-Erweiterungen bringen eigene Prüfungen mit. Jeder Befund erklärt das Problem in einfachen Worten; wähle einen Eintrag mit Pfeil, um seine Lösung auszuführen.

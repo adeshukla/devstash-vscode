@@ -8,4 +8,4 @@
 - Restricted Mode, which stops services from starting
 - Other preview extensions that compete for the same job
 
-Other DevStack extensions add their own checks. Each finding explains what's wrong in plain words; pick one marked with an arrow to run its fix.
+Other Stackfizz extensions add their own checks. Each finding explains what's wrong in plain words; pick one marked with an arrow to run its fix.

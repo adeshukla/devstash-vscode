@@ -10,15 +10,15 @@ export const commonPorts = (): ReadonlyArray<[number, string]> => [
   [443, "HTTPS"],
   [3000, t("Node / React dev servers")],
   [3306, "MySQL / MariaDB"],
-  [3307, "DevStack MariaDB"],
+  [3307, "MySQL / MariaDB"],
   [5173, "Vite"],
   [5432, "PostgreSQL"],
-  [5433, "DevStack PostgreSQL"],
+  [5433, "PostgreSQL"],
   [5500, t("Live Server (other extension)")],
   [5510, "Stackfizz Live Server"],
   [6379, "Redis / Valkey"],
   [8000, t("PHP / Python dev servers")],
-  [8080, "DevStack Web Server"],
+  [8080, "HTTP"],
   [8025, t("Mail catcher")],
 ];
 

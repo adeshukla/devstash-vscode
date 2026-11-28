@@ -8,4 +8,4 @@
 - El modo restringido, que impide iniciar servicios
 - Otras extensiones de vista previa que hacen lo mismo
 
-Otras extensiones de DevStack añaden sus propias comprobaciones. Cada resultado explica el problema con palabras claras; elige uno marcado con una flecha para aplicar su solución.
+Otras extensiones de Stackfizz añaden sus propias comprobaciones. Cada resultado explica el problema con palabras claras; elige uno marcado con una flecha para aplicar su solución.

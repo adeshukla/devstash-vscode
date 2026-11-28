@@ -44,6 +44,11 @@ describe("parseNetstatPid", () => {
     expect(parseNetstatPid(NETSTAT_EN, 5510)).toBe(9012);
     expect(parseNetstatPid(NETSTAT_EN, 3306)).toBe(5520);
   });
+  it("accepts the loopback foreign address newer Windows builds print", () => {
+    const out = "  TCP    127.0.0.1:5510         127.0.0.1:0            LISTENING       4242\n  TCP    127.0.0.1:5511         127.0.0.1:0            LISTENING       0";
+    expect(parseNetstatPid(out, 5510)).toBe(4242);
+    expect(parseNetstatPid(out, 5511)).toBeUndefined();
+  });
   it("ignores client connections, UDP and unknown ports", () => {
     expect(parseNetstatPid(NETSTAT_EN, 61000)).toBeUndefined();
     expect(parseNetstatPid(NETSTAT_EN, 5353)).toBeUndefined();

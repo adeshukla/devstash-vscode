@@ -12,7 +12,8 @@ import { t } from "./i18n";
 
 /**
  * Parses `netstat -ano` output. Works on localized Windows too, because it doesn't rely on the
- * translated "LISTENING" word: a listening socket has a wildcard foreign address (0.0.0.0:0 / [::]:0 / *:*).
+ * translated "LISTENING" word: a listening socket has foreign port 0 (0.0.0.0:0, [::]:0, and on newer
+ * Windows builds 127.0.0.1:0) or *:*. A real connection never has foreign port 0.
  */
 export function parseNetstatPid(output: string, port: number): number | undefined {
   for (const line of output.split(/\r?\n/)) {
@@ -22,7 +23,7 @@ export function parseNetstatPid(output: string, port: number): number | undefine
     const foreign = cols[2]!;
     const pid = Number(cols[cols.length - 1]);
     const localPort = Number(local.slice(local.lastIndexOf(":") + 1));
-    const listening = /^(0\.0\.0\.0:0|\[::\]:0|\*:\*)$/.test(foreign);
+    const listening = /:0$|^\*:\*$/.test(foreign);
     if (listening && localPort === port && Number.isInteger(pid) && pid > 0) return pid;
   }
   return undefined;

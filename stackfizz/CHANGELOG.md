@@ -10,6 +10,10 @@ All notable changes to this extension are listed here. Versions with an odd mino
 ### Changed
 - The extension is now called **Stackfizz** (ID `devstash.stackfizz`). Its commands are under "Stackfizz:" in the Command Palette. Command and setting IDs are now `stackfizz.*`, and the project file is `.stackfizz.json`.
 - Sister-extension suggestions and "Add More Extensions" are hidden until one of them is on the Marketplace.
+- Show Ports in Use labels ports by what usually runs there (no more "DevStack" names), and the walkthrough and dashboard call add-ons "Stackfizz extensions".
+
+### Fixed
+- Show Ports in Use and Doctor name the program holding a port on newer Windows builds, which print listening ports as 127.0.0.1:0.
 
 ### Added
 - Live Server: serves the open folder at http://localhost:5510, reloads the browser on save, and swaps CSS without a full reload.
