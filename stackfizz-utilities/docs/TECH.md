@@ -22,7 +22,7 @@ See `../docs/TECH-STACK.md`. Summary: TypeScript 6 (strict), esbuild bundle (`di
 | Library | Use |
 | --- | --- |
 | esbuild-wasm 0.28.2 | JS and CSS minify/unminify (v0.1). Browser entry bundled, `dist/esbuild.wasm` loaded in-process on first use (PROGRESS.md, spike) |
-| prettier + @prettier/plugin-php | Format (v0.2) |
+| prettier 3.10.1 + @prettier/plugin-php 0.26.0 | One-click Format (v0.2). Bundled into `dist/format.js`, loaded with `createRequire` on the first format. The language map lives in `lib/languages.ts` so the main bundle doesn't pull Prettier in |
 
 Keep `esbuild-wasm` pinned to the same version as the `esbuild` dev dependency, so unit tests match what ships.
 
@@ -37,6 +37,8 @@ All downloads go through Core's runtime manager and manifest (HTTPS, host allowl
 ## Commands
 | Command ID | Title |
 | --- | --- |
+| `devstack.util.format` | Stackfizz: Format Document (selection or whole file; editor title + status bar) |
+| `devstack.util.toggleFormatOnSave` | Stackfizz: Toggle Format On Save |
 | `devstack.util.minify` | Stackfizz: Minify |
 | `devstack.util.unminify` | Stackfizz: Unminify (Beautify) |
 | `devstack.util.cleanWhitespace` | Stackfizz: Clean Up Whitespace |
@@ -45,6 +47,11 @@ All downloads go through Core's runtime manager and manifest (HTTPS, host allowl
 ## Settings
 | Setting | Type | Default | Meaning |
 | --- | --- | --- | --- |
+| `devstack.util.formatOnSave` | boolean | `false` | Format supported files on manual save. |
+| `devstack.util.printWidth` | number | `80` | Prettier printWidth. |
+| `devstack.util.singleQuote` | boolean | `false` | Prettier singleQuote. |
+| `devstack.util.semicolons` | boolean | `true` | Prettier semi. |
+| `devstack.util.trailingCommas` | `all` / `es5` / `none` | `all` | Prettier trailingComma. |
 | `devstack.util.maxFileSizeMB` | number | `5` | Largest text the tools will process, to keep the editor responsive. |
 | `devstack.util.collapseBlankLines` | number | `1` | Maximum consecutive blank lines kept by Clean Up Whitespace. |
 
@@ -54,12 +61,12 @@ All downloads go through Core's runtime manager and manifest (HTTPS, host allowl
 - Manual: `../docs/TESTING.md` first-run script.
 
 ## Performance budget
-Lazy activation only (10 ms measured). `dist/extension.js` under 300 KB (73 KB in production). `esbuild.wasm` (14 MB, 3.7 MB compressed) is compiled on the first minify (~50 ms), then a 100 KB file takes ~50 ms.
+Activation on `onStartupFinished` (8.6 ms), so the status bar button and formatter are ready. `dist/extension.js` under 300 KB (78 KB in production); `dist/format.js` (Prettier, 2.6 MB) loads on the first format (~70 ms). `esbuild.wasm` (14 MB, 3.7 MB compressed) is compiled on the first minify (~50 ms), then a 100 KB file takes ~50 ms.
 
 ## Known limits
-- JS/CSS unminify always uses 2-space indentation (esbuild's printer) and drops comments other than `/*! legal */` ones. Prettier in v0.2 fixes both.
+- JS/CSS **unminify** always uses 2-space indentation (esbuild's printer) and drops comments other than `/*! legal */` ones. **Format** keeps comments and follows the editor indent.
+- An existing `.prettierrc` is not read yet; Format uses the Stackfizz settings.
 - Minify of TypeScript, SCSS, Less and HTML: not in v0.1.
 - A VS Code document has a single line ending, so Normalize Line Endings always applies to the whole file.
 
 ## Open questions / spikes
-- Bundle size of Prettier + PHP plugin

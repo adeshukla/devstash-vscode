@@ -1,10 +1,20 @@
 {
-  "description": "Minifiez et déminifiez JSON, JavaScript et CSS, et nettoyez les espaces et fins de ligne. Sur une sélection ou tout le fichier, hors ligne.",
+  "description": "Formatage du code en un clic : JavaScript, TypeScript, CSS, HTML, JSON, Markdown, YAML, PHP et plus, avec minification, déminification et nettoyage des espaces. Aucun fichier de configuration. Fonctionne hors ligne.",
   "command.minify": "Minifier",
   "command.unminify": "Déminifier (embellir)",
   "command.cleanWhitespace": "Nettoyer les espaces",
   "command.normalizeEol": "Uniformiser les fins de ligne",
   "config.title": "Stackfizz Minify & Format",
   "config.maxFileSizeMB": "Taille maximale du texte (en Mo) traité par les outils, pour que l'éditeur reste réactif.",
-  "config.collapseBlankLines": "Nombre maximal de lignes vides consécutives conservées par **Nettoyer les espaces**. `0` supprime toutes les lignes vides."
+  "config.collapseBlankLines": "Nombre maximal de lignes vides consécutives conservées par **Nettoyer les espaces**. `0` supprime toutes les lignes vides.",
+  "command.format": "Mettre en forme le document",
+  "command.toggleFormatOnSave": "Activer/désactiver la mise en forme à l'enregistrement",
+  "config.formatOnSave": "Met en forme les fichiers pris en charge à chaque enregistrement (Ctrl+S). Utilise Stackfizz même si un autre formateur est celui par défaut.",
+  "config.printWidth": "Renvoie à la ligne au-delà de ce nombre de caractères.",
+  "config.singleQuote": "Utiliser des guillemets 'simples' plutôt que \"doubles\" en JavaScript et TypeScript.",
+  "config.semicolons": "Terminer les instructions par un point-virgule en JavaScript et TypeScript.",
+  "config.trailingCommas": "Ajouter une virgule après le dernier élément des listes et objets sur plusieurs lignes.",
+  "config.trailingCommas.all": "Partout où c'est possible (recommandé)",
+  "config.trailingCommas.es5": "Seulement là où l'ancien JavaScript (ES5) l'autorise",
+  "config.trailingCommas.none": "Jamais"
 }

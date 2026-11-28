@@ -2,9 +2,9 @@
 
 | Field | Value |
 | --- | --- |
-| Status | v0.1 code done; manual checks open |
+| Status | v0.1 done; v0.2 formatting done (encoders, other languages open) |
 | Current version | 0.0.1 (v0.1 work in progress) |
-| Working on | v0.1: Release: core tools |
+| Working on | v0.2: one-click formatting (user feedback after testing v0.1) |
 | Blocked by | – |
 | Last updated | 2026-11-29 |
 
@@ -28,6 +28,19 @@
 - [ ] Integration tests on macOS and Linux (CI runs them on the next push)
 - [ ] Native-speaker review of the 7 translations
 
+## v0.2 tasks
+- [x] Prettier 3.10 bundled with its PHP plugin: JS, TS, JSX/TSX, JSON/JSONC/JSON5, CSS, SCSS, Less, HTML, Vue, Markdown, MDX, YAML, GraphQL, PHP. Other files get a whitespace cleanup, so one click always does something
+- [x] One-click **Format**: editor title button, status bar item (shows when format on save is on), Command Palette, right-click submenu. Selection or whole file, one undo step, one minimal edit so the cursor stays put
+- [x] Registered as a VS Code formatter (Format Document, Format Selection, editor.formatOnSave)
+- [x] Own **Format On Save** switch (setting + toggle command); manual saves only, like VS Code's
+- [x] Settings in the Settings UI: print width, single quotes, semicolons, trailing commas. Indent comes from the editor (detected per file)
+- [x] Activation moved to `onStartupFinished` so the status bar button and Shift+Alt+F work before any command runs (8.6 ms)
+- [x] Tests: 46 unit, 27 integration (format per language, selection, settings, format on save). Passed on Windows 11 in VS Code 1.105 with the dev and production bundles
+- [ ] Manual check: status bar button, editor title button, format on save in a real project
+- [ ] Honour an existing `.prettierrc` / `.editorconfig` (teams that already use Prettier)
+- [ ] Encoders + JWT decode
+- [ ] Python and other non-Prettier languages (decision open: tools on PATH vs bundled WASM)
+
 ## Decision log
 | Date | Decision | Why |
 | --- | --- | --- |
@@ -40,6 +53,10 @@
 | 2026-11-29 | Line endings change through a `WorkspaceEdit` | `editor.edit(e => e.setEndOfLine())` couldn't be undone with Ctrl+Z in VS Code 1.105 (it runs before the undo stop) |
 | 2026-11-29 | JS/CSS unminify ships in v0.1 through esbuild | Same code path as minify with `minify: false`; Prettier (v0.2) adds HTML and the editor indent |
 | 2026-11-29 | Prettier-style formatting, more languages and their settings stay in v0.2 | Keeps v0.1 small; the Prettier bundle-size spike comes first |
+| 2026-11-29 | v0.2 formatting started right after v0.1 testing | Testing showed the right-click tools were hard to use; one-click Prettier-style formatting was wanted |
+| 2026-11-29 | Prettier in its own bundle (`dist/format.js`), loaded on the first format | Startup bundle stays 78 KB; activation 8.6 ms |
+| 2026-11-29 | Left out Prettier's flow, acorn, meriyah, angular and glimmer plugins, and the XML plugin | Babel and TypeScript parse all JS; flow alone is 1.8 MB. XML pulls in extra dependencies; add on request |
+| 2026-11-29 | Our own format-on-save switch instead of changing `editor.defaultFormatter` | One checkbox, no JSON settings, and it doesn't fight other formatters the user has set up |
 
 ## Spike findings
 
@@ -59,6 +76,24 @@
 How it's wired: `esbuild-wasm/lib/browser.js` is bundled with `define: { self: "globalThis" }` (scoped to our bundle, so no global is touched), and `esbuild.wasm` is copied to `dist/`. It is compiled on the first minify, not on activation.
 
 lightningcss had the same split (native `.node` addon per platform vs a 15.8 MB WASM build that loads in-process). It was dropped; see the decision log.
+
+### Prettier bundle size (2026-11-29, Prettier 3.10.1, plugin-php 0.26.0)
+
+| Plugin | Size | Compressed |
+| --- | --- | --- |
+| standalone | 85 KB | 28 KB |
+| babel + estree | 541 KB | 144 KB |
+| typescript | 904 KB | 214 KB |
+| postcss (CSS/SCSS/Less) | 165 KB | 48 KB |
+| html (HTML/Vue) | 173 KB | 52 KB |
+| markdown | 297 KB | 96 KB |
+| yaml + graphql | 184 KB | 55 KB |
+| php | 183 KB | 46 KB |
+| **dist/format.js (minified, all of the above)** | **2.6 MB** | **0.71 MB** |
+
+Speed: loading every plugin 68 ms (once per session); formatting a small file 1–9 ms per language; a 100 KB JavaScript file 150 ms.
+
+**Gate "bundle under 2 MB":** met for the VSIX growth (+0.71 MB compressed) and the startup bundle (78 KB). The lazily loaded `format.js` is 2.6 MB on disk; dropping TypeScript support would bring it to about 1.7 MB.
 
 ## Release history
 | Version | Date | Channel | Notes |

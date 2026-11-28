@@ -1,10 +1,20 @@
 {
-  "description": "压缩和还原 JSON、JavaScript 与 CSS，并清理空白和换行符。可用于选中内容或整个文件，完全离线。",
+  "description": "一键格式化代码：JavaScript、TypeScript、CSS、HTML、JSON、Markdown、YAML、PHP 等，并提供压缩、还原和空白清理工具。无需配置文件，完全离线。",
   "command.minify": "压缩 (Minify)",
   "command.unminify": "还原格式 (Unminify)",
   "command.cleanWhitespace": "清理空白",
   "command.normalizeEol": "统一换行符",
   "config.title": "Stackfizz Minify & Format",
   "config.maxFileSizeMB": "工具可处理的最大文本大小（MB），以保持编辑器流畅。",
-  "config.collapseBlankLines": "**清理空白** 保留的最多连续空行数。`0` 会删除所有空行。"
+  "config.collapseBlankLines": "**清理空白** 保留的最多连续空行数。`0` 会删除所有空行。",
+  "command.format": "格式化文档",
+  "command.toggleFormatOnSave": "切换保存时格式化",
+  "config.formatOnSave": "每次保存 (Ctrl+S) 时格式化支持的文件。即使默认格式化程序是别的扩展，也会使用 Stackfizz。",
+  "config.printWidth": "超过此字符数的行会自动换行。",
+  "config.singleQuote": "在 JavaScript 和 TypeScript 中使用 '单引号' 而不是 \"双引号\"。",
+  "config.semicolons": "在 JavaScript 和 TypeScript 中用分号结束语句。",
+  "config.trailingCommas": "在多行列表和对象的最后一项后添加逗号。",
+  "config.trailingCommas.all": "尽可能添加（推荐）",
+  "config.trailingCommas.es5": "仅在旧版 JavaScript (ES5) 允许的位置",
+  "config.trailingCommas.none": "从不"
 }

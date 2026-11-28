@@ -12,7 +12,7 @@ Status values: Planned · In progress · Pre-release · Released · Paused
 | stackfizz-databases | Planned | 0.0.1 | v0.1: MariaDB + DB viewer | Core v0.1 |
 | stackfizz-mail-share | Planned | 0.0.1 | v0.1: Mailpit inbox | Core v0.2 |
 | stackfizz-ai-agents | Planned | 0.0.1 | v0.1: read-only MCP server | Databases v0.2 |
-| stackfizz-utilities (Stackfizz Minify & Format) | v0.1 code done; 26 unit + 18 integration tests pass in VS Code 1.105; VSIX builds and installs | 0.0.1 | Manual F5 check, then v0.2 (Prettier bundle-size spike first) | Publisher account (before publish) |
+| stackfizz-utilities (Stackfizz Minify & Format) | v0.1 done; v0.2 one-click Prettier formatting done (46 unit + 27 integration tests pass in VS Code 1.105) | 0.0.1 | Manual check of the Format button and format on save; then encoders, .prettierrc | Publisher account (before publish) |
 | stackfizz-container-templates | Planned | 0.0.1 | v0.1: compose templates | Core v0.2 |
 | stackfizz-theme-fonts | Planned | 0.0.1 | v0.1: dark + light theme | – |
 

@@ -16,7 +16,7 @@ Versions follow the suite rule: **odd minor = pre-release, even minor = release*
 
 ## v0.2: Release: unminify + encoders + format
 
-- [ ] Bundle Prettier + PHP plugin
+- [x] Bundle Prettier + PHP plugin (one-click Format, format on save, formatter provider)
 - [ ] Encoders + JWT decode
 - [ ] Ruff download for Python
 
@@ -37,5 +37,5 @@ Versions follow the suite rule: **odd minor = pre-release, even minor = release*
 **Exit gate:** ROADMAP 1.0 criteria
 
 ## Spikes to do first (half a day each, write findings in PROGRESS.md)
-- [ ] Bundle size of Prettier + PHP plugin
+- [x] Bundle size of Prettier + PHP plugin (0.71 MB compressed, lazy-loaded; see PROGRESS.md)
 - [x] esbuild native binary inside a VSIX vs the WASM build (WASM, in-process)

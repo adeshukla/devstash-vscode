@@ -1,4 +1,4 @@
-// Bundles the extension into dist/extension.js. Usage: node esbuild.mjs [--production] [--watch]
+// Bundles the extension into dist/extension.js and dist/format.js. Usage: node esbuild.mjs [--production] [--watch]
 import * as esbuild from "esbuild";
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -12,12 +12,13 @@ mkdirSync("dist", { recursive: true });
 copyFileSync(createRequire(import.meta.url).resolve("esbuild-wasm/esbuild.wasm"), "dist/esbuild.wasm");
 
 const ctx = await esbuild.context({
-  entryPoints: ["src/extension.ts"],
+  // format.js holds Prettier and is loaded on the first format, so startup only parses extension.js.
+  entryPoints: { extension: "src/extension.ts", format: "src/lib/format.ts" },
   bundle: true,
   format: "cjs",
   platform: "node",
   target: "node22",
-  outfile: "dist/extension.js",
+  outdir: "dist",
   external: ["vscode"],
   define: { self: "__stackfizzGlobal" },
   banner: { js: "var __stackfizzGlobal = globalThis;" },
@@ -44,7 +45,7 @@ function writeNotices(metafile) {
     const m = /^(.*node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(?:@[^\\/]+[\\/])?[^\\/]+)/.exec(input);
     if (m) dirs.add(realpathSync(m[1]));
   }
-  const parts = ["Third-party software bundled into Stackfizz Minify & Format (dist/extension.js, dist/esbuild.wasm).\n"];
+  const parts = ["Third-party software bundled into Stackfizz Minify & Format (dist/extension.js, dist/format.js, dist/esbuild.wasm).\n"];
   for (const dir of [...dirs].sort()) {
     const pkg = JSON.parse(readFileSync(`${dir}/package.json`, "utf8"));
     const file = readdirSync(dir).find((f) => /^(licen[cs]e|copying)(\.|$)/i.test(f));

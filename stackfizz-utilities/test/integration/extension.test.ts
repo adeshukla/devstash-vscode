@@ -1,5 +1,7 @@
 /// <reference types="mocha" />
 import * as assert from "node:assert/strict";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import * as vscode from "vscode";
 
 const ID = "devstash.stackfizz-utilities";
@@ -83,6 +85,60 @@ suite("Stackfizz Minify & Format in VS Code", () => {
       assert.equal(editor.document.getText(), big);
     } finally {
       await config.update("maxFileSizeMB", undefined, vscode.ConfigurationTarget.Global);
+    }
+  });
+
+  // [language, input, expected with a 4-space editor]
+  const formatCases: Array<[string, string, string]> = [
+    ["javascript", "const a={b:1}\nfunction f( x ){return x+1}", "const a = { b: 1 };\nfunction f(x) {\n    return x + 1;\n}\n"],
+    ["typescript", "let a:number=1", "let a: number = 1;\n"],
+    ["css", "a{color:red}", "a {\n    color: red;\n}\n"],
+    ["html", "<ul><li>a</li></ul>", "<ul>\n    <li>a</li>\n</ul>\n"],
+    ["markdown", "#  Title\n* a", "# Title\n\n- a\n"],
+    ["plaintext", "a  \n\n\n\nb", "a\n\nb\n"],
+  ];
+  for (const [language, input, expected] of formatCases) {
+    test(`format a whole ${language} file in one click, one undo`, async () => {
+      await check(await open(language, input), "devstack.util.format", expected);
+    });
+  }
+
+  test("format only the selected statement", async () => {
+    const editor = await open("javascript", "const a={b:1}\nconst c={d:2}\n");
+    editor.selection = new vscode.Selection(1, 0, 1, 13);
+    await check(editor, "devstack.util.format", "const a={b:1}\nconst c = { d: 2 };\n");
+  });
+
+  test("follows the quote and semicolon settings", async () => {
+    const config = vscode.workspace.getConfiguration("devstack.util");
+    await config.update("singleQuote", true, vscode.ConfigurationTarget.Global);
+    await config.update("semicolons", false, vscode.ConfigurationTarget.Global);
+    try {
+      await check(await open("javascript", 'let a = "x";'), "devstack.util.format", "let a = 'x'\n");
+    } finally {
+      await config.update("singleQuote", undefined, vscode.ConfigurationTarget.Global);
+      await config.update("semicolons", undefined, vscode.ConfigurationTarget.Global);
+    }
+  });
+
+  test("format on save, when switched on", async () => {
+    const file = vscode.Uri.file(join(tmpdir(), `stackfizz-${Date.now()}.css`));
+    await vscode.workspace.fs.writeFile(file, new TextEncoder().encode(""));
+    const config = vscode.workspace.getConfiguration("devstack.util");
+    try {
+      const editor = await vscode.window.showTextDocument(file);
+      const type = async (text: string) => {
+        await editor.edit((b) => b.replace(new vscode.Range(0, 0, editor.document.lineCount, 0), text));
+        await editor.document.save();
+        return editor.document.getText().replace(/\r\n/g, "\n");
+      };
+      assert.equal(await type("a{color:red}"), "a{color:red}", "off by default");
+      await vscode.commands.executeCommand("devstack.util.toggleFormatOnSave");
+      assert.equal(vscode.workspace.getConfiguration("devstack.util").get("formatOnSave"), true); // a fresh read; config is a snapshot
+      assert.equal(await type("b{color:red}"), "b {\n    color: red;\n}\n");
+    } finally {
+      await config.update("formatOnSave", undefined, vscode.ConfigurationTarget.Global);
+      await vscode.workspace.fs.delete(file);
     }
   });
 

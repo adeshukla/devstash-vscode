@@ -8,5 +8,12 @@
   "The file changed while it was being processed. Nothing was replaced; run the command again.": "処理中にファイルが変更されました。何も置き換えていません。もう一度コマンドを実行してください。",
   "This works on JSON, JavaScript, JSX and CSS. For other files, select text that is valid JSON.": "JSON・JavaScript・JSX・CSS で使えます。ほかのファイルでは、有効な JSON のテキストを選択してください。",
   "Line {0}: {1}": "{0} 行目: {1}",
-  "Couldn't process this text: {0}": "このテキストを処理できませんでした: {0}"
+  "Couldn't process this text: {0}": "このテキストを処理できませんでした: {0}",
+  "Format on save is on.": "保存時のフォーマットはオンです。",
+  "Format on save is off.": "保存時のフォーマットはオフです。",
+  "Stackfizz Format": "Stackfizz フォーマット",
+  "Format · on save": "フォーマット · 保存時",
+  "Format": "フォーマット",
+  "Format this file. Format on save is on.": "このファイルをフォーマットします。保存時のフォーマットはオンです。",
+  "Format this file. Format on save is off.": "このファイルをフォーマットします。保存時のフォーマットはオフです。"
 }

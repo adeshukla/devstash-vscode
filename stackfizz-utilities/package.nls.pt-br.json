@@ -1,10 +1,20 @@
 {
-  "description": "Minifique e desminifique JSON, JavaScript e CSS, e limpe espaços e finais de linha. Em uma seleção ou no arquivo inteiro, offline.",
+  "description": "Formatação de código com um clique: JavaScript, TypeScript, CSS, HTML, JSON, Markdown, YAML, PHP e mais, além de minificar, desminificar e limpar espaços. Sem arquivos de configuração. Funciona offline.",
   "command.minify": "Minificar",
   "command.unminify": "Desminificar (embelezar)",
   "command.cleanWhitespace": "Limpar espaços em branco",
   "command.normalizeEol": "Padronizar finais de linha",
   "config.title": "Stackfizz Minify & Format",
   "config.maxFileSizeMB": "Tamanho máximo de texto (em MB) que as ferramentas processam, para manter o editor responsivo.",
-  "config.collapseBlankLines": "Máximo de linhas em branco seguidas que **Limpar espaços em branco** mantém. `0` remove todas as linhas em branco."
+  "config.collapseBlankLines": "Máximo de linhas em branco seguidas que **Limpar espaços em branco** mantém. `0` remove todas as linhas em branco.",
+  "command.format": "Formatar documento",
+  "command.toggleFormatOnSave": "Ativar/desativar formatação ao salvar",
+  "config.formatOnSave": "Formata os arquivos compatíveis sempre que você salva (Ctrl+S). Usa o Stackfizz mesmo que outro formatador seja o padrão.",
+  "config.printWidth": "Quebra linhas com mais que este número de caracteres.",
+  "config.singleQuote": "Usar aspas 'simples' em vez de \"duplas\" em JavaScript e TypeScript.",
+  "config.semicolons": "Terminar instruções com ponto e vírgula em JavaScript e TypeScript.",
+  "config.trailingCommas": "Adicionar uma vírgula após o último item de listas e objetos com várias linhas.",
+  "config.trailingCommas.all": "Sempre que possível (recomendado)",
+  "config.trailingCommas.es5": "Só onde o JavaScript antigo (ES5) permite",
+  "config.trailingCommas.none": "Nunca"
 }

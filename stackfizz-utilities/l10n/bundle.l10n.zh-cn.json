@@ -8,5 +8,12 @@
   "The file changed while it was being processed. Nothing was replaced; run the command again.": "处理期间文件发生了变化。未替换任何内容，请重新运行命令。",
   "This works on JSON, JavaScript, JSX and CSS. For other files, select text that is valid JSON.": "支持 JSON、JavaScript、JSX 和 CSS。在其他文件中，请选中有效的 JSON 文本。",
   "Line {0}: {1}": "第 {0} 行：{1}",
-  "Couldn't process this text: {0}": "无法处理此文本：{0}"
+  "Couldn't process this text: {0}": "无法处理此文本：{0}",
+  "Format on save is on.": "保存时格式化已开启。",
+  "Format on save is off.": "保存时格式化已关闭。",
+  "Stackfizz Format": "Stackfizz 格式化",
+  "Format · on save": "格式化 · 保存时",
+  "Format": "格式化",
+  "Format this file. Format on save is on.": "格式化此文件。保存时格式化已开启。",
+  "Format this file. Format on save is off.": "格式化此文件。保存时格式化已关闭。"
 }

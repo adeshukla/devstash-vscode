@@ -26,14 +26,20 @@
     "Other"
   ],
   "keywords": [
+    "format",
+    "formatter",
+    "beautify",
     "minify",
     "unminify",
-    "beautify",
-    "whitespace",
     "json",
     "css",
     "javascript",
-    "line endings"
+    "typescript",
+    "html",
+    "markdown",
+    "yaml",
+    "php",
+    "whitespace"
   ],
   "galleryBanner": {
     "color": "#14161B",
@@ -49,9 +55,22 @@
     },
     "virtualWorkspaces": true
   },
-  "activationEvents": [],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "contributes": {
     "commands": [
+      {
+        "command": "devstack.util.format",
+        "title": "%command.format%",
+        "category": "Stackfizz",
+        "icon": "$(code)"
+      },
+      {
+        "command": "devstack.util.toggleFormatOnSave",
+        "title": "%command.toggleFormatOnSave%",
+        "category": "Stackfizz"
+      },
       {
         "command": "devstack.util.minify",
         "title": "%command.minify%",
@@ -80,13 +99,57 @@
           "type": "number",
           "default": 5,
           "minimum": 1,
-          "markdownDescription": "%config.maxFileSizeMB%"
+          "markdownDescription": "%config.maxFileSizeMB%",
+          "order": 7
         },
         "devstack.util.collapseBlankLines": {
           "type": "number",
           "default": 1,
           "minimum": 0,
-          "markdownDescription": "%config.collapseBlankLines%"
+          "markdownDescription": "%config.collapseBlankLines%",
+          "order": 6
+        },
+        "devstack.util.formatOnSave": {
+          "type": "boolean",
+          "default": false,
+          "order": 1,
+          "markdownDescription": "%config.formatOnSave%"
+        },
+        "devstack.util.printWidth": {
+          "type": "number",
+          "default": 80,
+          "minimum": 40,
+          "maximum": 240,
+          "order": 2,
+          "markdownDescription": "%config.printWidth%"
+        },
+        "devstack.util.singleQuote": {
+          "type": "boolean",
+          "default": false,
+          "order": 3,
+          "markdownDescription": "%config.singleQuote%"
+        },
+        "devstack.util.semicolons": {
+          "type": "boolean",
+          "default": true,
+          "order": 4,
+          "markdownDescription": "%config.semicolons%"
+        },
+        "devstack.util.trailingCommas": {
+          "type": "string",
+          "enum": [
+            "all",
+            "es5",
+            "none"
+          ],
+          "enumDescriptions": [
+            "%config.trailingCommas.all%",
+            "%config.trailingCommas.es5%",
+            "%config.trailingCommas.none%"
+          ],
+          "default": "all",
+          "order": 5,
+          "markdownDescription": "%config.trailingCommas%"
         }
       }
     },
@@ -106,6 +169,14 @@
       ],
       "devstack.util.submenu": [
         {
+          "command": "devstack.util.format",
+          "group": "0_format@1"
+        },
+        {
+          "command": "devstack.util.toggleFormatOnSave",
+          "group": "0_format@2"
+        },
+        {
           "command": "devstack.util.minify",
           "group": "1_tools@1"
         },
@@ -124,6 +195,13 @@
       ],
       "commandPalette": [
         {
+          "command": "devstack.util.format",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "devstack.util.toggleFormatOnSave"
+        },
+        {
           "command": "devstack.util.minify",
           "when": "editorIsOpen && !editorReadonly"
         },
@@ -139,6 +217,13 @@
           "command": "devstack.util.normalizeEol",
           "when": "editorIsOpen && !editorReadonly"
         }
+      ],
+      "editor/title": [
+        {
+          "command": "devstack.util.format",
+          "when": "!editorReadonly && resourceScheme != output",
+          "group": "navigation@90"
+        }
       ]
     }
   },
@@ -153,7 +238,9 @@
     "test:integration": "node esbuild.mjs && node scripts/build-integration.mjs && vscode-test"
   },
   "dependencies": {
-    "esbuild-wasm": "0.28.2"
+    "@prettier/plugin-php": "0.26.0",
+    "esbuild-wasm": "0.28.2",
+    "prettier": "3.10.1"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",

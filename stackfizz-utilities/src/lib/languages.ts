@@ -1,0 +1,20 @@
+/** VS Code language ID → Prettier parser. Kept apart from format.ts so the extension can read it without loading Prettier. */
+export const PARSERS: Record<string, string> = {
+  javascript: "babel",
+  javascriptreact: "babel",
+  typescript: "typescript",
+  typescriptreact: "typescript",
+  json: "json",
+  jsonc: "jsonc",
+  json5: "json5",
+  css: "css",
+  scss: "scss",
+  less: "less",
+  html: "html",
+  vue: "vue",
+  markdown: "markdown",
+  mdx: "mdx",
+  yaml: "yaml",
+  graphql: "graphql",
+  php: "php",
+};

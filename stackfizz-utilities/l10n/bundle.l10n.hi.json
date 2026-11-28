@@ -8,5 +8,12 @@
   "The file changed while it was being processed. Nothing was replaced; run the command again.": "प्रोसेस होते समय फ़ाइल बदल गई। कुछ भी नहीं बदला गया; कमांड फिर से चलाएँ।",
   "This works on JSON, JavaScript, JSX and CSS. For other files, select text that is valid JSON.": "यह JSON, JavaScript, JSX और CSS पर काम करता है। दूसरी फ़ाइलों में ऐसा टेक्स्ट चुनें जो सही JSON हो।",
   "Line {0}: {1}": "लाइन {0}: {1}",
-  "Couldn't process this text: {0}": "यह टेक्स्ट प्रोसेस नहीं हो सका: {0}"
+  "Couldn't process this text: {0}": "यह टेक्स्ट प्रोसेस नहीं हो सका: {0}",
+  "Format on save is on.": "सेव करने पर फ़ॉर्मैट चालू है।",
+  "Format on save is off.": "सेव करने पर फ़ॉर्मैट बंद है।",
+  "Stackfizz Format": "Stackfizz फ़ॉर्मैट",
+  "Format · on save": "फ़ॉर्मैट · सेव पर",
+  "Format": "फ़ॉर्मैट",
+  "Format this file. Format on save is on.": "यह फ़ाइल फ़ॉर्मैट करें। सेव करने पर फ़ॉर्मैट चालू है।",
+  "Format this file. Format on save is off.": "यह फ़ाइल फ़ॉर्मैट करें। सेव करने पर फ़ॉर्मैट बंद है।"
 }

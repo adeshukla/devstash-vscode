@@ -2,6 +2,7 @@
 
 Production dependencies bundled into the extensions:
 
+- @prettier/plugin-php (0.26.0): MIT
 - ansi-regex (5.0.1): MIT
 - ansi-styles (4.3.0): MIT
 - camelcase (5.3.1): MIT
@@ -13,12 +14,14 @@ Production dependencies bundled into the extensions:
 - esbuild-wasm (0.28.2): MIT
 - find-up (4.1.0): MIT
 - is-fullwidth-code-point (3.0.0): MIT
+- linguist-languages (9.5.0): MIT
 - locate-path (5.0.0): MIT
 - p-limit (2.3.0): MIT
 - p-locate (4.1.0): MIT
 - p-try (2.2.0): MIT
 - path-exists (4.0.0): MIT
 - pngjs (5.0.0): MIT
+- prettier (3.10.1): MIT
 - qrcode (1.5.4): MIT
 - require-directory (2.1.1): MIT
 - string-width (4.2.3): MIT
@@ -34,3 +37,4 @@ Production dependencies bundled into the extensions:
 - which-module (2.0.1): ISC
 - y18n (4.0.3): ISC
 - yargs-parser (18.1.3): ISC
+- php-parser (3.7.0): BSD-3-Clause

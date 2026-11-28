@@ -8,5 +8,12 @@
   "The file changed while it was being processed. Nothing was replaced; run the command again.": "O arquivo mudou durante o processamento. Nada foi substituído; execute o comando de novo.",
   "This works on JSON, JavaScript, JSX and CSS. For other files, select text that is valid JSON.": "Funciona com JSON, JavaScript, JSX e CSS. Em outros arquivos, selecione um texto que seja JSON válido.",
   "Line {0}: {1}": "Linha {0}: {1}",
-  "Couldn't process this text: {0}": "Não foi possível processar este texto: {0}"
+  "Couldn't process this text: {0}": "Não foi possível processar este texto: {0}",
+  "Format on save is on.": "A formatação ao salvar está ativada.",
+  "Format on save is off.": "A formatação ao salvar está desativada.",
+  "Stackfizz Format": "Formatação do Stackfizz",
+  "Format · on save": "Formatar · ao salvar",
+  "Format": "Formatar",
+  "Format this file. Format on save is on.": "Formatar este arquivo. A formatação ao salvar está ativada.",
+  "Format this file. Format on save is off.": "Formatar este arquivo. A formatação ao salvar está desativada."
 }

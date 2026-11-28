@@ -1,10 +1,20 @@
 {
-  "description": "JSON, JavaScript और CSS को मिनिफ़ाई और अनमिनिफ़ाई करें, और खाली जगह व लाइन एंडिंग साफ़ करें। चुने हुए टेक्स्ट या पूरी फ़ाइल पर, ऑफ़लाइन।",
+  "description": "एक क्लिक में कोड फ़ॉर्मैट करें: JavaScript, TypeScript, CSS, HTML, JSON, Markdown, YAML, PHP और भी, साथ में मिनिफ़ाई, अनमिनिफ़ाई और खाली जगह के टूल। किसी कॉन्फ़िग फ़ाइल की ज़रूरत नहीं। ऑफ़लाइन काम करता है।",
   "command.minify": "मिनिफ़ाई करें",
   "command.unminify": "अनमिनिफ़ाई करें (सुंदर बनाएँ)",
   "command.cleanWhitespace": "खाली जगह साफ़ करें",
   "command.normalizeEol": "लाइन एंडिंग एक जैसी करें",
   "config.title": "Stackfizz Minify & Format",
   "config.maxFileSizeMB": "टूल ज़्यादा से ज़्यादा कितना बड़ा टेक्स्ट (MB में) प्रोसेस करेंगे, ताकि एडिटर तेज़ बना रहे।",
-  "config.collapseBlankLines": "**खाली जगह साफ़ करें** लगातार ज़्यादा से ज़्यादा कितनी खाली लाइनें रखेगा। `0` सभी खाली लाइनें हटा देता है।"
+  "config.collapseBlankLines": "**खाली जगह साफ़ करें** लगातार ज़्यादा से ज़्यादा कितनी खाली लाइनें रखेगा। `0` सभी खाली लाइनें हटा देता है।",
+  "command.format": "डॉक्यूमेंट फ़ॉर्मैट करें",
+  "command.toggleFormatOnSave": "सेव करने पर फ़ॉर्मैट चालू/बंद करें",
+  "config.formatOnSave": "हर बार सेव (Ctrl+S) करने पर समर्थित फ़ाइलें फ़ॉर्मैट करें। कोई दूसरा फ़ॉर्मैटर डिफ़ॉल्ट हो तब भी Stackfizz इस्तेमाल होता है।",
+  "config.printWidth": "इतने अक्षरों से लंबी लाइनों को अगली लाइन में ले जाएँ।",
+  "config.singleQuote": "JavaScript और TypeScript में \"डबल\" की जगह 'सिंगल' कोट इस्तेमाल करें।",
+  "config.semicolons": "JavaScript और TypeScript में स्टेटमेंट के अंत में सेमीकोलन लगाएँ।",
+  "config.trailingCommas": "कई लाइनों वाली लिस्ट और ऑब्जेक्ट में आख़िरी आइटम के बाद कॉमा लगाएँ।",
+  "config.trailingCommas.all": "जहाँ भी संभव हो (सुझाया गया)",
+  "config.trailingCommas.es5": "सिर्फ़ जहाँ पुराना JavaScript (ES5) अनुमति दे",
+  "config.trailingCommas.none": "कभी नहीं"
 }

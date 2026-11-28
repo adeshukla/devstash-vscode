@@ -4,6 +4,10 @@ All notable changes to this extension are listed here. Versions with an odd mino
 
 ## [Unreleased]
 ### Added
+- One-click **Format**: a button in the editor title bar and the status bar. Formats JavaScript, TypeScript, JSX/TSX, JSON, CSS, SCSS, Less, HTML, Vue, Markdown, YAML, GraphQL and PHP (Prettier, bundled); other files get a whitespace cleanup. Works on the selection too.
+- **Format on save** switch (command, setting, and shown in the status bar).
+- Works as a regular VS Code formatter for Format Document (Shift+Alt+F) and Format Selection.
+- Settings for line width, quotes, semicolons and trailing commas in the Settings UI; indentation follows the editor.
 - Minify JSON, JavaScript, JSX and CSS; unminify them again. JSON unminify follows the editor's tab size.
 - Clean Up Whitespace (trailing spaces, extra blank lines) and Normalize Line Endings (LF or CRLF).
 - Works on the selection (or several) or the whole file; one Ctrl+Z undoes it.

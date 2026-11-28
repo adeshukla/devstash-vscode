@@ -1,7 +1,8 @@
 # Allowlist: only these files go into the VSIX (keeps secrets, sources and tests out).
 **
 !dist/extension.js
-!dist/extension.js.LEGAL.txt
+!dist/format.js
+!dist/*.LEGAL.txt
 !dist/esbuild.wasm
 !dist/THIRD-PARTY-NOTICES.txt
 !package.json
