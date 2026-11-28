@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dev-tools:
+        dependency-type: development
+    ignore:
+      # Keep @types/vscode in step with engines.vscode (see docs/TECH-STACK.md).
+      - dependency-name: "@types/vscode"
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly

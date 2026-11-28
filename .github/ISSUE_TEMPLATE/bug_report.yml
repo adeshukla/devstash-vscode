@@ -1,0 +1,35 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: dropdown
+    id: extension
+    attributes:
+      label: Extension
+      options: [Core, Web Server, Databases, Mail + Share, AI Agents, Utilities, Container Templates, Theme + Fonts]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Extension version }
+    validations: { required: true }
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options: [Windows, macOS (Apple Silicon), macOS (Intel), Linux]
+    validations: { required: true }
+  - type: input
+    id: editor
+    attributes: { label: Editor and version, placeholder: "VS Code 1.146 / Cursor 3.7" }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to reproduce }
+    validations: { required: true }
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Doctor output
+      description: Run "DevStack: Run Doctor" and paste the result. Remove any secrets first.
+  - type: markdown
+    attributes:
+      value: "Security problem? Don't file it here. See SECURITY.md."

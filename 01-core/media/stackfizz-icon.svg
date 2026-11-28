@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <!-- Stackfizz Marketplace icon (option A, picked 2026-11-28): three service slabs + reload bubbles. Source for stackfizz-icon.png -->
+  <rect width="128" height="128" rx="28" fill="#0F5C55"/>
+  <rect x="22" y="94" width="84" height="16" rx="6" fill="#F3E9D2" opacity=".5"/>
+  <rect x="22" y="73" width="84" height="16" rx="6" fill="#F3E9D2" opacity=".78"/>
+  <rect x="22" y="52" width="84" height="16" rx="6" fill="#F3E9D2"/>
+  <circle cx="46" cy="36" r="7" fill="#F2A541"/>
+  <circle cx="68" cy="24" r="5" fill="#F2A541"/>
+  <circle cx="86" cy="36" r="4" fill="#F2A541"/>
+</svg>

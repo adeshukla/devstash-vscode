@@ -1,0 +1,117 @@
+{
+  "name": "DevStack Day",
+  "type": "light",
+  "colors": {
+    "editor.background": "#FBFAF7",
+    "editor.foreground": "#22262E",
+    "editorLineNumber.foreground": "#8A8F99",
+    "editorLineNumber.activeForeground": "#22262E",
+    "editor.selectionBackground": "#D7E3F4",
+    "editor.lineHighlightBackground": "#F2F0EA",
+    "editorCursor.foreground": "#0E7C70",
+    "sideBar.background": "#F4F2EC",
+    "activityBar.background": "#F4F2EC",
+    "statusBar.background": "#F4F2EC",
+    "statusBar.foreground": "#22262E",
+    "titleBar.activeBackground": "#F4F2EC",
+    "panel.background": "#F4F2EC",
+    "focusBorder": "#0E7C70",
+    "button.background": "#0E7C70",
+    "button.foreground": "#FFFFFF",
+    "textLink.foreground": "#1F5FA8"
+  },
+  "tokenColors": [
+    {
+      "name": "Comment",
+      "scope": [
+        "comment",
+        "punctuation.definition.comment"
+      ],
+      "settings": {
+        "foreground": "#626A78",
+        "fontStyle": "italic"
+      }
+    },
+    {
+      "name": "Keyword",
+      "scope": [
+        "keyword",
+        "storage.type",
+        "storage.modifier"
+      ],
+      "settings": {
+        "foreground": "#9A4F00"
+      }
+    },
+    {
+      "name": "String",
+      "scope": [
+        "string",
+        "string.quoted"
+      ],
+      "settings": {
+        "foreground": "#3B6F1C"
+      }
+    },
+    {
+      "name": "Number",
+      "scope": [
+        "constant.numeric",
+        "constant.language"
+      ],
+      "settings": {
+        "foreground": "#B0362B"
+      }
+    },
+    {
+      "name": "Function",
+      "scope": [
+        "entity.name.function",
+        "support.function"
+      ],
+      "settings": {
+        "foreground": "#1F5FA8"
+      }
+    },
+    {
+      "name": "Type",
+      "scope": [
+        "entity.name.type",
+        "entity.name.class",
+        "support.type",
+        "support.class"
+      ],
+      "settings": {
+        "foreground": "#0B6E63"
+      }
+    },
+    {
+      "name": "Variable",
+      "scope": [
+        "variable",
+        "meta.definition.variable"
+      ],
+      "settings": {
+        "foreground": "#22262E"
+      }
+    },
+    {
+      "name": "Tag",
+      "scope": [
+        "entity.name.tag"
+      ],
+      "settings": {
+        "foreground": "#9A4F00"
+      }
+    },
+    {
+      "name": "Attribute",
+      "scope": [
+        "entity.other.attribute-name"
+      ],
+      "settings": {
+        "foreground": "#7A3FB5"
+      }
+    }
+  ]
+}

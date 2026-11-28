@@ -1,0 +1,18 @@
+packages:
+  - "00-shared-api"
+  - "01-core"
+  - "02-web-server"
+  - "03-databases"
+  - "04-mail-share"
+  - "05-ai-agents"
+  - "06-utilities"
+  - "07-container-templates"
+  - "08-theme-fonts"
+
+# Supply-chain protection: don't install package versions published less than 1 day ago.
+minimumReleaseAge: 1440
+
+# Only these packages may run install scripts (everything else is blocked).
+allowBuilds:
+  esbuild: true
+  "@vscode/vsce-sign": true

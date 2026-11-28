@@ -1,0 +1,44 @@
+# Changelog
+
+All notable changes to this extension are listed here. Versions with an odd minor number (0.1.x, 0.3.x) are pre-releases.
+
+## [Unreleased]
+### Security
+- Live Server: folder redirects can no longer point to another site, and only pages it serves can listen for reloads.
+- Show Ports in Use runs Windows' own netstat and tasklist by full path.
+
+### Changed
+- The extension is now called **Stackfizz** (ID `devstash.stackfizz`). Its commands are under "Stackfizz:" in the Command Palette. Command and setting IDs are now `stackfizz.*`, and the project file is `.stackfizz.json`.
+- Sister-extension suggestions and "Add More Extensions" are hidden until one of them is on the Marketplace.
+
+### Added
+- Live Server: serves the open folder at http://localhost:5510, reloads the browser on save, and swaps CSS without a full reload.
+- Phone preview: turn on LAN access for the session and scan a QR code with your phone.
+- Extension icon.
+- THIRD-PARTY-NOTICES.txt with the licenses of the bundled libraries.
+- Preview from anywhere: a private link through VS Code's built-in port forwarding, for phones on mobile data or another network.
+- Dashboard: see every service, start and stop it, open Live Server, and reach tools in one place.
+- Show Ports in Use: see which program holds common development ports, with a plain explanation.
+- Create .stackfizz.json with autocomplete and validation.
+- Get Started walkthrough.
+- Doctor: checks Workspace Trust, disk space, synced folders (OneDrive, Dropbox), conflicting preview extensions, taken ports and every service's own checks. Pick a finding to run its fix.
+- Start All / Stop All, in the Command Palette and the dashboard. Services stop when VS Code closes.
+- Leftover services: if VS Code crashed, DevStack offers to stop services from the last session that still hold ports.
+- Runtime manager for other DevStack extensions: shows size and license before the first download, with progress and Cancel.
+- Remove Downloaded Runtimes: shows how much space runtimes use and frees it.
+- Dashboard shows the project type and suggests DevStack extensions that would help.
+- Translations of every message, command and setting in Spanish, Portuguese (Brazil), Chinese (Simplified), Japanese, German, French and Hindi. They follow VS Code's display language.
+- **Stackfizz: Language** setting: use DevStack in any of these languages whatever VS Code's own language is. This is how to get Hindi, since VS Code has no Hindi language pack. It switches instantly.
+
+### Changed
+- Dashboard keeps keyboard focus where it was when a service starts or stops, and screen readers hear one short status message instead of the whole list.
+- Doctor shows each finding's severity as a word, not only an icon.
+- Doctor and project detection also work in Remote-SSH and WSL folders.
+- Unpacking a large runtime no longer freezes VS Code.
+- The Get Started walkthrough describes what DevStack really does, in every supported language.
+- Download and unpack errors are shorter, plainer and translated.
+
+### Security
+- Live Server never serves hidden files such as `.env` or `.git`, blocks path traversal, and rejects requests from other host names.
+- Services can't start in Restricted Mode (untrusted folders).
+- Runtime downloads: HTTPS from allowlisted hosts only (checked on every redirect), exact size and pinned SHA-256 verified before unpacking, archives with links, absolute paths or `..` refused.

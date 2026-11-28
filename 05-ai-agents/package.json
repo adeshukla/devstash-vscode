@@ -1,0 +1,114 @@
+{
+  "name": "devstack-ai-agents",
+  "displayName": "DevStack AI Agents",
+  "description": "Give AI coding assistants safe, read-only context about your local services, database schema, logs and emails through MCP.",
+  "version": "0.0.1",
+  "publisher": "devstash",
+  "author": {
+    "name": "Adesh Shukla"
+  },
+  "license": "MIT",
+  "homepage": "https://devstash.me",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adeshukla/devstash-vscode",
+    "directory": "05-ai-agents"
+  },
+  "bugs": {
+    "url": "https://github.com/adeshukla/devstash-vscode/issues"
+  },
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "keywords": [
+    "mcp",
+    "model context protocol",
+    "ai agent",
+    "database schema",
+    "local development",
+    "context"
+  ],
+  "galleryBanner": {
+    "color": "#14161B",
+    "theme": "dark"
+  },
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "devstash.stackfizz"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In Restricted Mode you can browse the dashboard, but services can't be started."
+    },
+    "virtualWorkspaces": false
+  },
+  "activationEvents": [
+    "onView:stackfizz.dashboard",
+    "workspaceContains:.stackfizz.json"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "devstack.ai.status",
+        "title": "Show AI Context Server Status",
+        "category": "DevStack"
+      },
+      {
+        "command": "devstack.ai.copyConfig",
+        "title": "Copy MCP Config for Other Editors",
+        "category": "DevStack"
+      },
+      {
+        "command": "devstack.ai.toggleActions",
+        "title": "Allow AI Actions (This Session)",
+        "category": "DevStack"
+      },
+      {
+        "command": "devstack.ai.cloneDbForWorktree",
+        "title": "Create Database for This Worktree",
+        "category": "DevStack"
+      }
+    ],
+    "configuration": {
+      "title": "DevStack AI Agents",
+      "properties": {
+        "devstack.ai.allowActions": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Let AI assistants request actions (each still needs your confirmation)."
+        },
+        "devstack.ai.exposeEmails": {
+          "type": "string",
+          "default": "subjects",
+          "markdownDescription": "What AI can read from the inbox: off, subjects, or full."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "node esbuild.mjs --production",
+    "build": "node esbuild.mjs",
+    "build:prod": "node esbuild.mjs --production",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@devstack/api": "workspace:*",
+    "@types/node": "^22.20.0",
+    "@types/vscode": "1.105.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.1"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "name": "devstack-container-templates",
+  "displayName": "DevStack Container Templates",
+  "description": "Ready-made compose templates for PHP, CMS, Laravel and Node + PostgreSQL stacks, run from the DevStack dashboard with your existing container engine.",
+  "version": "0.0.1",
+  "publisher": "devstash",
+  "author": {
+    "name": "Adesh Shukla"
+  },
+  "license": "MIT",
+  "homepage": "https://devstash.me",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adeshukla/devstash-vscode",
+    "directory": "07-container-templates"
+  },
+  "bugs": {
+    "url": "https://github.com/adeshukla/devstash-vscode/issues"
+  },
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "compose",
+    "containers",
+    "podman",
+    "templates",
+    "devcontainer",
+    "local development"
+  ],
+  "galleryBanner": {
+    "color": "#14161B",
+    "theme": "dark"
+  },
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "devstash.stackfizz"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In Restricted Mode you can browse the dashboard, but services can't be started."
+    },
+    "virtualWorkspaces": false
+  },
+  "activationEvents": [
+    "onView:stackfizz.dashboard",
+    "workspaceContains:.stackfizz.json"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "devstack.containers.newFromTemplate",
+        "title": "New Stack from Template\u2026",
+        "category": "DevStack"
+      },
+      {
+        "command": "devstack.containers.up",
+        "title": "Start Stack",
+        "category": "DevStack"
+      },
+      {
+        "command": "devstack.containers.down",
+        "title": "Stop Stack",
+        "category": "DevStack"
+      },
+      {
+        "command": "devstack.containers.logs",
+        "title": "Show Stack Logs",
+        "category": "DevStack"
+      },
+      {
+        "command": "devstack.containers.shell",
+        "title": "Open Shell in Container\u2026",
+        "category": "DevStack"
+      }
+    ],
+    "configuration": {
+      "title": "DevStack Container Templates",
+      "properties": {
+        "devstack.containers.engine": {
+          "type": "string",
+          "default": "auto",
+          "markdownDescription": "Container engine: auto, docker or podman."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "node esbuild.mjs --production",
+    "build": "node esbuild.mjs",
+    "build:prod": "node esbuild.mjs --production",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@devstack/api": "workspace:*",
+    "@types/node": "^22.20.0",
+    "@types/vscode": "1.105.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.1"
+  }
+}

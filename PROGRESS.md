@@ -1,0 +1,41 @@
+# Suite progress board
+
+Update this table when an extension changes status. Details live in each extension's `docs/PROGRESS.md`.
+
+Status values: Planned · In progress · Pre-release · Released · Paused
+
+| Extension | Status | Version | Next milestone | Blocked by |
+| --- | --- | --- | --- | --- |
+| 00-shared-api | Done for v1 | 1.0.0 | – | – |
+| 01-core (Stackfizz) | Code done (v0.1–v0.4); installed + 8 integration tests pass in VS Code 1.145.2 | 0.0.1 | Manual checks (F5, phone, screen readers, WSL/SSH, languages), README GIFs | GitHub repo URL + publisher (before publish) |
+| 02-web-server | Planned | 0.0.1 | v0.1: PHP + Caddy on Windows | Core v0.1 |
+| 03-databases | Planned | 0.0.1 | v0.1: MariaDB + DB viewer | Core v0.1 |
+| 04-mail-share | Planned | 0.0.1 | v0.1: Mailpit inbox | Core v0.2 |
+| 05-ai-agents | Planned | 0.0.1 | v0.1: read-only MCP server | Databases v0.2 |
+| 06-utilities | Planned | 0.0.1 | v0.1: minify/unminify + whitespace | – |
+| 07-container-templates | Planned | 0.0.1 | v0.1: compose templates | Core v0.2 |
+| 08-theme-fonts | Planned | 0.0.1 | v0.1: dark + light theme | – |
+
+## Suite-level to-dos
+- [ ] Choose the final suite name (docs/NAMING.md) and run `node scripts/rename-suite.mjs`
+- [ ] Create the GitHub repo (public, MIT) and push this folder
+- [ ] Create the Marketplace publisher `devstash` and an Open VSX namespace
+- [ ] Turn on 2FA for GitHub, Microsoft and Eclipse accounts
+- [ ] Set up Trusted Publishing (docs/PUBLISHING.md)
+- [ ] Publish a privacy page on devstash.me ("we collect nothing")
+- [ ] Phase 0 validation: landing page + community posts (docs/ROADMAP.md)
+
+## Decision log
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-11-25 | Monorepo with pnpm workspaces | One install, shared tooling, one CI |
+| 2026-11-25 | `engines.vscode` ^1.105.0 | Cursor's extension API is 1.105.1; a higher engine blocks Cursor users |
+| 2026-11-25 | Valkey/Garnet instead of Redis binaries | Redis 8 is RSALv2/SSPLv1/AGPLv3; Valkey is BSD, Garnet is MIT |
+| 2026-11-25 | `*.localhost` domains by default | Browsers resolve them to 127.0.0.1, so no hosts-file edit and no admin rights |
+| 2026-11-25 | No "Docker" or "WordPress" in names | Trademark policies |
+| 2026-11-25 | Static Live Server lives in Core | Core is useful on its own from day one |
+| 2026-11-25 | Caddy is the default web server | One official binary per OS; Nginx has no official macOS build |
+| 2026-11-25 | AI Agents needs only Core; Databases optional | Services and logs are useful without a database |
+| 2026-11-26 | `zod/mini` in Core | Keeps Core under its 500 KB bundle budget (now 181 KB) |
+| 2026-11-27 | Core ships 8 languages (en, es, pt-br, zh-cn, ja, de, fr, hi) | Follows VS Code's display language; a test keeps every language complete |
+| 2026-11-27 | Core is named **Stackfizz** (ID `stackfizz`); the suite keeps its working name | Name was free on Marketplace, Open VSX, npm and GitHub (stackfizz.com is parked by someone else; .dev/.io/.app were free). Setting and command IDs stay `devstack.*`, shared by the whole suite |

@@ -1,0 +1,23 @@
+{
+  "name": "@devstack/api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Typed contract between DevStack Core and the other DevStack extensions. Bundled, never published.",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p . --noEmit",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.1"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "manifestVersion": 1,
+  "notes": "Every runtime the suite may download. Only entries here can be downloaded. Fill sha256 from the official checksum file and re-verify by downloading yourself. See docs/TECH.md and ../docs/LEGAL-COMPLIANCE.md.",
+  "allowedHosts": [
+    "windows.php.net",
+    "dl.static-php.dev",
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+    "nginx.org",
+    "archive.mariadb.org",
+    "getcomposer.org"
+  ],
+  "runtimes": [
+    {
+      "name": "example-runtime",
+      "version": "0.0.0",
+      "platform": "win32-x64",
+      "url": "https://github.com/OWNER/REPO/releases/download/v0.0.0/example.zip",
+      "sha256": "REPLACE_WITH_REAL_SHA256",
+      "sizeBytes": 0,
+      "archive": "zip",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "disabled": true
+    }
+  ]
+}

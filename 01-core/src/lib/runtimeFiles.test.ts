@@ -1,0 +1,303 @@
+import { describe, expect, it } from "vitest";
+import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { deflateRawSync, gzipSync } from "node:zlib";
+import { downloadVerified } from "./download";
+import { extractArchive, readTarGz, readZip } from "./extract";
+import { currentPlatform, findEntry, isAllowedUrl, parseManifest, type Manifest } from "./manifest";
+
+// ---------------------------------------------------------------------------
+// Test archive builders
+// ---------------------------------------------------------------------------
+
+interface ZipItem {
+  name: string;
+  data?: string;
+  deflate?: boolean;
+  unixMode?: number;
+  encrypted?: boolean;
+}
+
+function makeZip(items: ZipItem[]): Buffer {
+  const locals: Buffer[] = [];
+  const central: Buffer[] = [];
+  let offset = 0;
+  for (const item of items) {
+    const name = Buffer.from(item.name);
+    const raw = Buffer.from(item.data ?? "");
+    const body = item.deflate ? deflateRawSync(raw) : raw;
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(item.encrypted ? 1 : 0, 6);
+    local.writeUInt16LE(item.deflate ? 8 : 0, 8);
+    local.writeUInt32LE(body.length, 18);
+    local.writeUInt32LE(raw.length, 22);
+    local.writeUInt16LE(name.length, 26);
+    locals.push(local, name, body);
+
+    const cd = Buffer.alloc(46);
+    cd.writeUInt32LE(0x02014b50, 0);
+    cd.writeUInt16LE(item.unixMode === undefined ? 20 : (3 << 8) | 20, 4);
+    cd.writeUInt16LE(item.encrypted ? 1 : 0, 8);
+    cd.writeUInt16LE(item.deflate ? 8 : 0, 10);
+    cd.writeUInt32LE(body.length, 20);
+    cd.writeUInt32LE(raw.length, 24);
+    cd.writeUInt16LE(name.length, 28);
+    cd.writeUInt32LE(((item.unixMode ?? 0) << 16) >>> 0, 38);
+    cd.writeUInt32LE(offset, 42);
+    central.push(cd, name);
+    offset += 30 + name.length + body.length;
+  }
+  const cdBuf = Buffer.concat(central);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(items.length, 8);
+  eocd.writeUInt16LE(items.length, 10);
+  eocd.writeUInt32LE(cdBuf.length, 12);
+  eocd.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, cdBuf, eocd]);
+}
+
+function tarHeader(name: string, type: string, size: number, mode = 0o644): Buffer {
+  const h = Buffer.alloc(512);
+  h.write(name, 0, 100);
+  h.write(mode.toString(8).padStart(7, "0"), 100);
+  h.write(size.toString(8).padStart(11, "0"), 124);
+  h.write(type, 156);
+  h.write("ustar", 257);
+  return h;
+}
+
+function makeTarGz(items: Array<{ name: string; type?: string; data?: string; mode?: number }>): Buffer {
+  const parts: Buffer[] = [];
+  for (const item of items) {
+    const data = Buffer.from(item.data ?? "");
+    parts.push(tarHeader(item.name, item.type ?? "0", data.length, item.mode), data, Buffer.alloc((512 - (data.length % 512)) % 512));
+  }
+  parts.push(Buffer.alloc(1024));
+  return gzipSync(Buffer.concat(parts));
+}
+
+// ---------------------------------------------------------------------------
+
+const manifest: Manifest = parseManifest({
+  manifestVersion: 1,
+  allowedHosts: ["github.com", "objects.githubusercontent.com"],
+  runtimes: [
+    {
+      name: "tool",
+      version: "1.0.0",
+      platform: "linux-x64",
+      url: "https://github.com/o/r/releases/download/v1/tool.zip",
+      sha256: "a".repeat(64),
+      sizeBytes: 10,
+      archive: "zip",
+      license: "MIT",
+      licenseUrl: "https://opensource.org/license/mit",
+    },
+    {
+      name: "evil",
+      version: "1.0.0",
+      platform: "linux-x64",
+      url: "http://github.com/x.zip",
+      sha256: "a".repeat(64),
+      sizeBytes: 10,
+      archive: "zip",
+      license: "MIT",
+      licenseUrl: "https://x",
+    },
+  ],
+});
+
+describe("manifest", () => {
+  it("parses the shipped manifest", async () => {
+    const json: unknown = JSON.parse(await readFile(join(__dirname, "../../runtimes/manifest.json"), "utf8"));
+    expect(parseManifest(json).manifestVersion).toBe(1);
+  });
+
+  it("rejects unknown keys and bad names", () => {
+    expect(() => parseManifest({ manifestVersion: 1, allowedHosts: [], runtimes: [], extra: 1 })).toThrow();
+    expect(() =>
+      parseManifest({ manifestVersion: 1, allowedHosts: [], runtimes: [{ ...manifest.runtimes[0], name: "../x" }] }),
+    ).toThrow();
+  });
+
+  it("allows only HTTPS on listed hosts", () => {
+    const hosts = ["github.com"];
+    expect(isAllowedUrl("https://github.com/a", hosts)).toBe(true);
+    expect(isAllowedUrl("http://github.com/a", hosts)).toBe(false);
+    expect(isAllowedUrl("https://evil.com/a", hosts)).toBe(false);
+    expect(isAllowedUrl("https://github.com.evil.com/a", hosts)).toBe(false);
+    expect(isAllowedUrl("https://user@github.com/a", hosts)).toBe(false);
+    expect(isAllowedUrl("https://github.com:8443/a", hosts)).toBe(false);
+    expect(isAllowedUrl("not a url", hosts)).toBe(false);
+  });
+
+  it("finds entries and refuses unsafe ones", () => {
+    expect(findEntry(manifest, { name: "tool", version: "1.0.0" }, "linux-x64").archive).toBe("zip");
+    expect(() => findEntry(manifest, { name: "tool", version: "1.0.0" }, "win32-x64")).toThrow(/isn't in/);
+    expect(() => findEntry(manifest, { name: "tool", version: "2" }, "linux-x64")).toThrow(/isn't in/);
+    expect(() => findEntry(manifest, { name: "evil", version: "1.0.0" }, "linux-x64")).toThrow(/host/);
+    expect(() => findEntry(manifest, { name: "tool", version: "1.0.0" }, undefined)).toThrow(/isn't available/);
+  });
+
+  it("maps the current platform", () => {
+    expect(currentPlatform("win32", "x64")).toBe("win32-x64");
+    expect(currentPlatform("freebsd", "x64")).toBeUndefined();
+  });
+});
+
+describe("downloadVerified", () => {
+  const body = Buffer.from("0123456789");
+  const sha256 = createHash("sha256").update(body).digest("hex");
+  const hosts = ["github.com", "objects.githubusercontent.com"];
+
+  function fakeFetch(routes: Record<string, () => Response>): typeof fetch {
+    return (async (input: string | URL | Request) => {
+      const route = routes[String(input)];
+      if (!route) return new Response("not found", { status: 404 });
+      return route();
+    }) as typeof fetch;
+  }
+
+  async function withDest(fn: (dest: string) => Promise<void>): Promise<void> {
+    const dir = await mkdtemp(join(tmpdir(), "stackfizz-dl-"));
+    try {
+      await fn(join(dir, "file.bin"));
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }
+
+  it("follows allowed redirects and verifies the checksum", async () => {
+    await withDest(async (dest) => {
+      const seen: number[] = [];
+      await downloadVerified("https://github.com/a", dest, {
+        sha256,
+        sizeBytes: 10,
+        allowedHosts: hosts,
+        onProgress: (n) => seen.push(n),
+        fetch: fakeFetch({
+          "https://github.com/a": () => new Response(null, { status: 302, headers: { location: "https://objects.githubusercontent.com/b" } }),
+          "https://objects.githubusercontent.com/b": () => new Response(body),
+        }),
+      });
+      expect(await readFile(dest, "utf8")).toBe("0123456789");
+      expect(seen.at(-1)).toBe(10);
+    });
+  });
+
+  it("blocks redirects to other hosts", async () => {
+    await withDest(async (dest) => {
+      const f = fakeFetch({ "https://github.com/a": () => new Response(null, { status: 302, headers: { location: "https://evil.com/x" } }) });
+      await expect(downloadVerified("https://github.com/a", dest, { sha256, sizeBytes: 10, allowedHosts: hosts, fetch: f })).rejects.toThrow(
+        /evil.com/,
+      );
+    });
+  });
+
+  it("deletes the file when the checksum or size is wrong", async () => {
+    await withDest(async (dest) => {
+      const f = fakeFetch({ "https://github.com/a": () => new Response(body) });
+      await expect(
+        downloadVerified("https://github.com/a", dest, { sha256: "b".repeat(64), sizeBytes: 10, allowedHosts: hosts, fetch: f }),
+      ).rejects.toThrow(/checksum/);
+      expect(existsSync(dest)).toBe(false);
+      await expect(downloadVerified("https://github.com/a", dest, { sha256, sizeBytes: 5, allowedHosts: hosts, fetch: f })).rejects.toThrow(
+        /bigger/,
+      );
+      expect(existsSync(dest)).toBe(false);
+    });
+  });
+
+  it("refuses non-200 answers", async () => {
+    await withDest(async (dest) => {
+      const f = fakeFetch({});
+      await expect(downloadVerified("https://github.com/a", dest, { sha256, sizeBytes: 10, allowedHosts: hosts, fetch: f })).rejects.toThrow(
+        /404/,
+      );
+    });
+  });
+});
+
+describe("zip reader", () => {
+  it("reads stored and deflated files, folders and exec bits", async () => {
+    const entries = await readZip(
+      makeZip([
+        { name: "bin/", unixMode: 0o040755 },
+        { name: "bin/tool", data: "run", unixMode: 0o100755 },
+        { name: "README.txt", data: "hello ".repeat(100), deflate: true },
+      ]),
+    );
+    expect(entries.map((e) => [e.name, e.dir, e.executable])).toEqual([
+      ["bin/", true, false],
+      ["bin/tool", false, true],
+      ["README.txt", false, false],
+    ]);
+    expect(entries[2]!.data.toString()).toBe("hello ".repeat(100));
+  });
+
+  it("refuses symlinks, encrypted entries and zip bombs", async () => {
+    await expect(readZip(makeZip([{ name: "link", data: "/etc/passwd", unixMode: 0o120777 }]))).rejects.toThrow(/link/);
+    await expect(readZip(makeZip([{ name: "secret", data: "x", encrypted: true }]))).rejects.toThrow(/encrypted/);
+    await expect(readZip(makeZip([{ name: "big", data: "x".repeat(100), deflate: true }]), 50)).rejects.toThrow(/size limit/);
+    await expect(readZip(Buffer.from("not a zip at all, definitely not"))).rejects.toThrow(/damaged/);
+  });
+});
+
+describe("tar.gz reader", () => {
+  it("reads files, folders, exec bits and GNU long names", async () => {
+    const long = "a/".repeat(60) + "file.txt";
+    const entries = await readTarGz(
+      makeTarGz([
+        { name: "pkg/", type: "5" },
+        { name: "pkg/run", data: "#!/bin/sh", mode: 0o755 },
+        { name: "././@LongLink", type: "L", data: long + "\0" },
+        { name: "ignored", data: "deep" },
+      ]),
+    );
+    expect(entries.map((e) => [e.name, e.dir, e.executable])).toEqual([
+      ["pkg/", true, false],
+      ["pkg/run", false, true],
+      [long, false, false],
+    ]);
+  });
+
+  it("refuses symlinks and hardlinks", async () => {
+    await expect(readTarGz(makeTarGz([{ name: "l", type: "2" }]))).rejects.toThrow(/link/);
+    await expect(readTarGz(makeTarGz([{ name: "h", type: "1" }]))).rejects.toThrow(/link/);
+  });
+});
+
+describe("extractArchive", () => {
+  it("extracts into the target and refuses traversal without leaving files behind", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "stackfizz-x-"));
+    try {
+      const good = join(dir, "good.zip");
+      await writeFile(good, makeZip([{ name: "sub/a.txt", data: "A" }, { name: "100%.txt", data: "P" }]));
+      await extractArchive(good, "zip", join(dir, "out"));
+      expect(await readFile(join(dir, "out", "sub", "a.txt"), "utf8")).toBe("A");
+      expect(await readFile(join(dir, "out", "100%.txt"), "utf8")).toBe("P");
+
+      for (const name of ["../escape.txt", "/abs.txt", "C:/win.txt", "a/../../escape.txt", "..\\escape.txt"]) {
+        const bad = join(dir, "bad.zip");
+        await writeFile(bad, makeZip([{ name, data: "X" }]));
+        await expect(extractArchive(bad, "zip", join(dir, "out2"))).rejects.toThrow(/outside/);
+      }
+      expect(existsSync(join(dir, "escape.txt"))).toBe(false);
+      expect(existsSync(join(dir, "out2"))).toBe(false);
+      expect((await readdir(dir)).filter((n) => n.includes(".tmp-"))).toEqual([]);
+
+      const tgz = join(dir, "t.tar.gz");
+      await writeFile(tgz, makeTarGz([{ name: "x/y.txt", data: "Y" }]));
+      await extractArchive(tgz, "tar.gz", join(dir, "out"));
+      expect((await stat(join(dir, "out", "x", "y.txt"))).size).toBe(1);
+      expect(existsSync(join(dir, "out", "sub"))).toBe(false); // target replaced, not merged
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});

@@ -1,0 +1,98 @@
+# Publishes ONE extension when a tag like "stackfizz@v0.2.0" is pushed.
+# VS Code Marketplace: Trusted Publishing (OIDC), no stored token.
+# Open VSX: token stored only in the protected "openvsx" environment.
+name: Release
+
+on:
+  push:
+    tags:
+      - "stackfizz@v*"
+      - "devstack-*@v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      package: ${{ steps.meta.outputs.package }}
+      folder: ${{ steps.meta.outputs.folder }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - id: meta
+        name: Resolve extension from tag
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          PKG="${TAG%@v*}"
+          VERSION="${TAG##*@v}"
+          FOLDER=$(node scripts/find-package.mjs "$PKG")
+          MINOR=$(echo "$VERSION" | cut -d. -f2)
+          if [ $((MINOR % 2)) -eq 1 ]; then PRE=true; else PRE=false; fi
+          echo "package=$PKG" >> "$GITHUB_OUTPUT"
+          echo "folder=$FOLDER" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRE" >> "$GITHUB_OUTPUT"
+          node -e "const p=require('./$FOLDER/package.json'); if(p.version!=='$VERSION'){console.error('Tag version '+'$VERSION'+' does not match package.json '+p.version);process.exit(1)}"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r typecheck
+      - run: pnpm -r test
+      - run: pnpm run licenses
+      - name: Package VSIX
+        working-directory: ${{ steps.meta.outputs.folder }}
+        run: |
+          pnpm run build:prod
+          if [ "${{ steps.meta.outputs.prerelease }}" = "true" ]; then FLAG=--pre-release; else FLAG=; fi
+          npx vsce package --no-dependencies $FLAG --out extension.vsix
+      - uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: ${{ steps.meta.outputs.folder }}
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vsix
+          path: |
+            ${{ steps.meta.outputs.folder }}/extension.vsix
+            sbom.cdx.json
+
+  publish-marketplace:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: marketplace # requires your manual approval
+    permissions:
+      contents: read
+      id-token: write # Trusted Publishing (OIDC)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vsix
+      - name: Publish to VS Code Marketplace
+        # The VSIX was already packaged with --pre-release when needed.
+        run: npx --yes @vscode/vsce@4 publish --oidc --packagePath "${{ needs.build.outputs.folder }}/extension.vsix"
+
+  publish-openvsx:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: openvsx # requires your manual approval
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vsix
+      - name: Publish to Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx --yes ovsx@1 publish "${{ needs.build.outputs.folder }}/extension.vsix" -p "$OVSX_PAT"

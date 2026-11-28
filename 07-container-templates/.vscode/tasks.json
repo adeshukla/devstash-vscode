@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "type": "shell",
+      "command": "pnpm run build",
+      "problemMatcher": []
+    },
+    {
+      "label": "build core",
+      "type": "shell",
+      "command": "pnpm --filter stackfizz build",
+      "problemMatcher": []
+    },
+    {
+      "label": "build all",
+      "dependsOn": [
+        "build",
+        "build core"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    }
+  ]
+}
