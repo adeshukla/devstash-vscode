@@ -256,7 +256,7 @@
   "devDependencies": {
     "@devstack/api": "workspace:*",
     "@types/mocha": "^10.0.10",
-    "@types/node": "^22.20.0",
+    "@types/node": "^26.6.10",
     "@types/qrcode": "^1.5.6",
     "@types/vscode": "1.105.0",
     "@types/ws": "^8.18.2",
@@ -264,8 +264,8 @@
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
-    "typescript": "~6.0.3",
-    "vitest": "^5.1.1"
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
   },
   "l10n": "./l10n"
 }
