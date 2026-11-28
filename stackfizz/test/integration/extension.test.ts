@@ -67,7 +67,9 @@ suite("Stackfizz in VS Code", () => {
     await assert.rejects(() => api.runtimes.ensure(spec), /isn't in Stackfizz's runtime list/);
   });
 
-  test("activates in under 100 ms", () => {
-    assert.ok(activationMs < 100, `activation took ${activationMs.toFixed(1)} ms`);
+  // Shared CI runners are several times slower than a dev machine; 500 ms there still catches a real regression.
+  const budgetMs = process.env.CI ? 500 : 100;
+  test(`activates in under ${budgetMs} ms`, () => {
+    assert.ok(activationMs < budgetMs, `activation took ${activationMs.toFixed(1)} ms`);
   });
 });
