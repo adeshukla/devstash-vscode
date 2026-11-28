@@ -7,7 +7,7 @@ Status values: Planned · In progress · Pre-release · Released · Paused
 | Extension | Status | Version | Next milestone | Blocked by |
 | --- | --- | --- | --- | --- |
 | 00-shared-api | Done for v1 | 1.0.0 | – | – |
-| 01-core (Stackfizz) | Code done (v0.1–v0.4); installed + 8 integration tests pass in VS Code 1.145.2 | 0.0.1 | Manual checks (F5, phone, screen readers, WSL/SSH, languages), README GIFs | GitHub repo URL + publisher (before publish) |
+| 01-core (Stackfizz) | Code done (v0.1–v0.4); installed + 8 integration tests pass in VS Code 1.145.2 | 0.0.1 | Manual checks (F5, phone, screen readers, WSL/SSH, languages), README GIFs | Publisher account + homepage page (before publish). Public repo: github.com/adeshukla/devstash-vscode |
 | 02-web-server | Planned | 0.0.1 | v0.1: PHP + Caddy on Windows | Core v0.1 |
 | 03-databases | Planned | 0.0.1 | v0.1: MariaDB + DB viewer | Core v0.1 |
 | 04-mail-share | Planned | 0.0.1 | v0.1: Mailpit inbox | Core v0.2 |
