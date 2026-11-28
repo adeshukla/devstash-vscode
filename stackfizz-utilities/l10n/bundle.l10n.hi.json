@@ -1,0 +1,12 @@
+{
+  "macOS and Linux": "macOS और Linux",
+  "Windows": "Windows",
+  "current": "मौजूदा",
+  "Line endings for the whole file": "पूरी फ़ाइल के लिए लाइन एंडिंग",
+  "Open Settings": "सेटिंग्स खोलें",
+  "This is larger than {0} MB, so it was left as is to keep the editor responsive.": "यह {0} MB से बड़ा है, इसलिए एडिटर को तेज़ रखने के लिए इसे जैसा था वैसा ही छोड़ दिया गया।",
+  "The file changed while it was being processed. Nothing was replaced; run the command again.": "प्रोसेस होते समय फ़ाइल बदल गई। कुछ भी नहीं बदला गया; कमांड फिर से चलाएँ।",
+  "This works on JSON, JavaScript, JSX and CSS. For other files, select text that is valid JSON.": "यह JSON, JavaScript, JSX और CSS पर काम करता है। दूसरी फ़ाइलों में ऐसा टेक्स्ट चुनें जो सही JSON हो।",
+  "Line {0}: {1}": "लाइन {0}: {1}",
+  "Couldn't process this text: {0}": "यह टेक्स्ट प्रोसेस नहीं हो सका: {0}"
+}

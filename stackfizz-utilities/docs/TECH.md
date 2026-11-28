@@ -1,0 +1,65 @@
+# Stackfizz Minify & Format: technical design
+
+## What's built (v0.1)
+- `lib/text.ts`: whitespace cleanup, line endings, JSON minify/prettify (JSONC comments stripped). Tests: `lib/text.test.ts`.
+- `lib/code.ts`: minify/unminify by language ID. JSON through `lib/text.ts`, JavaScript/JSX/CSS through esbuild; other languages fall back to JSON if the text parses. esbuild is passed in, so unit tests use native `esbuild` and the extension uses `esbuild-wasm` (same version, same API). Tests: `lib/code.test.ts`.
+- `extension.ts`: commands, selection or whole file, size guard, one `editor.edit` per run (one undo step), document-version check before applying.
+
+## File layout
+```
+src/
+  extension.ts      commands, apply edits with one undo step
+  lib/text.ts       pure text tools (unit-tested)
+  lib/code.ts       minify/unminify by language (unit-tested)
+  lib/i18n.test.ts  every l10n bundle and package.nls file is complete
+test/integration/   real VS Code: every command on a selection and a whole file, then one undo
+```
+
+## Stack
+See `../docs/TECH-STACK.md`. Summary: TypeScript 6 (strict), esbuild bundle (`dist/extension.js`), Vitest for `src/lib`, `@vscode/test-cli` for integration, `engines.vscode ^1.105.0`, `extensionKind ["workspace"]`.
+
+## npm libraries
+| Library | Use |
+| --- | --- |
+| esbuild-wasm 0.28.2 | JS and CSS minify/unminify (v0.1). Browser entry bundled, `dist/esbuild.wasm` loaded in-process on first use (PROGRESS.md, spike) |
+| prettier + @prettier/plugin-php | Format (v0.2) |
+
+Keep `esbuild-wasm` pinned to the same version as the `esbuild` dev dependency, so unit tests match what ships.
+
+## Runtimes downloaded on demand
+All downloads go through Core's runtime manager and manifest (HTTPS, host allowlist, SHA-256, license shown first). See `../docs/LEGAL-COMPLIANCE.md` §3.
+
+| Runtime | License | Source |
+| --- | --- | --- |
+| Ruff | MIT | github.com/astral-sh/ruff releases (v0.2, not decided yet) |
+| Phpactor | MIT | github.com/phpactor/phpactor releases |
+
+## Commands
+| Command ID | Title |
+| --- | --- |
+| `devstack.util.minify` | Stackfizz: Minify |
+| `devstack.util.unminify` | Stackfizz: Unminify (Beautify) |
+| `devstack.util.cleanWhitespace` | Stackfizz: Clean Up Whitespace |
+| `devstack.util.normalizeEol` | Stackfizz: Normalize Line Endings (optional argument `"LF"` or `"CRLF"`, for keybindings) |
+
+## Settings
+| Setting | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `devstack.util.maxFileSizeMB` | number | `5` | Largest text the tools will process, to keep the editor responsive. |
+| `devstack.util.collapseBlankLines` | number | `1` | Maximum consecutive blank lines kept by Clean Up Whitespace. |
+
+## Testing
+- Unit: every file in `src/lib/` has a `*.test.ts`. Run `pnpm test`.
+- Integration: `pnpm test:integration` (VS Code 1.105, also in CI on Windows, macOS and Linux).
+- Manual: `../docs/TESTING.md` first-run script.
+
+## Performance budget
+Lazy activation only (10 ms measured). `dist/extension.js` under 300 KB (73 KB in production). `esbuild.wasm` (14 MB, 3.7 MB compressed) is compiled on the first minify (~50 ms), then a 100 KB file takes ~50 ms.
+
+## Known limits
+- JS/CSS unminify always uses 2-space indentation (esbuild's printer) and drops comments other than `/*! legal */` ones. Prettier in v0.2 fixes both.
+- Minify of TypeScript, SCSS, Less and HTML: not in v0.1.
+- A VS Code document has a single line ending, so Normalize Line Endings always applies to the whole file.
+
+## Open questions / spikes
+- Bundle size of Prettier + PHP plugin

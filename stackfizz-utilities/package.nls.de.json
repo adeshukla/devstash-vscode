@@ -1,0 +1,10 @@
+{
+  "description": "JSON, JavaScript und CSS minifizieren und wieder lesbar machen, Leerraum und Zeilenenden bereinigen. Für eine Auswahl oder die ganze Datei, offline.",
+  "command.minify": "Minifizieren",
+  "command.unminify": "Lesbar formatieren (Unminify)",
+  "command.cleanWhitespace": "Leerraum bereinigen",
+  "command.normalizeEol": "Zeilenenden vereinheitlichen",
+  "config.title": "Stackfizz Minify & Format",
+  "config.maxFileSizeMB": "Größter Text (in MB), den die Werkzeuge verarbeiten, damit der Editor flüssig bleibt.",
+  "config.collapseBlankLines": "Höchstzahl aufeinanderfolgender Leerzeilen, die **Leerraum bereinigen** behält. `0` entfernt alle Leerzeilen."
+}

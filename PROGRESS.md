@@ -12,7 +12,7 @@ Status values: Planned · In progress · Pre-release · Released · Paused
 | stackfizz-databases | Planned | 0.0.1 | v0.1: MariaDB + DB viewer | Core v0.1 |
 | stackfizz-mail-share | Planned | 0.0.1 | v0.1: Mailpit inbox | Core v0.2 |
 | stackfizz-ai-agents | Planned | 0.0.1 | v0.1: read-only MCP server | Databases v0.2 |
-| stackfizz-utilities | Planned | 0.0.1 | v0.1: minify/unminify + whitespace | – |
+| stackfizz-utilities (Stackfizz Minify & Format) | v0.1 code done; 26 unit + 18 integration tests pass in VS Code 1.105; VSIX builds and installs | 0.0.1 | Manual F5 check, then v0.2 (Prettier bundle-size spike first) | Publisher account (before publish) |
 | stackfizz-container-templates | Planned | 0.0.1 | v0.1: compose templates | Core v0.2 |
 | stackfizz-theme-fonts | Planned | 0.0.1 | v0.1: dark + light theme | – |
 
@@ -39,3 +39,4 @@ Status values: Planned · In progress · Pre-release · Released · Paused
 | 2026-11-26 | `zod/mini` in Core | Keeps Core under its 500 KB bundle budget (now 181 KB) |
 | 2026-11-27 | Core ships 8 languages (en, es, pt-br, zh-cn, ja, de, fr, hi) | Follows VS Code's display language; a test keeps every language complete |
 | 2026-11-27 | Core is named **Stackfizz** (ID `stackfizz`); the suite keeps its working name | Name was free on Marketplace, Open VSX, npm and GitHub (stackfizz.com is parked by someone else; .dev/.io/.app were free). Setting and command IDs stay `devstack.*`, shared by the whole suite |
+| 2026-11-29 | Utilities restored as **Stackfizz Minify & Format** (`stackfizz-utilities`), standalone; esbuild as in-process WASM for JS and CSS (no lightningcss) | One universal VSIX, no spawned binary, nothing outside the license allowlist (details in stackfizz-utilities/docs/PROGRESS.md) |

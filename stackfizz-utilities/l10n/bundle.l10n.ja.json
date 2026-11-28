@@ -1,0 +1,12 @@
+{
+  "macOS and Linux": "macOS と Linux",
+  "Windows": "Windows",
+  "current": "現在",
+  "Line endings for the whole file": "ファイル全体の改行コード",
+  "Open Settings": "設定を開く",
+  "This is larger than {0} MB, so it was left as is to keep the editor responsive.": "{0} MB を超えているため、エディターの応答性を保つために変更しませんでした。",
+  "The file changed while it was being processed. Nothing was replaced; run the command again.": "処理中にファイルが変更されました。何も置き換えていません。もう一度コマンドを実行してください。",
+  "This works on JSON, JavaScript, JSX and CSS. For other files, select text that is valid JSON.": "JSON・JavaScript・JSX・CSS で使えます。ほかのファイルでは、有効な JSON のテキストを選択してください。",
+  "Line {0}: {1}": "{0} 行目: {1}",
+  "Couldn't process this text: {0}": "このテキストを処理できませんでした: {0}"
+}

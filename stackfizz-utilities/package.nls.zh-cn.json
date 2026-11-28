@@ -1,0 +1,10 @@
+{
+  "description": "压缩和还原 JSON、JavaScript 与 CSS，并清理空白和换行符。可用于选中内容或整个文件，完全离线。",
+  "command.minify": "压缩 (Minify)",
+  "command.unminify": "还原格式 (Unminify)",
+  "command.cleanWhitespace": "清理空白",
+  "command.normalizeEol": "统一换行符",
+  "config.title": "Stackfizz Minify & Format",
+  "config.maxFileSizeMB": "工具可处理的最大文本大小（MB），以保持编辑器流畅。",
+  "config.collapseBlankLines": "**清理空白** 保留的最多连续空行数。`0` 会删除所有空行。"
+}

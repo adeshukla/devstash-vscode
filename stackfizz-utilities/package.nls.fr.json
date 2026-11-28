@@ -1,0 +1,10 @@
+{
+  "description": "Minifiez et déminifiez JSON, JavaScript et CSS, et nettoyez les espaces et fins de ligne. Sur une sélection ou tout le fichier, hors ligne.",
+  "command.minify": "Minifier",
+  "command.unminify": "Déminifier (embellir)",
+  "command.cleanWhitespace": "Nettoyer les espaces",
+  "command.normalizeEol": "Uniformiser les fins de ligne",
+  "config.title": "Stackfizz Minify & Format",
+  "config.maxFileSizeMB": "Taille maximale du texte (en Mo) traité par les outils, pour que l'éditeur reste réactif.",
+  "config.collapseBlankLines": "Nombre maximal de lignes vides consécutives conservées par **Nettoyer les espaces**. `0` supprime toutes les lignes vides."
+}

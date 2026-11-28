@@ -1,0 +1,10 @@
+{
+  "description": "Minify and unminify JSON, JavaScript and CSS, and clean up whitespace and line endings. Works on a selection or the whole file, offline.",
+  "command.minify": "Minify",
+  "command.unminify": "Unminify (Beautify)",
+  "command.cleanWhitespace": "Clean Up Whitespace",
+  "command.normalizeEol": "Normalize Line Endings",
+  "config.title": "Stackfizz Minify & Format",
+  "config.maxFileSizeMB": "Largest text (in MB) the tools will process, to keep the editor responsive.",
+  "config.collapseBlankLines": "Most blank lines in a row that **Clean Up Whitespace** keeps. `0` removes all blank lines."
+}

@@ -1,0 +1,12 @@
+{
+  "macOS and Linux": "macOS e Linux",
+  "Windows": "Windows",
+  "current": "atual",
+  "Line endings for the whole file": "Finais de linha para o arquivo inteiro",
+  "Open Settings": "Abrir configurações",
+  "This is larger than {0} MB, so it was left as is to keep the editor responsive.": "Tem mais de {0} MB, então foi deixado como estava para manter o editor responsivo.",
+  "The file changed while it was being processed. Nothing was replaced; run the command again.": "O arquivo mudou durante o processamento. Nada foi substituído; execute o comando de novo.",
+  "This works on JSON, JavaScript, JSX and CSS. For other files, select text that is valid JSON.": "Funciona com JSON, JavaScript, JSX e CSS. Em outros arquivos, selecione um texto que seja JSON válido.",
+  "Line {0}: {1}": "Linha {0}: {1}",
+  "Couldn't process this text: {0}": "Não foi possível processar este texto: {0}"
+}

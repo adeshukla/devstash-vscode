@@ -1,0 +1,10 @@
+{
+  "description": "JSON・JavaScript・CSS の圧縮と整形、空白と改行コードの整理。選択範囲またはファイル全体に、オフラインで使えます。",
+  "command.minify": "圧縮 (Minify)",
+  "command.unminify": "整形 (Unminify)",
+  "command.cleanWhitespace": "空白を整理",
+  "command.normalizeEol": "改行コードを統一",
+  "config.title": "Stackfizz Minify & Format",
+  "config.maxFileSizeMB": "エディターの応答性を保つため、ツールが処理するテキストの最大サイズ (MB)。",
+  "config.collapseBlankLines": "**空白を整理** で残す連続した空行の最大数。`0` ですべての空行を削除します。"
+}

@@ -10,6 +10,7 @@ Production dependencies bundled into the extensions:
 - decamelize (1.2.0): MIT
 - dijkstrajs (1.0.3): MIT
 - emoji-regex (8.0.0): MIT
+- esbuild-wasm (0.28.2): MIT
 - find-up (4.1.0): MIT
 - is-fullwidth-code-point (3.0.0): MIT
 - locate-path (5.0.0): MIT

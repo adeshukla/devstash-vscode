@@ -1,0 +1,170 @@
+{
+  "name": "stackfizz-utilities",
+  "displayName": "Stackfizz Minify & Format",
+  "description": "%description%",
+  "version": "0.0.1",
+  "publisher": "devstash",
+  "author": {
+    "name": "Adesh Shukla"
+  },
+  "license": "MIT",
+  "homepage": "https://devstash.me",
+  "pricing": "Free",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adeshukla/devstash-vscode",
+    "directory": "stackfizz-utilities"
+  },
+  "bugs": {
+    "url": "https://github.com/adeshukla/devstash-vscode/issues"
+  },
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "Formatters",
+    "Other"
+  ],
+  "keywords": [
+    "minify",
+    "unminify",
+    "beautify",
+    "whitespace",
+    "json",
+    "css",
+    "javascript",
+    "line endings"
+  ],
+  "galleryBanner": {
+    "color": "#14161B",
+    "theme": "dark"
+  },
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "devstack.util.minify",
+        "title": "%command.minify%",
+        "category": "Stackfizz"
+      },
+      {
+        "command": "devstack.util.unminify",
+        "title": "%command.unminify%",
+        "category": "Stackfizz"
+      },
+      {
+        "command": "devstack.util.cleanWhitespace",
+        "title": "%command.cleanWhitespace%",
+        "category": "Stackfizz"
+      },
+      {
+        "command": "devstack.util.normalizeEol",
+        "title": "%command.normalizeEol%",
+        "category": "Stackfizz"
+      }
+    ],
+    "configuration": {
+      "title": "%config.title%",
+      "properties": {
+        "devstack.util.maxFileSizeMB": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "markdownDescription": "%config.maxFileSizeMB%"
+        },
+        "devstack.util.collapseBlankLines": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "markdownDescription": "%config.collapseBlankLines%"
+        }
+      }
+    },
+    "submenus": [
+      {
+        "id": "devstack.util.submenu",
+        "label": "Stackfizz"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "devstack.util.submenu",
+          "when": "!editorReadonly",
+          "group": "1_modification@9"
+        }
+      ],
+      "devstack.util.submenu": [
+        {
+          "command": "devstack.util.minify",
+          "group": "1_tools@1"
+        },
+        {
+          "command": "devstack.util.unminify",
+          "group": "1_tools@2"
+        },
+        {
+          "command": "devstack.util.cleanWhitespace",
+          "group": "2_whitespace@1"
+        },
+        {
+          "command": "devstack.util.normalizeEol",
+          "group": "2_whitespace@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "devstack.util.minify",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "devstack.util.unminify",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "devstack.util.cleanWhitespace",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "devstack.util.normalizeEol",
+          "when": "editorIsOpen && !editorReadonly"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "node esbuild.mjs --production",
+    "build": "node esbuild.mjs",
+    "build:prod": "node esbuild.mjs --production",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "vitest run src --passWithNoTests",
+    "package": "vsce package --no-dependencies",
+    "test:integration": "node esbuild.mjs && node scripts/build-integration.mjs && vscode-test"
+  },
+  "dependencies": {
+    "esbuild-wasm": "0.28.2"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.20.0",
+    "@types/vscode": "1.105.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.1"
+  },
+  "l10n": "./l10n"
+}
