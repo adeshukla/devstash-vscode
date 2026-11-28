@@ -136,5 +136,8 @@
   "Preview from anywhere (private link)": "Aperçu depuis n'importe où (lien privé)",
   "Works on mobile data too. Only someone signed in to your GitHub account can open the link.": "Fonctionne aussi en données mobiles. Seule une personne connectée à votre compte GitHub peut ouvrir le lien.",
   "Type {0} (already copied) and press Enter. Sign in with GitHub if VS Code asks. Then open the Forwarded Address on your phone and sign in with the same account. Stop it any time in the Ports panel.": "Tapez {0} (déjà copié) et appuyez sur Entrée. Connectez-vous avec GitHub si VS Code le demande. Ouvrez ensuite l'adresse transférée (Forwarded Address) sur votre téléphone et connectez-vous avec le même compte. Arrêtez-le à tout moment dans le panneau Ports.",
-  "This editor has no built-in port forwarding. Use phone preview on the same Wi-Fi instead.": "Cet éditeur n'a pas de transfert de port intégré. Utilisez plutôt l'aperçu sur téléphone via le même Wi-Fi."
+  "This editor has no built-in port forwarding. Use phone preview on the same Wi-Fi instead.": "Cet éditeur n'a pas de transfert de port intégré. Utilisez plutôt l'aperçu sur téléphone via le même Wi-Fi.",
+  "Scan with your phone (any network). Sign in with the same GitHub account:": "Scannez avec votre téléphone (n’importe quel réseau). Connectez-vous avec le même compte GitHub :",
+  "For a QR code: in the Ports panel, right-click port {0}, choose Copy Local Address, and paste it here.": "Pour un QR code : dans le panneau Ports, faites un clic droit sur le port {0}, choisissez Copy Local Address et collez-la ici.",
+  "Paste an address that ends in devtunnels.ms.": "Collez une adresse qui se termine par devtunnels.ms."
 }

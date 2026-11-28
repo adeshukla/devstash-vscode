@@ -13,6 +13,7 @@ import {
 } from "@devstack/api";
 import { CONFIG_FILE, parseConfig } from "./lib/config";
 import { bundleTranslator, isLanguage, setTranslator, t, type Translate } from "./lib/i18n";
+import { tunnelUrl } from "./lib/network";
 import { findOrphans, isAlive, PidStore } from "./lib/pidFiles";
 import { processName } from "./lib/portOwner";
 import { portsApi } from "./lib/ports";
@@ -259,7 +260,8 @@ export function activate(context: vscode.ExtensionContext): DevStackApi {
     ["stackfizz.liveServer.toggleLan", () => toggleLan()],
     ["stackfizz.liveServer.shareAnywhere", async () => {
       if (liveServer?.status().state !== "running") await startService("core.live-server");
-      await shareAnywhere();
+      const link = await shareAnywhere();
+      if (link) dashboard.setTunnelUrl(link);
     }],
     ["stackfizz.doctor", runDoctor],
     ["stackfizz.ports.show", () => showPorts(services)],
@@ -355,9 +357,9 @@ async function toggleLan(): Promise<void> {
  * The link is private: it opens only after signing in with the same GitHub/Microsoft account. Stackfizz itself
  * makes no network call; the server stays on 127.0.0.1. VS Code's command takes no port argument, so we copy it.
  */
-async function shareAnywhere(): Promise<void> {
+async function shareAnywhere(): Promise<string | undefined> {
   const port = liveServer?.status().port;
-  if (!port) return;
+  if (!port) return undefined;
   await vscode.env.clipboard.writeText(String(port));
   void vscode.window.showInformationMessage(
     t("Type {0} (already copied) and press Enter. Sign in with GitHub if VS Code asks. Then open the Forwarded Address on your phone and sign in with the same account. Stop it any time in the Ports panel.", port),
@@ -366,7 +368,19 @@ async function shareAnywhere(): Promise<void> {
     await vscode.commands.executeCommand("remote.tunnel.forwardCommandPalette");
   } catch {
     void vscode.window.showWarningMessage(t("This editor has no built-in port forwarding. Use phone preview on the same Wi-Fi instead."));
+    return undefined;
   }
+  // VS Code has no API to read the forwarded address, so the user copies it from the Ports panel.
+  void vscode.commands.executeCommand("~remote.forwardedPorts.focus").then(undefined, () => undefined);
+  const copied = tunnelUrl(await vscode.env.clipboard.readText());
+  const pasted = await vscode.window.showInputBox({
+    ignoreFocusOut: true,
+    value: copied ?? "",
+    placeHolder: "https://…devtunnels.ms",
+    prompt: t("For a QR code: in the Ports panel, right-click port {0}, choose Copy Local Address, and paste it here.", port),
+    validateInput: (text) => (text.trim() === "" || tunnelUrl(text) ? undefined : t("Paste an address that ends in devtunnels.ms.")),
+  });
+  return pasted ? tunnelUrl(pasted) : undefined;
 }
 
 async function createConfig(): Promise<void> {

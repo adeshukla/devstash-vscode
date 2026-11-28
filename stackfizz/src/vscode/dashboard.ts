@@ -28,7 +28,7 @@ export interface DashboardExtras {
 interface DashboardState {
   type: "state";
   services: Array<Pick<ServiceSnapshot, "id" | "label" | "status">>;
-  live: { running: boolean; url?: string; lanEnabled: boolean; lanUrl?: string; qrSvg?: string };
+  live: { running: boolean; url?: string; lanEnabled: boolean; lanUrl?: string; qrSvg?: string; tunnelUrl?: string; tunnelQrSvg?: string };
   project?: { typeLabel: string; suggestions: Array<{ key: ExtensionKey; label: string }> };
   runtimes?: string;
   doctor?: string;
@@ -63,6 +63,8 @@ function projectTypeLabel(type: ProjectType): string {
 export class DashboardViewProvider implements vscode.WebviewViewProvider {
   static readonly viewId = "stackfizz.dashboard";
   private view: vscode.WebviewView | undefined;
+  /** Forwarded address the user pasted for "Preview from anywhere"; forgotten when the Live Server stops. */
+  private tunnelUrl: string | undefined;
 
   constructor(
     private readonly registry: ServiceRegistry,
@@ -75,6 +77,12 @@ export class DashboardViewProvider implements vscode.WebviewViewProvider {
   }
 
   refresh(): void {
+    void this.push();
+  }
+
+  /** Shows the forwarded address and its QR code. Pass only a value checked by tunnelUrl(). */
+  setTunnelUrl(url: string): void {
+    this.tunnelUrl = url;
     void this.push();
   }
 
@@ -138,14 +146,20 @@ export class DashboardViewProvider implements vscode.WebviewViewProvider {
   }
 
   private async push(): Promise<void> {
-    if (!this.view?.visible) return;
     const status = this.live.status();
+    if (status.state === "stopped" || status.state === "error") this.tunnelUrl = undefined;
+    if (!this.view?.visible) return;
     const lanUrl = this.live.lanEnabled ? this.live.lanUrl : undefined;
     const live: DashboardState["live"] = { running: status.state === "running", lanEnabled: this.live.lanEnabled };
+    const qr = (text: string) => QRCode.toString(text, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
     if (status.url) live.url = status.url;
     if (lanUrl) {
       live.lanUrl = lanUrl;
-      live.qrSvg = await QRCode.toString(lanUrl, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
+      live.qrSvg = await qr(lanUrl);
+    }
+    if (live.running && this.tunnelUrl) {
+      live.tunnelUrl = this.tunnelUrl;
+      live.tunnelQrSvg = await qr(this.tunnelUrl);
     }
     const state: DashboardState = {
       type: "state",
@@ -175,6 +189,7 @@ export class DashboardViewProvider implements vscode.WebviewViewProvider {
         lanHint: t("Scan with your phone (same Wi-Fi):"),
         anywhere: t("Preview from anywhere (private link)"),
         anywhereHint: t("Works on mobile data too. Only someone signed in to your GitHub account can open the link."),
+        tunnelHint: t("Scan with your phone (any network). Sign in with the same GitHub account:"),
         tools: t("Tools"),
         doctor: t("Run Doctor"),
         ports: t("Show ports in use"),
@@ -285,6 +300,12 @@ export class DashboardViewProvider implements vscode.WebviewViewProvider {
     const key = opts.key || type + ":" + (opts.id || "");
     return el("button", { class: opts.cls || "", "data-key": key, onclick: () => post(type, opts.id), ...(opts.label ? { "aria-label": opts.label } : {}) }, text);
   }
+  function qrBox(svgText, label) {
+    const box = el("div", { class: "qr", role: "img", "aria-label": label });
+    const svg = new DOMParser().parseFromString(svgText || "", "image/svg+xml").documentElement;
+    if (svg && svg.nodeName === "svg") box.append(document.importNode(svg, true));
+    return box;
+  }
   let previous = new Map();
   function announce(s) {
     const t = s.strings;
@@ -326,11 +347,7 @@ export class DashboardViewProvider implements vscode.WebviewViewProvider {
     if (s.live.lanEnabled) {
       live.append(el("div", { class: "warn" }, t.lanWarning));
       if (s.live.running && s.live.lanUrl) {
-        live.append(el("div", { class: "hint" }, t.lanHint));
-        const qr = el("div", { class: "qr", role: "img", "aria-label": s.live.lanUrl });
-        const svg = new DOMParser().parseFromString(s.live.qrSvg || "", "image/svg+xml").documentElement;
-        if (svg && svg.nodeName === "svg") qr.append(document.importNode(svg, true));
-        live.append(qr, el("div", {}, s.live.lanUrl));
+        live.append(el("div", { class: "hint" }, t.lanHint), qrBox(s.live.qrSvg, s.live.lanUrl), el("div", {}, s.live.lanUrl));
       } else if (s.live.running) {
         live.append(el("div", { class: "hint" }, t.lanNoAddress));
       }
@@ -341,6 +358,7 @@ export class DashboardViewProvider implements vscode.WebviewViewProvider {
     if (s.live.running) {
       live.append(button(t.anywhere, "shareAnywhere", { cls: "wide", key: "anywhere" }));
       live.append(el("div", { class: "hint" }, t.anywhereHint));
+      if (s.live.tunnelUrl) live.append(el("div", { class: "hint" }, t.tunnelHint), qrBox(s.live.tunnelQrSvg, s.live.tunnelUrl), el("div", {}, s.live.tunnelUrl));
     }
 
     const list = $("services");

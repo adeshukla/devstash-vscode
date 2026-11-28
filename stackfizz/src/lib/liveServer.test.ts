@@ -17,7 +17,7 @@ import {
   isIgnoredChange,
   mimeFor,
 } from "./liveServer";
-import { lanAddresses } from "./network";
+import { lanAddresses, tunnelUrl } from "./network";
 
 describe("pure helpers", () => {
   it("injects the client before </body>", () => {
@@ -87,6 +87,14 @@ describe("pure helpers", () => {
       wlan0: [{ address: "192.168.1.23", family: "IPv4", internal: false } as never],
     });
     expect(result).toEqual(["192.168.1.23", "203.0.113.9"]);
+  });
+
+  it("accepts only VS Code forwarded addresses for the anywhere QR code", () => {
+    expect(tunnelUrl(" https://ab12cd-5510.inc1.devtunnels.ms/index.html\n")).toBe("https://ab12cd-5510.inc1.devtunnels.ms/");
+    expect(tunnelUrl("http://ab12cd-5510.inc1.devtunnels.ms/")).toBeUndefined();
+    expect(tunnelUrl("https://devtunnels.ms.evil.com/")).toBeUndefined();
+    expect(tunnelUrl("https://user:pw@ab12cd-5510.inc1.devtunnels.ms/")).toBeUndefined();
+    expect(tunnelUrl("5510")).toBeUndefined();
   });
 });
 

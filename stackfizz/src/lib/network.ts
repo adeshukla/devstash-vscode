@@ -18,3 +18,17 @@ export function lanAddresses(interfaces: NodeJS.Dict<NetworkInterfaceInfo[]>): s
   const isPrivate = (a: string) => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a);
   return [...new Set(out)].sort((a, b) => Number(isPrivate(b)) - Number(isPrivate(a)));
 }
+
+/**
+ * Accepts only a VS Code forwarded-port address (https://<id>-<port>.<region>.devtunnels.ms), so the
+ * "Preview from anywhere" QR code can never point anywhere else. Returns the site root, or undefined.
+ */
+export function tunnelUrl(text: string): string | undefined {
+  try {
+    const url = new URL(text.trim());
+    if (url.protocol === "https:" && url.hostname.endsWith(".devtunnels.ms") && !url.username && !url.password) return `${url.origin}/`;
+  } catch {
+    // not a URL
+  }
+  return undefined;
+}

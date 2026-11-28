@@ -136,5 +136,8 @@
   "Preview from anywhere (private link)": "随处预览（私密链接）",
   "Works on mobile data too. Only someone signed in to your GitHub account can open the link.": "使用移动数据也能打开。只有登录了你的 GitHub 帐户的人才能打开此链接。",
   "Type {0} (already copied) and press Enter. Sign in with GitHub if VS Code asks. Then open the Forwarded Address on your phone and sign in with the same account. Stop it any time in the Ports panel.": "输入 {0}（已复制）并按 Enter。如果 VS Code 要求，请使用 GitHub 登录。然后在手机上打开转发地址（Forwarded Address），并使用同一帐户登录。随时可以在“端口”面板中停止。",
-  "This editor has no built-in port forwarding. Use phone preview on the same Wi-Fi instead.": "此编辑器没有内置端口转发。请改用同一 Wi-Fi 下的手机预览。"
+  "This editor has no built-in port forwarding. Use phone preview on the same Wi-Fi instead.": "此编辑器没有内置端口转发。请改用同一 Wi-Fi 下的手机预览。",
+  "Scan with your phone (any network). Sign in with the same GitHub account:": "用手机扫描（任意网络）。请使用同一个 GitHub 帐户登录：",
+  "For a QR code: in the Ports panel, right-click port {0}, choose Copy Local Address, and paste it here.": "获取二维码：在“端口”面板中右键单击端口 {0}，选择 Copy Local Address，然后粘贴到这里。",
+  "Paste an address that ends in devtunnels.ms.": "请粘贴以 devtunnels.ms 结尾的地址。"
 }

@@ -2,7 +2,11 @@
 
 All notable changes to this extension are listed here. Versions with an odd minor number (0.1.x, 0.3.x) are pre-releases.
 
-## [Unreleased]
+## [0.0.2] - 2026-11-28
+### Added
+- Preview from anywhere shows a QR code: paste the forwarded address from the Ports panel and scan it with your phone.
+
+## [0.0.1] - 2026-11-28
 ### Security
 - Live Server: folder redirects can no longer point to another site, and only pages it serves can listen for reloads.
 - Show Ports in Use runs Windows' own netstat and tasklist by full path.

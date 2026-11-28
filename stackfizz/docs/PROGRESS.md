@@ -100,6 +100,8 @@
 | 2026-11-27 | Archive errors merged into a few plain messages | Users can't act on "broken central directory"; "the archive is damaged" tells them the same thing |
 | 2026-11-26 | Default Live Server port 5510 | 5500 is used by the popular Live Server extension; avoids a clash |
 
+- **2026-11-28:** Preview from anywhere asks for the forwarded address (VS Code has no API to read it), accepts only `https://*.devtunnels.ms`, and shows it with a QR code until the Live Server stops.
+
 ## Spike findings
 - **whoUses on Windows without admin:** works. `netstat -ano` + `tasklist` need no elevation; tested on Windows 11 (found `node.exe` by PID).
 - **Hindi in VS Code:** `--locale=hi` falls back to English because there's no Hindi language pack (checked 2026-11-26). Solved with the `stackfizz.language` setting (2026-11-27); command titles stay in VS Code's language.
@@ -110,3 +112,5 @@
 ## Release history
 | Version | Date | Channel | Notes |
 | --- | --- | --- | --- |
+| 0.0.1 | 2026-11-28 | Marketplace (stable) | First public release, uploaded by hand |
+| 0.0.2 | 2026-11-28 | Marketplace (stable) | QR code for Preview from anywhere |
