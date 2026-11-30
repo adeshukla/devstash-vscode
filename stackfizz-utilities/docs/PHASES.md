@@ -18,13 +18,15 @@ Versions follow the suite rule: **odd minor = pre-release, even minor = release*
 
 - [x] Bundle Prettier + PHP plugin (one-click Format, format on save, formatter provider)
 - [ ] Encoders + JWT decode
-- [ ] Ruff download for Python
+- [x] Python through Ruff's WASM build (no download), plus Go and SQL
+- [x] PHP+HTML, Blade, Angular, Svelte, Handlebars, XML/SVG formatting; HTML minify, SVG optimize, TS minify
+- [x] Batch minify pulled forward from v0.3: .min copies or confirmed replace, from the Explorer
 
 **Exit gate:** Bundle stays under 2 MB
 
 ## v0.3: Pre-release: batch + Phpactor
 
-- [ ] Batch minify
+- [x] Batch minify (done in v0.2)
 - [ ] Phpactor setup
 - [ ] 'Tools' tab in Core dashboard when Core is present
 

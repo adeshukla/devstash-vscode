@@ -30,16 +30,20 @@
     "formatter",
     "beautify",
     "minify",
-    "unminify",
-    "json",
-    "css",
+    "prettier",
+    "php",
+    "blade",
+    "angular",
+    "svelte",
+    "python",
+    "go",
+    "sql",
+    "html",
+    "svg",
+    "xml",
     "javascript",
     "typescript",
-    "html",
-    "markdown",
-    "yaml",
-    "php",
-    "whitespace"
+    "css"
   ],
   "galleryBanner": {
     "color": "#14161B",
@@ -89,6 +93,27 @@
       {
         "command": "devstack.util.normalizeEol",
         "title": "%command.normalizeEol%",
+        "category": "Stackfizz"
+      },
+      {
+        "command": "devstack.util.minifyToCopy",
+        "title": "%command.minifyToCopy%",
+        "category": "Stackfizz"
+      },
+      {
+        "command": "devstack.util.minifyReplace",
+        "title": "%command.minifyReplace%",
+        "category": "Stackfizz"
+      },
+      {
+        "command": "devstack.util.showTools",
+        "title": "%command.showTools%",
+        "category": "Stackfizz",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "devstack.util.useAsDefaultFormatter",
+        "title": "%command.useAsDefaultFormatter%",
         "category": "Stackfizz"
       }
     ],
@@ -157,6 +182,10 @@
       {
         "id": "devstack.util.submenu",
         "label": "Stackfizz"
+      },
+      {
+        "id": "devstack.util.explorer",
+        "label": "Stackfizz"
       }
     ],
     "menus": {
@@ -185,12 +214,21 @@
           "group": "1_tools@2"
         },
         {
+          "command": "devstack.util.minifyToCopy",
+          "when": "resourceScheme == file",
+          "group": "1_tools@3"
+        },
+        {
           "command": "devstack.util.cleanWhitespace",
           "group": "2_whitespace@1"
         },
         {
           "command": "devstack.util.normalizeEol",
           "group": "2_whitespace@2"
+        },
+        {
+          "command": "devstack.util.showTools",
+          "group": "9_more@1"
         }
       ],
       "commandPalette": [
@@ -216,6 +254,18 @@
         {
           "command": "devstack.util.normalizeEol",
           "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "devstack.util.minifyToCopy",
+          "when": "editorIsOpen && resourceScheme == file"
+        },
+        {
+          "command": "devstack.util.minifyReplace",
+          "when": "editorIsOpen && resourceScheme == file"
+        },
+        {
+          "command": "devstack.util.useAsDefaultFormatter",
+          "when": "editorIsOpen"
         }
       ],
       "editor/title": [
@@ -223,6 +273,23 @@
           "command": "devstack.util.format",
           "when": "!editorReadonly && resourceScheme != output",
           "group": "navigation@90"
+        }
+      ],
+      "explorer/context": [
+        {
+          "submenu": "devstack.util.explorer",
+          "when": "explorerResourceIsFolder || resourceExtname =~ /^.(m?js|cjs|jsx|tsx?|mts|cts|css|html?|json|svg)$/i",
+          "group": "7_modification@9"
+        }
+      ],
+      "devstack.util.explorer": [
+        {
+          "command": "devstack.util.minifyToCopy",
+          "group": "1_minify@1"
+        },
+        {
+          "command": "devstack.util.minifyReplace",
+          "group": "1_minify@2"
         }
       ]
     }
@@ -239,10 +306,19 @@
   },
   "dependencies": {
     "@prettier/plugin-php": "0.26.0",
+    "@prettier/plugin-xml": "3.4.2",
+    "@wasm-fmt/gofmt": "0.7.3",
+    "@wasm-fmt/ruff_fmt": "0.15.20",
+    "@wasm-fmt/sql_fmt": "0.2.2",
     "esbuild-wasm": "0.28.2",
-    "prettier": "3.10.1"
+    "html-minifier-terser": "7.2.0",
+    "prettier": "3.10.1",
+    "prettier-plugin-svelte": "4.2.0",
+    "svelte": "5.59.2",
+    "svgo": "4.1.0"
   },
   "devDependencies": {
+    "@types/html-minifier-terser": "^7.0.2",
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.20.0",
     "@types/vscode": "1.105.0",

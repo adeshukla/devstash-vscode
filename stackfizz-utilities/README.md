@@ -1,38 +1,53 @@
 # Stackfizz Minify & Format
 
-One-click code formatting, plus minify, unminify and whitespace tools. No config files to write. Works offline.
+One-click formatting for 25+ languages, plus minify and optimize tools. No config files to write. Works offline.
 
 > **Status: in development.** Not published yet.
 
 ## Format in one click
-Click **Format** in the status bar (bottom right) or the **Format** button at the top right of the editor. That's it.
+Click **Format** in the status bar (bottom right) or the **Format** button at the top right of the editor.
 
-- **JavaScript, TypeScript, JSX/TSX, JSON, CSS, SCSS, Less, HTML, Vue, Markdown, YAML, GraphQL and PHP** get full formatting (powered by Prettier, bundled): consistent spacing, indentation, quotes, line wrapping and blank lines.
-- **Any other file** gets a cleanup: trailing spaces removed, extra blank lines collapsed, a final newline added.
+| Language | What you get |
+| --- | --- |
+| JavaScript, TypeScript, JSX/TSX, JSON, CSS, SCSS, Less, HTML, Vue, Markdown, YAML, GraphQL | Prettier formatting (bundled) |
+| **PHP**, including **PHP mixed with HTML** (WordPress themes, templates) | The HTML around your PHP is formatted and indented; complete PHP blocks are formatted too |
+| **Laravel Blade** (`.blade.php`) | HTML formatted around `@if`, `@foreach`, `{{ }}` and other Blade code |
+| **Angular** templates (`*.component.html`), including `@if` / `@for` | Angular-aware formatting |
+| **Svelte**, **Handlebars** | Template-aware formatting |
+| **XML**, **SVG**, XAML, `.csproj`, `.plist` | Indented, one element per line |
+| **Python** | Ruff's formatter (Black style) |
+| **Go** | gofmt |
+| **SQL** | Keywords and clauses on their own lines |
+| Anything else | Trailing spaces removed, extra blank lines collapsed, final newline added |
+
 - **Select some code first** to format only that part.
-- **Format on save:** run **Stackfizz: Toggle Format On Save** (or tick it in Settings). The status bar then shows **Format · on save**.
-- It's also a normal VS Code formatter, so **Shift+Alt+F** and **Format Selection** can use it. If you have more than one formatter, VS Code asks which to use the first time.
+- **Format on save:** run **Stackfizz: Toggle Format On Save**, or tick it in Settings. The status bar then shows **Format · on save**.
+- It's also a normal VS Code formatter, so **Shift+Alt+F** can use it. If your settings point at a formatter that isn't installed, Stackfizz offers once to take over (it only changes the setting if you say yes).
 
-Indentation follows your editor: the tab size and spaces/tabs shown in the status bar (VS Code detects them per file).
+Indentation follows your editor: the tab size and spaces/tabs shown in the status bar.
 
-## Minify and unminify
-- **Minify**: JSON (comments in `.jsonc` are dropped), JavaScript, JSX and CSS
-- **Unminify (Beautify)**: the same languages. Use **Format** for nicer output in more languages
-- Valid JSON in any file works too, such as a response pasted into an untitled file
+## Minify and optimize
+| What | How |
+| --- | --- |
+| JavaScript, TypeScript, JSX, CSS | esbuild |
+| HTML (with its inline CSS and JS) | PHP, Blade and `{{ }}` template code is left untouched |
+| SVG | SVGO: removes editor metadata and comments, shortens paths, keeps the `viewBox` |
+| JSON | Whitespace and `.jsonc` comments removed |
 
-## Whitespace and line endings
-- **Clean Up Whitespace**: trims trailing spaces and tabs, and collapses runs of blank lines
-- **Normalize Line Endings**: LF or CRLF for the whole file
+Three ways to use it:
+- **In the editor:** right-click → **Stackfizz** → **Minify** changes the selection or the file (one Ctrl+Z undoes it).
+- **Keep the original:** right-click a file or folder in the Explorer → **Stackfizz** → **Minify to .min Copy**. `app.ts` becomes `app.min.js` and `style.css` becomes `style.min.css`; existing `.min` files are never re-minified, and you're asked before any `.min` file is overwritten.
+- **Replace the original:** right-click → **Stackfizz** → **Minify and Replace Original Files**. You confirm first, because files that aren't open can't be restored with Ctrl+Z.
 
-Every tool works on the selection or the whole file, and one **Ctrl+Z** (**Cmd+Z** on macOS) undoes it. Code with a syntax error is left untouched, and you see the line with the problem.
+You get a summary of how much was saved, and files with a syntax error are skipped and listed.
 
-## Where to find everything
-- **Format** button: editor title bar and status bar
-- Right-click in the editor → **Stackfizz**
-- Command Palette (**Ctrl+Shift+P**) → type **Stackfizz**
+**Unminify (Beautify)** turns minified JSON, JavaScript, CSS, HTML and SVG back into readable code.
+
+## All tools in one place
+Click the **tools icon** next to Format in the status bar for every tool in one list: Format, Minify, Unminify, Minify to .min Copy, Clean Up Whitespace, Normalize Line Endings, Format On Save, and Use as Default Formatter. They're also in the editor right-click menu under **Stackfizz** and in the Command Palette (type **Stackfizz**).
 
 ## Settings
-All of these are checkboxes or boxes in the Settings UI (**Ctrl+,** → search **Stackfizz**). No JSON editing needed.
+All are checkboxes or boxes in the Settings UI (**Ctrl+,** → search **Stackfizz**). No JSON editing needed.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -46,10 +61,10 @@ All of these are checkboxes or boxes in the Settings UI (**Ctrl+,** → search *
 
 ## Requirements
 - Visual Studio Code 1.105 or newer (also works in editors that use Open VSX)
-- Nothing else. It doesn't need the Stackfizz extension
+- Nothing else: every formatter is bundled and runs inside VS Code. No Python, Go or Node install needed
 
 ## Privacy
 This extension collects no data and sends nothing anywhere. All processing happens on your computer.
 
 ## License
-MIT. Bundles Prettier and its PHP plugin (MIT), esbuild (MIT) and the Go runtime inside esbuild's WebAssembly build (BSD-3-Clause); see `dist/THIRD-PARTY-NOTICES.txt`.
+MIT. Bundles Prettier and its PHP, XML and Svelte plugins, Ruff, gofmt, sql_fmt, html-minifier-terser, SVGO and esbuild, each under its own open-source license; see `dist/THIRD-PARTY-NOTICES.txt`.

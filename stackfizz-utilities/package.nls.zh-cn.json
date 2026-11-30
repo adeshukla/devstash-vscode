@@ -1,5 +1,5 @@
 {
-  "description": "一键格式化代码：JavaScript、TypeScript、CSS、HTML、JSON、Markdown、YAML、PHP 等，并提供压缩、还原和空白清理工具。无需配置文件，完全离线。",
+  "description": "一键格式化 JavaScript、TypeScript、JSX、CSS、HTML、PHP（含 HTML）、Blade、Angular、Vue、Svelte、Markdown、YAML、XML、SVG、Python、Go、SQL 等。压缩 JS、TS、CSS、HTML 和 JSON，优化 SVG。无需配置文件，完全离线。",
   "command.minify": "压缩 (Minify)",
   "command.unminify": "还原格式 (Unminify)",
   "command.cleanWhitespace": "清理空白",
@@ -16,5 +16,9 @@
   "config.trailingCommas": "在多行列表和对象的最后一项后添加逗号。",
   "config.trailingCommas.all": "尽可能添加（推荐）",
   "config.trailingCommas.es5": "仅在旧版 JavaScript (ES5) 允许的位置",
-  "config.trailingCommas.none": "从不"
+  "config.trailingCommas.none": "从不",
+  "command.minifyToCopy": "压缩为 .min 副本",
+  "command.minifyReplace": "压缩并替换原文件",
+  "command.showTools": "显示所有工具",
+  "command.useAsDefaultFormatter": "设为默认格式化程序"
 }

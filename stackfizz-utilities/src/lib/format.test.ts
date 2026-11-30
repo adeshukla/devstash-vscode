@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { formatText, FormatSyntaxError, PARSERS, type FormatOptions } from "./format";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { formatText, FormatSyntaxError, PARSERS, setWasmReader, type FormatOptions } from "./format";
+import { languageFromName, minifiedName, minifierFor } from "./languages";
 import { minimalEdit } from "./text";
 
 const opts: FormatOptions = { tabWidth: 2, useTabs: false, printWidth: 80, singleQuote: false, semi: true, trailingComma: "all", maxBlankLines: 1 };
@@ -40,8 +43,8 @@ describe("formatText", () => {
     expect(await formatText(text, "javascript", opts, { start: 14, end: 27 })).toBe("const a={b:1}\nconst c = { d: 2 };\n");
   });
 
-  it("cleans up whitespace in languages Prettier doesn't know", async () => {
-    expect(await formatText("a  \n\n\n\nb", "python", opts)).toBe("a\n\nb\n");
+  it("cleans up whitespace in languages no formatter knows", async () => {
+    expect(await formatText("a  \n\n\n\nb", "rust", opts)).toBe("a\n\nb\n");
     expect(await formatText("x  \n\n\ny  \n", "plaintext", opts, { start: 0, end: 3 })).toBe("x\n\n\ny  \n");
   });
 
@@ -63,5 +66,56 @@ describe("minimalEdit", () => {
     expect(minimalEdit("same", "same")).toEqual({ start: 4, end: 4, text: "" });
     expect(minimalEdit("aaa", "aa")).toEqual({ start: 2, end: 3, text: "" });
     expect(minimalEdit("", "new")).toEqual({ start: 0, end: 0, text: "new" });
+  });
+});
+
+describe("more languages", () => {
+  const nm = createRequire(import.meta.url);
+  const wasm: Record<string, string> = { "ruff_fmt_bg.wasm": "@wasm-fmt/ruff_fmt/ruff_fmt_bg.wasm", "gofmt.wasm": "@wasm-fmt/gofmt/gofmt.wasm", "sql_fmt_bg.wasm": "@wasm-fmt/sql_fmt/sql_fmt_bg.wasm" };
+  setWasmReader((file) => readFileSync(nm.resolve(wasm[file]!)));
+
+  it.each([
+    ["php", "", "<p><?=$a?></p>", "<p><?= $a ?></p>\n"],
+    ["php", "view.blade.php", "<div>@if($a)<p>{{$a}}</p>@endif</div>", "<div>\n  @if($a)\n  <p>{{ $a }}</p>\n  @endif\n</div>\n"],
+    ["html", "app.component.html", "@if (a) {<p>{{a|uppercase}}</p>}", "@if (a) {\n  <p>{{ a | uppercase }}</p>\n}\n"],
+    ["plaintext", "App.svelte", "<script>let a=1</script>", "<script>\n  let a = 1;\n</script>\n"],
+    ["handlebars", "", "{{#if a}}\n<p>{{b}}</p>\n{{/if}}", "{{#if a}}\n  <p>{{b}}</p>\n{{/if}}\n"],
+    ["xml", "", "<a><b x='1'>1</b><c/></a>", "<a>\n  <b x='1'>1</b>\n  <c />\n</a>\n"],
+    ["xml", "icon.svg", "<svg><g><path d='M0 0'/></g></svg>", "<svg>\n  <g>\n    <path d='M0 0' />\n  </g>\n</svg>\n"],
+    ["python", "", "def f( x ):\n  return {'a':1}\n", 'def f(x):\n  return {"a": 1}\n'],
+    ["go", "", "package main\nfunc main(){\nx:=1\n_ = x}\n", "package main\n\nfunc main() {\n\tx := 1\n\t_ = x\n}\n"],
+    ["sql", "", "select a,b from t where x=1", "select\n  a,\n  b\nfrom\n  t\nwhere\n  x = 1\n"],
+  ])("formats %s %s", async (lang, file, input, expected) => {
+    expect(await formatText(input, lang, opts, undefined, file)).toBe(expected);
+  });
+
+  it("keeps CRLF in the WASM and template formatters", async () => {
+    expect(await formatText("def f( x ):\r\n  return x\r\n", "python", opts)).toBe("def f(x):\r\n  return x\r\n");
+  });
+
+  it("reports Python and Go syntax errors with the line", async () => {
+    for (const [lang, code, line] of [["python", "x = 1\ndef f(:\n  pass\n", 2], ["go", "package main\nfunc {", 2]] as const) {
+      const error = await formatText(code, lang, opts).catch((e: unknown) => e);
+      expect(error, lang).toBeInstanceOf(FormatSyntaxError);
+      expect((error as FormatSyntaxError).line, lang).toBe(line);
+    }
+  });
+
+  it("falls back to PHP-only formatting when the HTML can't be formatted around the PHP", async () => {
+    expect(await formatText("<?php $a=1; ?>\n<<?= $tag ?>>x</<?= $tag ?>>\n", "php", opts)).toContain("$a = 1;");
+  });
+});
+
+describe("file names", () => {
+  it("names minified copies and finds what can be minified", () => {
+    expect(minifiedName("src/app.ts")).toBe("src/app.min.js");
+    expect(minifiedName("a/style.css")).toBe("a/style.min.css");
+    expect(minifiedName("x.v2/icon.svg")).toBe("x.v2/icon.min.svg");
+    expect(minifierFor("", "lib/app.min.js")).toBeUndefined();
+    expect(minifierFor("", "types.d.ts")).toBeUndefined();
+    expect(minifierFor("", "logo.svg")).toBe("svg");
+    expect(minifierFor("", "index.htm")).toBe("html");
+    expect(minifierFor("", "a.tsx")).toBe("esbuild");
+    expect(languageFromName("a.tsx")).toBe("typescriptreact");
   });
 });

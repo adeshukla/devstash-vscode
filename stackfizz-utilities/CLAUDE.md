@@ -1,6 +1,6 @@
 # CLAUDE.md (stackfizz-utilities: Stackfizz Minify & Format)
 
-Minify and unminify JSON, JavaScript and CSS, clean up whitespace and line endings, one right-click away.
+One-click formatting for 25+ languages (Prettier, PHP/Blade templates, Ruff, gofmt, SQL), plus minify and optimize tools. Everything runs in-process.
 
 This extension works on its own.
 
@@ -12,7 +12,7 @@ This extension works on its own.
 5. Suite rules: `../CLAUDE.md`, `../docs/SECURITY-PLAN.md`, `../docs/UX-GUIDELINES.md`
 
 ## Current focus
-v0.1: Release: core tools
+v0.2: formatting for 25+ languages, optimize tools, batch minify (encoders still open)
 
 ## How to work here
 - Plan first: list the files you'll create or change and wait for approval.

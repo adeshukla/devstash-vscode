@@ -4,16 +4,16 @@ import { minifyJson, prettyJson } from "./text";
 export type Mode = "minify" | "unminify";
 
 export interface EsbuildOptions {
-  loader: "js" | "jsx" | "css";
+  loader: "js" | "jsx" | "ts" | "tsx" | "css";
   minify: boolean;
   charset: "utf8";
   jsx?: "preserve";
 }
 export type EsbuildTransform = (code: string, options: EsbuildOptions) => Promise<{ code: string }>;
 
-const LOADERS: Record<string, EsbuildOptions["loader"]> = { javascript: "js", javascriptreact: "jsx", css: "css" };
+const LOADERS: Record<string, EsbuildOptions["loader"]> = { javascript: "js", javascriptreact: "jsx", typescript: "ts", typescriptreact: "tsx", css: "css" };
 
-/** The language isn't JSON, JavaScript, JSX or CSS, and the text isn't JSON either. */
+/** The language isn't JSON, JavaScript, TypeScript or CSS, and the text isn't JSON either. */
 export class UnsupportedLanguageError extends Error {}
 
 /** A syntax error, with the line counted in the whole file. */
@@ -43,7 +43,7 @@ export async function convert(
   if (loader) {
     try {
       const opts: EsbuildOptions = { loader, minify: mode === "minify", charset: "utf8" };
-      if (loader === "jsx") opts.jsx = "preserve";
+      if (loader === "jsx" || loader === "tsx") opts.jsx = "preserve";
       out = (await esbuild(text, opts)).code.replace(/\n$/, "");
     } catch (error) {
       const first = (error as { errors?: Array<{ text: string; location: { line: number } | null }> }).errors?.[0];

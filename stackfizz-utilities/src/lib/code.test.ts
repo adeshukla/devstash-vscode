@@ -46,3 +46,12 @@ describe("convert", () => {
     expect((error as CodeSyntaxError).line).toBe(11);
   });
 });
+
+describe("TypeScript", () => {
+  it("minifies TypeScript and TSX to JavaScript", async () => {
+    expect(await convert("const a: number = 1;\nexport function f(x: string): string { return x }", "typescript", "minify", transform)).toBe(
+      "const r=1;export function f(n){return n}", // a module, so local names are shortened too
+    );
+    expect(await convert("const A = (p: {n: string}) => <b>{p.n}</b>;", "typescriptreact", "minify", transform)).toBe("const A=n=><b>{n.n}</b>;");
+  });
+});

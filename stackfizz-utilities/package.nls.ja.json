@@ -1,5 +1,5 @@
 {
-  "description": "ワンクリックでコードを整形: JavaScript・TypeScript・CSS・HTML・JSON・Markdown・YAML・PHP など。圧縮・整形・空白の整理ツールも。設定ファイルは不要で、オフラインで動作します。",
+  "description": "JavaScript・TypeScript・JSX・CSS・HTML・PHP (HTML 混在)・Blade・Angular・Vue・Svelte・Markdown・YAML・XML・SVG・Python・Go・SQL などをワンクリックで整形。JS・TS・CSS・HTML・JSON の圧縮、SVG の最適化。設定ファイル不要、オフラインで動作します。",
   "command.minify": "圧縮 (Minify)",
   "command.unminify": "整形 (Unminify)",
   "command.cleanWhitespace": "空白を整理",
@@ -16,5 +16,9 @@
   "config.trailingCommas": "複数行にわたるリストやオブジェクトの最後の要素の後にカンマを付けます。",
   "config.trailingCommas.all": "可能な限り (推奨)",
   "config.trailingCommas.es5": "古い JavaScript (ES5) で許される場所のみ",
-  "config.trailingCommas.none": "付けない"
+  "config.trailingCommas.none": "付けない",
+  "command.minifyToCopy": ".min コピーに圧縮",
+  "command.minifyReplace": "圧縮して元のファイルを置き換え",
+  "command.showTools": "すべてのツールを表示",
+  "command.useAsDefaultFormatter": "既定のフォーマッターにする"
 }

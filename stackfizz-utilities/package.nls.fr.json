@@ -1,5 +1,5 @@
 {
-  "description": "Formatage du code en un clic : JavaScript, TypeScript, CSS, HTML, JSON, Markdown, YAML, PHP et plus, avec minification, déminification et nettoyage des espaces. Aucun fichier de configuration. Fonctionne hors ligne.",
+  "description": "Mise en forme en un clic pour JavaScript, TypeScript, JSX, CSS, HTML, PHP (avec HTML), Blade, Angular, Vue, Svelte, Markdown, YAML, XML, SVG, Python, Go, SQL et plus. Minifiez JS, TS, CSS, HTML et JSON, optimisez les SVG. Aucun fichier de configuration. Fonctionne hors ligne.",
   "command.minify": "Minifier",
   "command.unminify": "Déminifier (embellir)",
   "command.cleanWhitespace": "Nettoyer les espaces",
@@ -16,5 +16,9 @@
   "config.trailingCommas": "Ajouter une virgule après le dernier élément des listes et objets sur plusieurs lignes.",
   "config.trailingCommas.all": "Partout où c'est possible (recommandé)",
   "config.trailingCommas.es5": "Seulement là où l'ancien JavaScript (ES5) l'autorise",
-  "config.trailingCommas.none": "Jamais"
+  "config.trailingCommas.none": "Jamais",
+  "command.minifyToCopy": "Minifier dans une copie .min",
+  "command.minifyReplace": "Minifier et remplacer les fichiers d'origine",
+  "command.showTools": "Afficher tous les outils",
+  "command.useAsDefaultFormatter": "Utiliser comme formateur par défaut"
 }

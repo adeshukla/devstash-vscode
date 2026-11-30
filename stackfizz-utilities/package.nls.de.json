@@ -1,5 +1,5 @@
 {
-  "description": "Code mit einem Klick formatieren: JavaScript, TypeScript, CSS, HTML, JSON, Markdown, YAML, PHP und mehr, dazu Minify, Unminify und Leerraum-Werkzeuge. Keine Konfigurationsdateien nötig. Funktioniert offline.",
+  "description": "Formatieren mit einem Klick für JavaScript, TypeScript, JSX, CSS, HTML, PHP (mit HTML), Blade, Angular, Vue, Svelte, Markdown, YAML, XML, SVG, Python, Go, SQL und mehr. JS, TS, CSS, HTML und JSON minifizieren, SVG optimieren. Keine Konfigurationsdateien. Funktioniert offline.",
   "command.minify": "Minifizieren",
   "command.unminify": "Lesbar formatieren (Unminify)",
   "command.cleanWhitespace": "Leerraum bereinigen",
@@ -16,5 +16,9 @@
   "config.trailingCommas": "Nach dem letzten Element mehrzeiliger Listen und Objekte ein Komma setzen.",
   "config.trailingCommas.all": "Wo immer möglich (empfohlen)",
   "config.trailingCommas.es5": "Nur wo älteres JavaScript (ES5) es erlaubt",
-  "config.trailingCommas.none": "Nie"
+  "config.trailingCommas.none": "Nie",
+  "command.minifyToCopy": "Als .min-Kopie minifizieren",
+  "command.minifyReplace": "Minifizieren und Originaldateien ersetzen",
+  "command.showTools": "Alle Werkzeuge anzeigen",
+  "command.useAsDefaultFormatter": "Als Standardformatierer verwenden"
 }

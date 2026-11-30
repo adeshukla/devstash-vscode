@@ -1,5 +1,5 @@
 {
-  "description": "One-click code formatting for JavaScript, TypeScript, CSS, HTML, JSON, Markdown, YAML, PHP and more, plus minify, unminify and whitespace tools. No config files needed. Works offline.",
+  "description": "One-click formatting for JavaScript, TypeScript, JSX, CSS, HTML, PHP (with HTML), Blade, Angular, Vue, Svelte, Markdown, YAML, XML, SVG, Python, Go, SQL and more. Minify JS, TS, CSS, HTML and JSON, optimize SVG. No config files. Works offline.",
   "command.minify": "Minify",
   "command.unminify": "Unminify (Beautify)",
   "command.cleanWhitespace": "Clean Up Whitespace",
@@ -16,5 +16,9 @@
   "config.trailingCommas": "Add a comma after the last item in lists and objects that span several lines.",
   "config.trailingCommas.all": "Wherever possible (recommended)",
   "config.trailingCommas.es5": "Only where older JavaScript (ES5) allows it",
-  "config.trailingCommas.none": "Never"
+  "config.trailingCommas.none": "Never",
+  "command.minifyToCopy": "Minify to .min Copy",
+  "command.minifyReplace": "Minify and Replace Original Files",
+  "command.showTools": "Show All Tools",
+  "command.useAsDefaultFormatter": "Use as Default Formatter"
 }

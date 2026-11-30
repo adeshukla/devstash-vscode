@@ -1,24 +1,31 @@
 import * as vscode from "vscode";
 import { createRequire } from "node:module";
 import * as esbuild from "esbuild-wasm/lib/browser.js";
-import { CodeSyntaxError, convert, UnsupportedLanguageError, type EsbuildTransform, type Mode } from "./lib/code";
-import { PARSERS } from "./lib/languages";
+import { convert, UnsupportedLanguageError, type EsbuildTransform } from "./lib/code";
+import { FORMAT_LANGUAGES, formatterFor, languageFromName, minifiedName, minifierFor } from "./lib/languages";
 import { cleanWhitespace, minimalEdit } from "./lib/text";
 
 type Transform = (text: string, editor: vscode.TextEditor, range: vscode.Range) => string | Promise<string>;
 type FormatModule = typeof import("./lib/format");
+type OptimizeModule = typeof import("./lib/optimize");
 type Indent = { tabSize: number; insertSpaces: boolean };
+
+const OURS = "devstash.stackfizz-utilities";
 
 let esbuildReady: Promise<void> | undefined;
 // @types/node has the WebAssembly types but not the global value (that lives in lib.dom).
 declare const WebAssembly: { compile(bytes: Uint8Array): Promise<WebAssembly.Module> };
 
+// Heavy tools live in their own files and load on first use, so startup only parses extension.js.
+const load = createRequire(__filename);
 let formatModule: FormatModule | undefined;
-/** Prettier lives in dist/format.js (~1 MB), loaded on the first format instead of at startup. */
-const prettier = (): FormatModule => (formatModule ??= createRequire(__filename)("./format.js") as FormatModule);
+const formatter = (): FormatModule => (formatModule ??= load("./format.js") as FormatModule);
+let optimizeModule: OptimizeModule | undefined;
+const optimizer = (): OptimizeModule => (optimizeModule ??= load("./optimize.js") as OptimizeModule);
 
 const config = () => vscode.workspace.getConfiguration("devstack.util");
-const PRETTIER_LANGUAGES = Object.keys(PARSERS);
+const t = vscode.l10n.t;
+let output: vscode.OutputChannel | undefined;
 
 export function activate(context: vscode.ExtensionContext): void {
   // Compiled on first use, not on activation (14 MB of WASM, ~50 ms).
@@ -34,23 +41,34 @@ export function activate(context: vscode.ExtensionContext): void {
     return esbuild.transform(code, options);
   };
 
-  const code = (mode: Mode): Transform => (text, editor, range) => {
-    const { insertSpaces, tabSize } = indentOf(editor.document);
-    return convert(text, editor.document.languageId, mode, transform, insertSpaces ? tabSize : "\t", range.start.line + 1);
+  /** Minifies text by kind: HTML, SVG, or esbuild/JSON (also valid JSON in any file). */
+  const minify = async (text: string, languageId: string, fileName: string, indent: Indent, firstLine = 1): Promise<string> => {
+    const kind = minifierFor(languageId, fileName);
+    if (kind === "html") return optimizer().minifyHtml(text);
+    if (kind === "svg") return optimizer().optimizeSvg(text);
+    return convert(text, languageId, "minify", transform, indent.insertSpaces ? indent.tabSize : "\t", firstLine);
   };
 
   // registerCommand, not registerTextEditorCommand: the latter doesn't wait for async work, so the edit would land late.
+  const command = (id: string, run: (...args: unknown[]) => unknown) => context.subscriptions.push(vscode.commands.registerCommand(id, run));
   const onEditor = (id: string, run: (editor: vscode.TextEditor, arg?: unknown) => Promise<void>) =>
-    context.subscriptions.push(
-      vscode.commands.registerCommand(id, (arg?: unknown) => {
-        const editor = vscode.window.activeTextEditor;
-        return editor && run(editor, arg);
-      }),
-    );
+    command(id, (arg?: unknown) => {
+      const editor = vscode.window.activeTextEditor;
+      return editor && run(editor, arg);
+    });
   const register = (id: string, fn: Transform) => onEditor(id, (editor) => applyTransform(editor, fn));
 
-  register("devstack.util.minify", code("minify"));
-  register("devstack.util.unminify", code("unminify"));
+  register("devstack.util.minify", (text, editor, range) =>
+    minify(text, editor.document.languageId, editor.document.fileName, indentOf(editor.document), range.start.line + 1),
+  );
+  register("devstack.util.unminify", async (text, editor, range) => {
+    const doc = editor.document;
+    const kind = minifierFor(doc.languageId, doc.fileName);
+    const indent = indentOf(doc);
+    // HTML and SVG unminify through the formatter; JSON/JS/CSS through esbuild.
+    if (kind === "html" || kind === "svg") return formatter().formatText(text, kind === "html" ? "html" : "xml", formatOptions(indent));
+    return convert(text, doc.languageId, "unminify", transform, indent.insertSpaces ? indent.tabSize : "\t", range.start.line + 1);
+  });
   register("devstack.util.cleanWhitespace", (text) => cleanWhitespace(text, config().get<number>("collapseBlankLines", 1)));
 
   // A VS Code document has one line ending, so this always applies to the whole file.
@@ -58,10 +76,10 @@ export function activate(context: vscode.ExtensionContext): void {
   onEditor("devstack.util.normalizeEol", async (editor, arg) => {
     const current = editor.document.eol;
     const items = [
-      { label: "LF", detail: vscode.l10n.t("macOS and Linux"), eol: vscode.EndOfLine.LF },
-      { label: "CRLF", detail: vscode.l10n.t("Windows"), eol: vscode.EndOfLine.CRLF },
-    ].map((i) => ({ ...i, description: i.eol === current ? vscode.l10n.t("current") : undefined }));
-    const pick = items.find((i) => i.label === arg) ?? (await vscode.window.showQuickPick(items, { placeHolder: vscode.l10n.t("Line endings for the whole file") }));
+      { label: "LF", detail: t("macOS and Linux"), eol: vscode.EndOfLine.LF },
+      { label: "CRLF", detail: t("Windows"), eol: vscode.EndOfLine.CRLF },
+    ].map((i) => ({ ...i, description: i.eol === current ? t("current") : undefined }));
+    const pick = items.find((i) => i.label === arg) ?? (await vscode.window.showQuickPick(items, { placeHolder: t("Line endings for the whole file") }));
     if (!pick || pick.eol === current) return;
     // A WorkspaceEdit, because editor.edit's setEndOfLine can't be undone with Ctrl+Z (VS Code 1.105).
     const edit = new vscode.WorkspaceEdit();
@@ -83,7 +101,7 @@ export function activate(context: vscode.ExtensionContext): void {
       return;
     }
     if (doc.version !== version) {
-      void vscode.window.showWarningMessage(vscode.l10n.t("The file changed while it was being processed. Nothing was replaced; run the command again."));
+      void vscode.window.showWarningMessage(t("The file changed while it was being processed. Nothing was replaced; run the command again."));
       return;
     }
     if (edits.length) await editor.edit((b) => edits.forEach((e) => b.replace(e.range, e.newText)));
@@ -92,8 +110,18 @@ export function activate(context: vscode.ExtensionContext): void {
   onEditor("devstack.util.toggleFormatOnSave", async () => {
     const on = !config().get<boolean>("formatOnSave", false);
     await config().update("formatOnSave", on, vscode.ConfigurationTarget.Global);
-    void vscode.window.showInformationMessage(on ? vscode.l10n.t("Format on save is on.") : vscode.l10n.t("Format on save is off."));
+    void vscode.window.showInformationMessage(on ? t("Format on save is on.") : t("Format on save is off."));
   });
+
+  // Minify files from the Explorer (or the open file): to a .min copy, or replacing the originals.
+  const filesFrom = (uri: unknown, uris: unknown): vscode.Uri[] => {
+    if (Array.isArray(uris) && uris.length) return uris as vscode.Uri[];
+    if (uri instanceof vscode.Uri) return [uri];
+    const doc = vscode.window.activeTextEditor?.document;
+    return doc && doc.uri.scheme === "file" ? [doc.uri] : [];
+  };
+  command("devstack.util.minifyToCopy", (uri, uris) => minifyFiles(filesFrom(uri, uris), false, minify));
+  command("devstack.util.minifyReplace", (uri, uris) => minifyFiles(filesFrom(uri, uris), true, minify));
 
   // Also a normal VS Code formatter: Format Document (Shift+Alt+F), Format Selection and editor.formatOnSave use it.
   const provider = async (doc: vscode.TextDocument, options: vscode.FormattingOptions, range?: vscode.Range) => {
@@ -105,8 +133,8 @@ export function activate(context: vscode.ExtensionContext): void {
     }
   };
   context.subscriptions.push(
-    vscode.languages.registerDocumentFormattingEditProvider(PRETTIER_LANGUAGES, { provideDocumentFormattingEdits: (doc, o) => provider(doc, o) }),
-    vscode.languages.registerDocumentRangeFormattingEditProvider(PRETTIER_LANGUAGES, {
+    vscode.languages.registerDocumentFormattingEditProvider(FORMAT_LANGUAGES, { provideDocumentFormattingEdits: (doc, o) => provider(doc, o) }),
+    vscode.languages.registerDocumentRangeFormattingEditProvider(FORMAT_LANGUAGES, {
       provideDocumentRangeFormattingEdits: (doc, range, o) => provider(doc, o, range),
     }),
   );
@@ -115,31 +143,220 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.workspace.onWillSaveTextDocument((e) => {
       if (e.reason !== vscode.TextDocumentSaveReason.Manual || !config().get<boolean>("formatOnSave", false)) return;
-      if (!PRETTIER_LANGUAGES.includes(e.document.languageId)) return;
+      if (!formatterFor(e.document.languageId, e.document.fileName)) return;
       e.waitUntil(provider(e.document, indentOf(e.document)));
     }),
   );
 
+  command("devstack.util.useAsDefaultFormatter", async () => {
+    const doc = vscode.window.activeTextEditor?.document;
+    if (!doc || !formatterFor(doc.languageId, doc.fileName)) {
+      void vscode.window.showInformationMessage(t("Open a file Stackfizz can format first."));
+      return;
+    }
+    await vscode.workspace.getConfiguration("editor", { languageId: doc.languageId }).update("defaultFormatter", OURS, vscode.ConfigurationTarget.Global, true);
+    void vscode.window.showInformationMessage(t("Stackfizz now formats {0} files, including Shift+Alt+F and format on save.", doc.languageId));
+  });
+  offerToBeTheFormatter(context);
+
+  // All tools in one list, from the status bar.
+  command("devstack.util.showTools", async () => {
+    const doc = vscode.window.activeTextEditor?.document;
+    const onSave = config().get<boolean>("formatOnSave", false);
+    const tools: Array<vscode.QuickPickItem & { id?: string }> = [
+      { label: `$(code) ${t("Format")}`, description: t("Selection or whole file"), id: "devstack.util.format" },
+      { label: `$(fold) ${t("Minify")}`, id: "devstack.util.minify" },
+      { label: `$(unfold) ${t("Unminify")}`, id: "devstack.util.unminify" },
+      { label: `$(files) ${t("Minify to .min Copy")}`, description: t("Keeps the original"), id: "devstack.util.minifyToCopy" },
+      { label: `$(whitespace) ${t("Clean Up Whitespace")}`, id: "devstack.util.cleanWhitespace" },
+      { label: `$(newline) ${t("Normalize Line Endings")}`, id: "devstack.util.normalizeEol" },
+      { label: "", kind: vscode.QuickPickItemKind.Separator },
+      { label: `$(save) ${t("Format On Save")}`, description: onSave ? t("on") : t("off"), id: "devstack.util.toggleFormatOnSave" },
+      { label: `$(check) ${t("Use as Default Formatter")}`, description: t("For Shift+Alt+F and VS Code's own format on save"), id: "devstack.util.useAsDefaultFormatter" },
+    ];
+    const available = tools.filter((i) => {
+      if (!doc) return i.id === "devstack.util.toggleFormatOnSave" || i.kind;
+      if (i.id === "devstack.util.minifyToCopy") return doc.uri.scheme === "file" && minifierFor(doc.languageId, doc.fileName);
+      return true;
+    });
+    const pick = await vscode.window.showQuickPick(available, { placeHolder: t("Stackfizz tools") });
+    if (pick?.id) await vscode.commands.executeCommand(pick.id);
+  });
+
   const status = vscode.window.createStatusBarItem("devstack.util.format", vscode.StatusBarAlignment.Right, 100);
-  status.name = vscode.l10n.t("Stackfizz Format");
+  status.name = t("Stackfizz Format");
   status.command = "devstack.util.format";
+  const tools = vscode.window.createStatusBarItem("devstack.util.tools", vscode.StatusBarAlignment.Right, 99);
+  tools.name = t("Stackfizz tools");
+  tools.text = "$(tools)";
+  tools.tooltip = t("All Stackfizz tools: minify, unminify, clean up, line endings, format on save");
+  tools.command = "devstack.util.showTools";
   const updateStatus = () => {
     const editor = vscode.window.activeTextEditor;
-    if (!editor || editor.document.uri.scheme === "output") return status.hide();
+    if (!editor || editor.document.uri.scheme === "output") {
+      status.hide();
+      tools.hide();
+      return;
+    }
     const onSave = config().get<boolean>("formatOnSave", false);
-    status.text = onSave ? `$(code) ${vscode.l10n.t("Format · on save")}` : `$(code) ${vscode.l10n.t("Format")}`;
-    status.tooltip = onSave ? vscode.l10n.t("Format this file. Format on save is on.") : vscode.l10n.t("Format this file. Format on save is off.");
+    status.text = onSave ? `$(code) ${t("Format · on save")}` : `$(code) ${t("Format")}`;
+    status.tooltip = onSave ? t("Format this file. Format on save is on.") : t("Format this file. Format on save is off.");
     status.show();
+    tools.show();
   };
   updateStatus();
   context.subscriptions.push(
     status,
+    tools,
     vscode.window.onDidChangeActiveTextEditor(updateStatus),
     vscode.workspace.onDidChangeConfiguration((e) => e.affectsConfiguration("devstack.util.formatOnSave") && updateStatus()),
   );
 }
 
 export function deactivate(): void {}
+
+/**
+ * When the configured default formatter for a file we can format isn't installed (or is turned off),
+ * Format Document and format on save silently do nothing. Offer, once, to use Stackfizz instead.
+ */
+function offerToBeTheFormatter(context: vscode.ExtensionContext): void {
+  const asked = new Set<string>();
+  const check = async (doc: vscode.TextDocument | undefined) => {
+    if (!doc || !formatterFor(doc.languageId, doc.fileName)) return;
+    const missing = vscode.workspace.getConfiguration("editor", doc).get<string>("defaultFormatter");
+    if (!missing || missing === OURS || vscode.extensions.getExtension(missing) || asked.has(missing)) return;
+    if (context.globalState.get<string[]>("dontOfferFormatter", []).includes(missing)) return;
+    asked.add(missing);
+    const use = t("Use Stackfizz");
+    const never = t("Don't Ask Again");
+    const choice = await vscode.window.showInformationMessage(
+      t("Formatting is set to use {0}, which isn't installed or is turned off, so Format Document and format on save do nothing. Use Stackfizz instead?", missing),
+      use,
+      t("Not Now"),
+      never,
+    );
+    if (choice === never) await context.globalState.update("dontOfferFormatter", [...context.globalState.get<string[]>("dontOfferFormatter", []), missing]);
+    if (choice !== use) return;
+    const changed = await replaceFormatter(missing);
+    void vscode.window.showInformationMessage(t("Stackfizz now formats your files ({0} settings changed).", changed));
+  };
+  void check(vscode.window.activeTextEditor?.document);
+  context.subscriptions.push(vscode.window.onDidChangeActiveTextEditor((e) => void check(e?.document)));
+}
+
+/** Points every editor.defaultFormatter setting that names `missing` (global, workspace, per language) at Stackfizz. */
+async function replaceFormatter(missing: string): Promise<number> {
+  let changed = 0;
+  const swap = async (cfg: vscode.WorkspaceConfiguration, target: vscode.ConfigurationTarget, inLanguage: boolean) => {
+    await cfg.update("defaultFormatter", OURS, target, inLanguage);
+    changed++;
+  };
+  const all = vscode.workspace.getConfiguration("editor");
+  const top = all.inspect<string>("defaultFormatter");
+  if (top?.globalValue === missing) await swap(all, vscode.ConfigurationTarget.Global, false);
+  if (top?.workspaceValue === missing) await swap(all, vscode.ConfigurationTarget.Workspace, false);
+  for (const languageId of FORMAT_LANGUAGES) {
+    const cfg = vscode.workspace.getConfiguration("editor", { languageId });
+    const lang = cfg.inspect<string>("defaultFormatter");
+    if (lang?.globalLanguageValue === missing) await swap(cfg, vscode.ConfigurationTarget.Global, true);
+    if (lang?.workspaceLanguageValue === missing) await swap(cfg, vscode.ConfigurationTarget.Workspace, true);
+  }
+  return changed;
+}
+
+type Minify = (text: string, languageId: string, fileName: string, indent: Indent) => Promise<string>;
+
+/** Minifies files and folders: next to the original as .min copies, or (after a confirmation) in place. */
+async function minifyFiles(roots: vscode.Uri[], replace: boolean, minify: Minify): Promise<void> {
+  const files: vscode.Uri[] = [];
+  for (const root of roots) {
+    const stat = await vscode.workspace.fs.stat(root);
+    if (stat.type & vscode.FileType.Directory) {
+      // Folders: code, styles, markup and SVG. JSON only when picked by hand (package.json, tsconfig…).
+      const found = await vscode.workspace.findFiles(new vscode.RelativePattern(root, "**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts,css,html,htm,svg}"), "**/{node_modules,.git}/**");
+      files.push(...found.filter((f) => minifierFor("", f.path)));
+    } else if (minifierFor("", root.path)) files.push(root);
+  }
+  if (!files.length) {
+    void vscode.window.showInformationMessage(t("Nothing to minify here. Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG files that aren't already .min files."));
+    return;
+  }
+  const target = (f: vscode.Uri) => (replace ? f : f.with({ path: minifiedName(f.path) }));
+
+  if (replace) {
+    const ok = t("Replace Originals");
+    const answer = await vscode.window.showWarningMessage(
+      t("Replace {0} original file(s) with minified code? Files that aren't open can't be restored with Ctrl+Z, so commit or back up first.", files.length),
+      { modal: true },
+      ok,
+    );
+    if (answer !== ok) return;
+  } else {
+    const exists = (await Promise.all(files.map((f) => vscode.workspace.fs.stat(target(f)).then(() => true, () => false)))).filter(Boolean).length;
+    if (exists) {
+      const overwrite = t("Overwrite");
+      const skip = t("Skip Existing");
+      const answer = await vscode.window.showWarningMessage(t("{0} .min file(s) already exist. Overwrite them?", exists), { modal: true }, overwrite, skip);
+      if (!answer) return;
+      if (answer === skip) {
+        const keep = await Promise.all(files.map((f) => vscode.workspace.fs.stat(target(f)).then(() => false, () => true)));
+        files.splice(0, files.length, ...files.filter((_, i) => keep[i]));
+      }
+    }
+  }
+
+  const maxBytes = config().get<number>("maxFileSizeMB", 5) * 1024 * 1024;
+  const problems: string[] = [];
+  let before = 0;
+  let after = 0;
+  let done = 0;
+  await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: t("Minifying"), cancellable: true }, async (progress, token) => {
+    for (const file of files) {
+      if (token.isCancellationRequested) break;
+      const name = vscode.workspace.asRelativePath(file);
+      progress.report({ message: name, increment: 100 / files.length });
+      const open = vscode.workspace.textDocuments.find((d) => d.uri.toString() === file.toString());
+      const text = open ? open.getText() : new TextDecoder().decode(await vscode.workspace.fs.readFile(file));
+      const size = Buffer.byteLength(text);
+      if (size > maxBytes) {
+        problems.push(t("{0}: larger than the size limit", name));
+        continue;
+      }
+      let out: string;
+      try {
+        out = await minify(text, open?.languageId ?? languageFromName(file.path), file.path, open ? indentOf(open) : { tabSize: 2, insertSpaces: true });
+      } catch (error) {
+        problems.push(`${name}: ${errorMessage(error)}`);
+        continue;
+      }
+      if (replace && open) {
+        // Keep open editors in sync (and Ctrl+Z-able), then save.
+        const edit = new vscode.WorkspaceEdit();
+        edit.replace(file, new vscode.Range(open.positionAt(0), open.positionAt(text.length)), out);
+        await vscode.workspace.applyEdit(edit);
+        await open.save();
+      } else {
+        await vscode.workspace.fs.writeFile(target(file), new TextEncoder().encode(out));
+      }
+      before += size;
+      after += Buffer.byteLength(out);
+      done++;
+    }
+  });
+
+  const kb = (n: number) => `${(n / 1024).toFixed(n < 10240 ? 1 : 0)} KB`;
+  const saved = before ? Math.round((1 - after / before) * 100) : 0;
+  const summary = t("Minified {0} file(s): {1} → {2} ({3}% smaller).", done, kb(before), kb(after), saved);
+  if (!problems.length) {
+    void vscode.window.showInformationMessage(summary);
+    return;
+  }
+  output ??= vscode.window.createOutputChannel("Stackfizz Minify & Format");
+  output.appendLine(problems.join("\n"));
+  const details = t("Show Details");
+  const choice = await vscode.window.showWarningMessage(`${summary} ${t("{0} file(s) skipped.", problems.length)}`, details);
+  if (choice === details) output.show(true);
+}
 
 /** Indent of the visible editor for `doc` (it detects the file's own indent), else the editor settings. */
 function indentOf(doc: vscode.TextDocument): Indent {
@@ -149,24 +366,29 @@ function indentOf(doc: vscode.TextDocument): Indent {
   return { tabSize: editor.get<number>("tabSize", 4), insertSpaces: editor.get<boolean>("insertSpaces", true) };
 }
 
-/** Prettier edits for the whole document or a range, as one minimal replacement. Empty when nothing changes or the text is too large. */
+function formatOptions(indent: Indent) {
+  const c = config();
+  return {
+    tabWidth: indent.tabSize,
+    useTabs: !indent.insertSpaces,
+    printWidth: c.get<number>("printWidth", 80),
+    singleQuote: c.get<boolean>("singleQuote", false),
+    semi: c.get<boolean>("semicolons", true),
+    trailingComma: c.get<"all" | "es5" | "none">("trailingCommas", "all"),
+    maxBlankLines: c.get<number>("collapseBlankLines", 1),
+  };
+}
+
+/** Formatter edits for the whole document or a range, as one minimal replacement. Empty when nothing changes or the text is too large. */
 async function formatEdits(doc: vscode.TextDocument, indent: Indent, range?: vscode.Range): Promise<vscode.TextEdit[]> {
   const text = doc.getText();
   if (tooLarge(Buffer.byteLength(text))) return [];
-  const c = config();
-  const out = await prettier().formatText(
+  const out = await formatter().formatText(
     text,
     doc.languageId,
-    {
-      tabWidth: indent.tabSize,
-      useTabs: !indent.insertSpaces,
-      printWidth: c.get<number>("printWidth", 80),
-      singleQuote: c.get<boolean>("singleQuote", false),
-      semi: c.get<boolean>("semicolons", true),
-      trailingComma: c.get<"all" | "es5" | "none">("trailingCommas", "all"),
-      maxBlankLines: c.get<number>("collapseBlankLines", 1),
-    },
+    formatOptions(indent),
     range && { start: doc.offsetAt(range.start), end: doc.offsetAt(range.end) },
+    doc.fileName,
   );
   if (out === text) return [];
   const e = minimalEdit(text, out);
@@ -177,9 +399,9 @@ async function formatEdits(doc: vscode.TextDocument, indent: Indent, range?: vsc
 function tooLarge(bytes: number): boolean {
   const maxMb = config().get<number>("maxFileSizeMB", 5);
   if (bytes <= maxMb * 1024 * 1024) return false;
-  const open = vscode.l10n.t("Open Settings");
+  const open = t("Open Settings");
   void vscode.window
-    .showWarningMessage(vscode.l10n.t("This is larger than {0} MB, so it was left as is to keep the editor responsive.", maxMb), open)
+    .showWarningMessage(t("This is larger than {0} MB, so it was left as is to keep the editor responsive.", maxMb), open)
     .then((choice) => choice === open && vscode.commands.executeCommand("workbench.action.openSettings", "devstack.util.maxFileSizeMB"));
   return true;
 }
@@ -200,7 +422,7 @@ async function applyTransform(editor: vscode.TextEditor, fn: Transform): Promise
     return;
   }
   if (doc.version !== version) {
-    void vscode.window.showWarningMessage(vscode.l10n.t("The file changed while it was being processed. Nothing was replaced; run the command again."));
+    void vscode.window.showWarningMessage(t("The file changed while it was being processed. Nothing was replaced; run the command again."));
     return;
   }
   if (results.every((r, i) => r === doc.getText(ranges[i]))) return;
@@ -209,10 +431,10 @@ async function applyTransform(editor: vscode.TextEditor, fn: Transform): Promise
 
 function errorMessage(error: unknown): string {
   if (error instanceof UnsupportedLanguageError) {
-    return vscode.l10n.t("This works on JSON, JavaScript, JSX and CSS. For other files, select text that is valid JSON.");
+    return t("Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG. In other files, select text that is valid JSON.");
   }
-  if (error instanceof CodeSyntaxError || (formatModule && error instanceof formatModule.FormatSyntaxError)) {
-    return vscode.l10n.t("Line {0}: {1}", error.line, error.reason);
-  }
-  return vscode.l10n.t("Couldn't process this text: {0}", error instanceof Error ? error.message : String(error));
+  // Syntax errors from every tool (esbuild, Prettier, Ruff, gofmt, SVGO) carry a reason and a line.
+  const e = error as { reason?: unknown; line?: unknown };
+  if (typeof e?.reason === "string" && typeof e.line === "number") return t("Line {0}: {1}", e.line, e.reason);
+  return t("Couldn't process this text: {0}", error instanceof Error ? error.message : String(error));
 }

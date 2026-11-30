@@ -2,11 +2,11 @@
 
 | Field | Value |
 | --- | --- |
-| Status | v0.1 done; v0.2 formatting done (encoders, other languages open) |
+| Status | v0.1 done; v0.2 formatting, 25+ languages, optimize and batch minify done (encoders open) |
 | Current version | 0.0.1 (v0.1 work in progress) |
-| Working on | v0.2: one-click formatting (user feedback after testing v0.1) |
+| Working on | v0.2: more languages, optimize tools, easier access (user feedback, 2026-11-30) |
 | Blocked by | – |
-| Last updated | 2026-11-29 |
+| Last updated | 2026-11-30 |
 
 ## Scaffold (done)
 - [x] Folder, package.json, build (esbuild), tests (Vitest), launch config
@@ -39,7 +39,17 @@
 - [ ] Manual check: status bar button, editor title button, format on save in a real project
 - [ ] Honour an existing `.prettierrc` / `.editorconfig` (teams that already use Prettier)
 - [ ] Encoders + JWT decode
-- [ ] Python and other non-Prettier languages (decision open: tools on PATH vs bundled WASM)
+- [x] Python, Go and SQL as bundled WASM formatters (Ruff, gofmt, sql_fmt): no program is started, so the spawn rule holds
+- [x] PHP mixed with HTML: template code is swapped for placeholders, the HTML is formatted, the code is put back (`lib/templates.ts`); complete PHP blocks go through the PHP formatter. Falls back to PHP-only formatting if the HTML can't be parsed around the PHP
+- [x] Laravel Blade (same approach, Blade echoes/directives protected), Angular templates (`*.component.html`), Svelte (own lazy bundle), Handlebars, XML/SVG and friends
+- [x] File-name detection, so `.svelte`, `.blade.php`, `.sql`, `.py`, `.go`, `.svg` work without their language extensions
+- [x] Minify HTML (html-minifier-terser, inline CSS/JS, template code kept), optimize SVG (SVGO), minify TypeScript/TSX (esbuild)
+- [x] Explorer: Minify to .min Copy (files and folders, asks before overwriting a .min file, never re-minifies .min files, JSON only when picked by hand) and Minify and Replace Original Files (modal confirmation; open files stay undoable). Summary with size saved; skipped files listed in an output channel
+- [x] Status bar tools button: every tool in one quick pick
+- [x] Offer to become the default formatter when `editor.defaultFormatter` names an extension that isn't installed or is turned off (once per formatter per session, "Don't Ask Again" remembered); changes every matching global/workspace/language setting only on "Use Stackfizz". Plus a **Use as Default Formatter** command
+- [x] Tests: 71 unit, 36 integration (every new language by file name, HTML/SVG minify, folder .min copy, Use as Default Formatter). Passed on Windows 11 in VS Code 1.105 with the dev and production bundles
+- [ ] Manual check: Explorer menus, replace-originals confirmation, the default-formatter prompt with a real missing formatter
+- [ ] Rust, Kotlin, Swift, Ruby, C/C++/C#/Java: no in-process formatter chosen (clang-format WASM covers the C family and Java, +2 MB; not requested yet)
 
 ## Decision log
 | Date | Decision | Why |
@@ -56,6 +66,11 @@
 | 2026-11-29 | v0.2 formatting started right after v0.1 testing | Testing showed the right-click tools were hard to use; one-click Prettier-style formatting was wanted |
 | 2026-11-29 | Prettier in its own bundle (`dist/format.js`), loaded on the first format | Startup bundle stays 78 KB; activation 8.6 ms |
 | 2026-11-29 | Left out Prettier's flow, acorn, meriyah, angular and glimmer plugins, and the XML plugin | Babel and TypeScript parse all JS; flow alone is 1.8 MB. XML pulls in extra dependencies; add on request |
+| 2026-11-30 | Python, Go, SQL through WASM builds (@wasm-fmt/*) instead of tools on PATH or downloads | Runs in the extension host: no spawn, no download, no Core needed. Resolves the open decision from v0.1 |
+| 2026-11-30 | PHP+HTML and Blade by masking template code, not @shufo/prettier-plugin-blade | The Blade plugin pulls in Tailwind, glob, yargs, Oniguruma and pins an older Prettier; masking reuses Prettier's HTML printer and covers WordPress-style PHP too |
+| 2026-11-30 | Svelte in its own bundle, built against prettier/standalone | prettier-plugin-svelte imports all of Prettier (5.6 MB); with standalone it is 1.3 MB (0.36 MB compressed) and loads only for .svelte files |
+| 2026-11-30 | html-minifier-terser for HTML, not @minify-html/wasm | 0.24 MB vs 1.7 MB compressed, and it keeps PHP/Blade fragments untouched |
+| 2026-11-30 | Minify to a .min copy by default; replacing originals is a separate, confirmed command | The user asked for a choice to overwrite; a silent in-place batch would lose work for closed files |
 | 2026-11-29 | Our own format-on-save switch instead of changing `editor.defaultFormatter` | One checkbox, no JSON settings, and it doesn't fight other formatters the user has set up |
 
 ## Spike findings
@@ -94,6 +109,18 @@ lightningcss had the same split (native `.node` addon per platform vs a 15.8 MB 
 Speed: loading every plugin 68 ms (once per session); formatting a small file 1–9 ms per language; a 100 KB JavaScript file 150 ms.
 
 **Gate "bundle under 2 MB":** met for the VSIX growth (+0.71 MB compressed) and the startup bundle (78 KB). The lazily loaded `format.js` is 2.6 MB on disk; dropping TypeScript support would bring it to about 1.7 MB.
+
+### More formatters (2026-11-30)
+
+| Bundle / file | Size | Compressed | Loaded |
+| --- | --- | --- | --- |
+| dist/extension.js | 87 KB | 26 KB | at startup |
+| dist/format.js (Prettier + PHP, XML, Angular, Handlebars plugins, templates) | 3.1 MB | 0.84 MB | first format |
+| dist/svelte.js | 1.3 MB | 0.36 MB | first .svelte format |
+| dist/optimize.js (html-minifier-terser, SVGO) | 1.4 MB | 0.40 MB | first HTML/SVG minify |
+| dist/ruff_fmt_bg.wasm / gofmt.wasm / sql_fmt_bg.wasm | 1.2 / 0.27 / 0.24 MB | 0.50 / 0.13 / 0.09 MB | first Python / Go / SQL format |
+
+Formatting times in Node: Python 7 ms, Go 3 ms, SQL 4 ms, Angular 18 ms, Svelte 15 ms after loading.
 
 ## Release history
 | Version | Date | Channel | Notes |

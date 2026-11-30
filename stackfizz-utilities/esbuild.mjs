@@ -9,11 +9,27 @@ const watch = process.argv.includes("--watch");
 // esbuild-wasm runs in-process from its browser entry (docs/PROGRESS.md, spike). That entry reads
 // `self`; point it at a module-local alias so no global is created in the shared extension host.
 mkdirSync("dist", { recursive: true });
-copyFileSync(createRequire(import.meta.url).resolve("esbuild-wasm/esbuild.wasm"), "dist/esbuild.wasm");
+const resolve = createRequire(import.meta.url).resolve;
+copyFileSync(resolve("esbuild-wasm/esbuild.wasm"), "dist/esbuild.wasm");
+// WASM formatters (Python, Go, SQL), read by dist/format.js on first use of their language.
+for (const file of ["@wasm-fmt/ruff_fmt/ruff_fmt_bg.wasm", "@wasm-fmt/gofmt/gofmt.wasm", "@wasm-fmt/sql_fmt/sql_fmt_bg.wasm"]) {
+  copyFileSync(resolve(file), `dist/${file.split("/").pop()}`);
+}
+
+/** format.ts loads ./svelte lazily: point that import at dist/svelte.js instead of bundling it in. */
+const lazySvelte = {
+  name: "lazy-svelte",
+  setup(build) {
+    build.onResolve({ filter: /^\.\/svelte$/ }, (args) => (args.importer.endsWith("format.ts") ? { path: "./svelte.js", external: true } : undefined));
+    // prettier-plugin-svelte imports all of Prettier (5.6 MB); the standalone build is enough.
+    build.onResolve({ filter: /^prettier$/ }, (args) => build.resolve("prettier/standalone", { resolveDir: args.resolveDir, kind: args.kind }));
+  },
+};
 
 const ctx = await esbuild.context({
-  // format.js holds Prettier and is loaded on the first format, so startup only parses extension.js.
-  entryPoints: { extension: "src/extension.ts", format: "src/lib/format.ts" },
+  // Heavy tools get their own file, loaded on first use, so startup only parses extension.js.
+  entryPoints: { extension: "src/extension.ts", format: "src/lib/format.ts", svelte: "src/lib/svelte.ts", optimize: "src/lib/optimize.ts" },
+  plugins: [lazySvelte],
   bundle: true,
   format: "cjs",
   platform: "node",
@@ -45,14 +61,14 @@ function writeNotices(metafile) {
     const m = /^(.*node_modules[\\/](?:\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(?:@[^\\/]+[\\/])?[^\\/]+)/.exec(input);
     if (m) dirs.add(realpathSync(m[1]));
   }
-  const parts = ["Third-party software bundled into Stackfizz Minify & Format (dist/extension.js, dist/format.js, dist/esbuild.wasm).\n"];
+  const parts = ["Third-party software bundled into Stackfizz Minify & Format (dist/*.js, dist/*.wasm).\n"];
   for (const dir of [...dirs].sort()) {
     const pkg = JSON.parse(readFileSync(`${dir}/package.json`, "utf8"));
     const file = readdirSync(dir).find((f) => /^(licen[cs]e|copying)(\.|$)/i.test(f));
     if (!file) throw new Error(`No license file in ${pkg.name}; add its notice by hand before publishing.`);
     parts.push(`${"=".repeat(72)}\n${pkg.name} ${pkg.version} (${pkg.license})\n${"=".repeat(72)}\n${readFileSync(`${dir}/${file}`, "utf8").trim()}\n`);
   }
-  parts.push(`${"=".repeat(72)}\nGo runtime and wasm_exec.js, compiled into esbuild.wasm (BSD-3-Clause)\n${"=".repeat(72)}\n${goLicense()}\n`);
+  parts.push(`${"=".repeat(72)}\nGo runtime and standard library, compiled into esbuild.wasm and gofmt.wasm (BSD-3-Clause)\n${"=".repeat(72)}\n${goLicense()}\n`);
   writeFileSync("dist/THIRD-PARTY-NOTICES.txt", parts.join("\n"));
   console.log(`Wrote dist/THIRD-PARTY-NOTICES.txt (${dirs.size} packages + Go runtime).`);
 }

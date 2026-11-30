@@ -147,4 +147,61 @@ suite("Stackfizz Minify & Format in VS Code", () => {
     await vscode.commands.executeCommand("devstack.util.minify");
     assert.equal(editor.document.getText(), "let = ;");
   });
+
+  // These depend on the file name (Blade, Angular, SVG) or write files, so they use real files.
+  const dir = vscode.Uri.file(join(tmpdir(), `stackfizz-it-${Date.now()}`));
+  suiteTeardown(() => vscode.workspace.fs.delete(dir, { recursive: true }).then(undefined, () => undefined));
+  async function openFile(name: string, content: string): Promise<vscode.TextEditor> {
+    const uri = vscode.Uri.joinPath(dir, name);
+    await vscode.workspace.fs.writeFile(uri, new TextEncoder().encode(content));
+    const editor = await vscode.window.showTextDocument(uri);
+    editor.options = { insertSpaces: true, tabSize: 4 };
+    return editor;
+  }
+
+  const fileCases: Array<[string, string, string]> = [
+    ["page.php", "<div><?php if($a): ?><p><?=$b?></p><?php endif; ?></div>", "<div>\n    <?php if($a): ?>\n    <p><?= $b ?></p>\n    <?php endif; ?>\n</div>\n"],
+    ["view.blade.php", "<ul>@foreach($a as $b)<li>{{$b}}</li>@endforeach</ul>", "<ul>\n    @foreach($a as $b)\n    <li>{{ $b }}</li>\n    @endforeach\n</ul>\n"],
+    ["list.component.html", "@for (i of items; track i) {<li>{{i}}</li>}", "@for (i of items; track i) {\n    <li>{{ i }}</li>\n}\n"],
+    ["app.py", "def f( x ):\n  return x\n", "def f(x):\n    return x\n"],
+    ["main.go", "package main\nfunc main(){}\n", "package main\n\nfunc main() {}\n"],
+    ["q.sql", "select a from t", "select\n    a\nfrom\n    t\n"],
+  ];
+  for (const [name, input, expected] of fileCases) {
+    test(`format ${name}, one undo`, async () => {
+      await check(await openFile(name, input), "devstack.util.format", expected);
+    });
+  }
+
+  test("minify HTML and optimize SVG in the editor", async () => {
+    await check(await openFile("index.html", "<p>  hi  </p>\n<!-- note -->\n"), "devstack.util.minify", "<p> hi </p>\n");
+    await check(await openFile("icon.svg", '<svg xmlns="http://www.w3.org/2000/svg"><g><rect width="1" height="1"/></g></svg>'), "devstack.util.minify", '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h1v1H0z"/></svg>');
+  });
+
+  test("minify a folder to .min copies, leaving originals and existing .min files alone", async () => {
+    const folder = vscode.Uri.joinPath(dir, "site");
+    const write = (n: string, s: string) => vscode.workspace.fs.writeFile(vscode.Uri.joinPath(folder, n), new TextEncoder().encode(s));
+    const read = async (n: string) => new TextDecoder().decode(await vscode.workspace.fs.readFile(vscode.Uri.joinPath(folder, n)));
+    await write("app.ts", "const a: number = 1;\nconsole.log( a );\n");
+    await write("style.css", ".a { color: #ff0000; }\n");
+    await write("lib.min.js", "keep();");
+    await write("package.json", '{ "name": "x" }');
+    await vscode.commands.executeCommand("devstack.util.minifyToCopy", folder);
+    assert.equal(await read("app.min.js"), "const a=1;console.log(1);\n"); // esbuild inlines the constant
+    assert.equal(await read("style.min.css"), ".a{color:red}\n");
+    assert.equal(await read("app.ts"), "const a: number = 1;\nconsole.log( a );\n", "original untouched");
+    await assert.rejects(() => read("lib.min.min.js"));
+    await assert.rejects(() => read("package.min.json"), "JSON only when picked by hand");
+  });
+
+  test("Use as Default Formatter sets it for the file's language", async () => {
+    await openFile("x.py", "x = 1\n");
+    const editor = vscode.workspace.getConfiguration("editor", { languageId: "python" });
+    try {
+      await vscode.commands.executeCommand("devstack.util.useAsDefaultFormatter");
+      assert.equal(vscode.workspace.getConfiguration("editor", { languageId: "python" }).get("defaultFormatter"), ID);
+    } finally {
+      await editor.update("defaultFormatter", undefined, vscode.ConfigurationTarget.Global, true);
+    }
+  });
 });
