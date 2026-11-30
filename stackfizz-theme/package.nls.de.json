@@ -1,0 +1,7 @@
+{
+  "description": "Ein ruhiges, modernes Night- und Day-Theme mit 18 Vorlagen (Glas, Polarlicht, Bento, warm, retro, farbenblind-tauglich, hoher Kontrast), das Sie ohne JSON anpassen: eigene Farben, Tiefe, Leuchten und Tönung, mit eingebauter Kontrastprüfung.",
+  "command.customize": "Theme anpassen",
+  "command.reset": "Theme-Anpassungen zurücksetzen",
+  "view.container": "Stackfizz Theme",
+  "view.name": "Anpassen"
+}

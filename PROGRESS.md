@@ -14,7 +14,7 @@ Status values: Planned · In progress · Pre-release · Released · Paused
 | stackfizz-ai-agents | Planned | 0.0.1 | v0.1: read-only MCP server | Databases v0.2 |
 | stackfizz-utilities (Stackfizz Minify & Format) | 0.2.0 ready to publish: formatting for 25+ languages, minify/optimize, batch .min copies (71 unit + 36 integration tests pass in VS Code 1.105) | 0.2.0 | Merge PR #2, tag stackfizz-utilities@v0.2.0, approve the release run | Your approval |
 | stackfizz-container-templates | Planned | 0.0.1 | v0.1: compose templates | Core v0.2 |
-| stackfizz-theme-fonts | Planned | 0.0.1 | v0.1: dark + light theme | – |
+| stackfizz-theme (Stackfizz Theme) | Code done: 25 presets incl. From your colour, your colours, effect sliders, text & fonts, one-click font install, activity bar view; 1421 unit + 4 integration tests pass in VS Code 1.105; 0.1.0 pre-release VSIX packaged | 0.1.0 | Second-machine test, README screenshots, then tag + publish | Publisher account (before publish) |
 
 ## Suite-level to-dos
 - [x] Name: Stackfizz; later extensions are `stackfizz-<name>`. Planned extensions aren't in the repo until work starts
@@ -40,3 +40,5 @@ Status values: Planned · In progress · Pre-release · Released · Paused
 | 2026-11-27 | Core ships 8 languages (en, es, pt-br, zh-cn, ja, de, fr, hi) | Follows VS Code's display language; a test keeps every language complete |
 | 2026-11-27 | Core is named **Stackfizz** (ID `stackfizz`); the suite keeps its working name | Name was free on Marketplace, Open VSX, npm and GitHub (stackfizz.com is parked by someone else; .dev/.io/.app were free). Setting and command IDs stay `devstack.*`, shared by the whole suite |
 | 2026-11-29 | Utilities restored as **Stackfizz Minify & Format** (`stackfizz-utilities`), standalone; esbuild as in-process WASM for JS and CSS (no lightningcss) | One universal VSIX, no spawned binary, nothing outside the license allowlist (details in stackfizz-utilities/docs/PROGRESS.md) |
+| 2026-11-30 | Exception to "only binaries from Core's runtime manager": Stackfizz Theme may run Windows' `System32\reg.exe` (HKCU only) and `/usr/bin/fc-cache` to install fonts per user | User approved. Absolute paths, `shell: false`, arguments from the pinned font catalog only; see stackfizz-theme/docs/SECURITY.md |
+| 2026-11-29 | Theme restored as **Stackfizz Theme** (`stackfizz-theme`), standalone; four looks (Glass, Soft, Clay, Paper) and a Customize panel that writes only theme-scoped user settings | No CSS injection or file patching; details in stackfizz-theme/docs/PROGRESS.md |

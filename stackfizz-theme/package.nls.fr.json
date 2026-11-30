@@ -1,0 +1,7 @@
+{
+  "description": "Un thème Night et Day calme et moderne avec 18 préréglages (verre, aurore, bento, chauds, rétro, adapté au daltonisme, contraste élevé), réglable sans JSON : vos couleurs, profondeur, éclat et teinte, avec vérification du contraste intégrée.",
+  "command.customize": "Personnaliser le thème",
+  "command.reset": "Réinitialiser les personnalisations du thème",
+  "view.container": "Stackfizz Theme",
+  "view.name": "Personnaliser"
+}

@@ -1,0 +1,7 @@
+{
+  "description": "一款安静、现代的 Night 和 Day 主题,带 18 个预设(玻璃、极光、便当、暖色、复古、色盲友好、高对比度),无需编辑 JSON 即可调整:自定义颜色、深度、光晕和着色,并内置对比度检查。",
+  "command.customize": "自定义主题",
+  "command.reset": "重置主题自定义",
+  "view.container": "Stackfizz Theme",
+  "view.name": "自定义"
+}

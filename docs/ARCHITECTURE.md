@@ -14,7 +14,7 @@ All extensions run locally in the VS Code extension host. **Core is the hub.** I
                                      │ (Databases API)
                                  AI Agents
 
-  Utilities and Theme + Fonts work alone. Utilities adds a tab to the dashboard when Core is present.
+  Utilities and Theme (`stackfizz-theme`) work alone. Utilities adds a tab to the dashboard when Core is present.
 ```
 
 ## How an extension connects to Core
@@ -90,4 +90,4 @@ One file at the project root, committed to git so the whole team gets the same s
 ## Events and lifecycle
 - Core activates on startup only when the workspace has `.stackfizz.json`, otherwise on the first dashboard or command use (lazy activation).
 - On VS Code close, Core stops every service it started (tracked by PID files) and cleans up orphans on the next start.
-- Remote (WSL, SSH, Dev Containers): server extensions use `extensionKind: ["workspace"]`, so they run where the code is. Theme + Fonts is `["ui"]`.
+- Remote (WSL, SSH, Dev Containers): server extensions use `extensionKind: ["workspace"]`, so they run where the code is. Theme (`stackfizz-theme`) is `["ui"]`.

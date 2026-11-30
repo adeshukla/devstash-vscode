@@ -1,0 +1,7 @@
+{
+  "description": "Um tema Night e Day calmo e moderno com 18 predefinições (vidro, aurora, bento, quentes, retrô, seguro para daltonismo, alto contraste) que você ajusta sem editar JSON: suas cores, profundidade, brilho e tom, com verificação de contraste embutida.",
+  "command.customize": "Personalizar tema",
+  "command.reset": "Redefinir personalizações do tema",
+  "view.container": "Stackfizz Theme",
+  "view.name": "Personalizar"
+}

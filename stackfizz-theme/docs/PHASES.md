@@ -1,0 +1,44 @@
+# Stackfizz Theme: phases
+
+Versions follow the suite rule: **odd minor = pre-release, even minor = release** (see ../docs/PUBLISHING.md). Don't start a version until the previous gate passes.
+
+## v0.1: Pre-release: themes + Customize panel
+
+- [x] Stackfizz Night + Day: original palette, full workbench colours, semantic highlighting, PHP, TS/JS, CSS, HTML, JSON, Markdown, Python
+- [x] Theme files generated from the same code the panel uses (`src/lib/palette.ts`), with a test that they never drift
+- [x] `Stackfizz: Customize Theme` webview (plain TypeScript, CSP with nonce, zod-validated messages, `--vscode-*` styles only)
+  - [x] 18 presets in 5 groups
+  - [x] Your colours (9 roles, colour picker, per Night/Day); effects Depth / Glow / Tint / See-through
+  - [x] Accent presets; contrast lower / standard / higher; current line fill / border / both / off
+  - [x] Italic comments, italic keywords, bold keywords; bracket pair colours
+  - [x] Follow the OS (`window.autoDetectColorScheme` + preferred dark/light theme)
+- [x] Live apply through `workbench.colorCustomizations` + `editor.tokenColorCustomizations`, scoped to `[Stackfizz Night]` / `[Stackfizz Day]`, user settings only
+- [x] Cancel restores the snapshot; Reset removes only our keys
+- [x] Contrast guard (`src/lib/contrast.ts`): ratio + **Fix** to the nearest passing shade
+- [x] Export / Import a look as JSON (validated, unknown keys ignored)
+- [x] `Stackfizz: Reset Theme Customizations` command
+
+**Exit gate:** lint, typecheck and tests pass for the whole repo; contrast tests pass for both themes and every preset × contrast × effect extreme; unit tests cover scoped write, Reset, Cancel and import validation; VSIX builds and installs; manual check in PHP, TS, CSS and Markdown written in PROGRESS.md.
+
+## v0.2: Release: fonts
+
+- [ ] Spike: per-user font install without admin (Windows HKCU fonts, macOS `~/Library/Fonts`, Linux `~/.local/share/fonts` + `fc-cache`)
+- [ ] OFL-only catalog: JetBrains Mono, Fira Code, Cascadia Code, Geist Mono, IBM Plex Mono, Monaspace, with pinned official URLs + SHA-256
+- [ ] Always ask first; ship each font's licence
+- [ ] Controls: editor/terminal font, size, line height, letter spacing, weight, ligatures
+- [ ] Undo restores previous settings
+
+**Exit gate:** works on Windows, macOS and Linux without admin rights
+
+## v0.3: Pre-release: variants
+
+- [ ] High-contrast Night/Day (7:1)
+- [ ] Devanagari fallback (Noto Sans Devanagari)
+
+**Exit gate:** HC passes 7:1 for every text colour
+
+## v1.0: Stable
+
+- [ ] ROADMAP 1.0 criteria
+
+**Exit gate:** ROADMAP 1.0 criteria
