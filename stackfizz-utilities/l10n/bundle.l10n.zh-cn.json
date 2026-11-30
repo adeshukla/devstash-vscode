@@ -10,7 +10,6 @@
   "Couldn't process this text: {0}": "无法处理此文本：{0}",
   "Format on save is on.": "保存时格式化已开启。",
   "Format on save is off.": "保存时格式化已关闭。",
-  "Stackfizz Format": "Stackfizz 格式化",
   "Format · on save": "格式化 · 保存时",
   "Format": "格式化",
   "Format this file. Format on save is on.": "格式化此文件。保存时格式化已开启。",
@@ -29,8 +28,6 @@
   "off": "关",
   "Use as Default Formatter": "设为默认格式化程序",
   "For Shift+Alt+F and VS Code's own format on save": "用于 Shift+Alt+F 和 VS Code 自带的保存时格式化",
-  "Stackfizz tools": "Stackfizz 工具",
-  "All Stackfizz tools: minify, unminify, clean up, line endings, format on save": "所有 Stackfizz 工具：压缩、还原、清理、换行符、保存时格式化",
   "Use Stackfizz": "使用 Stackfizz",
   "Don't Ask Again": "不再询问",
   "Formatting is set to use {0}, which isn't installed or is turned off, so Format Document and format on save do nothing. Use Stackfizz instead?": "格式化设置为使用 {0}，但它未安装或已停用，所以“格式化文档”和保存时格式化不会生效。改用 Stackfizz？",
@@ -47,5 +44,7 @@
   "Minified {0} file(s): {1} → {2} ({3}% smaller).": "已压缩 {0} 个文件：{1} → {2}（减小 {3}%）。",
   "Show Details": "显示详情",
   "{0} file(s) skipped.": "已跳过 {0} 个文件。",
-  "Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG. In other files, select text that is valid JSON.": "压缩适用于 JavaScript、TypeScript、CSS、HTML、JSON 和 SVG。在其他文件中，请选中有效的 JSON 文本。"
+  "Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG. In other files, select text that is valid JSON.": "压缩适用于 JavaScript、TypeScript、CSS、HTML、JSON 和 SVG。在其他文件中，请选中有效的 JSON 文本。",
+  "Pick a tool": "选择工具",
+  "All Stackfizz Minify & Format tools: minify, unminify, clean up, line endings, format on save": "Stackfizz Minify & Format 的所有工具：压缩、还原、清理、换行符、保存时格式化"
 }

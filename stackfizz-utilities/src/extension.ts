@@ -179,17 +179,17 @@ export function activate(context: vscode.ExtensionContext): void {
       if (i.id === "devstack.util.minifyToCopy") return doc.uri.scheme === "file" && minifierFor(doc.languageId, doc.fileName);
       return true;
     });
-    const pick = await vscode.window.showQuickPick(available, { placeHolder: t("Stackfizz tools") });
+    const pick = await vscode.window.showQuickPick(available, { title: "Stackfizz Minify & Format", placeHolder: t("Pick a tool") });
     if (pick?.id) await vscode.commands.executeCommand(pick.id);
   });
 
   const status = vscode.window.createStatusBarItem("devstack.util.format", vscode.StatusBarAlignment.Right, 100);
-  status.name = t("Stackfizz Format");
+  status.name = "Stackfizz Minify & Format"; // product name, not translated
   status.command = "devstack.util.format";
   const tools = vscode.window.createStatusBarItem("devstack.util.tools", vscode.StatusBarAlignment.Right, 99);
-  tools.name = t("Stackfizz tools");
+  tools.name = "Stackfizz Minify & Format";
   tools.text = "$(tools)";
-  tools.tooltip = t("All Stackfizz tools: minify, unminify, clean up, line endings, format on save");
+  tools.tooltip = t("All Stackfizz Minify & Format tools: minify, unminify, clean up, line endings, format on save");
   tools.command = "devstack.util.showTools";
   const updateStatus = () => {
     const editor = vscode.window.activeTextEditor;

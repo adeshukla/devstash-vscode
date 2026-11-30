@@ -4,6 +4,7 @@
 !dist/*.LEGAL.txt
 !dist/*.wasm
 !dist/THIRD-PARTY-NOTICES.txt
+!media/stackfizz-utilities-icon.png
 !package.json
 !package.nls*.json
 !l10n/**

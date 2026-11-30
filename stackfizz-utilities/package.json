@@ -2,7 +2,7 @@
   "name": "stackfizz-utilities",
   "displayName": "Stackfizz Minify & Format",
   "description": "%description%",
-  "version": "0.0.1",
+  "version": "0.2.0",
   "publisher": "devstash",
   "author": {
     "name": "Adesh Shukla"
@@ -10,6 +10,7 @@
   "license": "MIT",
   "homepage": "https://devstash.me",
   "pricing": "Free",
+  "icon": "media/stackfizz-utilities-icon.png",
   "repository": {
     "type": "git",
     "url": "https://github.com/adeshukla/devstash-vscode",
@@ -30,20 +31,16 @@
     "formatter",
     "beautify",
     "minify",
-    "prettier",
-    "php",
-    "blade",
-    "angular",
-    "svelte",
-    "python",
-    "go",
-    "sql",
+    "unminify",
+    "minifier",
+    "optimize",
+    "whitespace",
     "html",
-    "svg",
+    "css",
+    "json",
     "xml",
-    "javascript",
-    "typescript",
-    "css"
+    "svg",
+    "sql"
   ],
   "galleryBanner": {
     "color": "#14161B",
@@ -67,54 +64,54 @@
       {
         "command": "devstack.util.format",
         "title": "%command.format%",
-        "category": "Stackfizz",
+        "category": "%category%",
         "icon": "$(code)"
       },
       {
         "command": "devstack.util.toggleFormatOnSave",
         "title": "%command.toggleFormatOnSave%",
-        "category": "Stackfizz"
+        "category": "%category%"
       },
       {
         "command": "devstack.util.minify",
         "title": "%command.minify%",
-        "category": "Stackfizz"
+        "category": "%category%"
       },
       {
         "command": "devstack.util.unminify",
         "title": "%command.unminify%",
-        "category": "Stackfizz"
+        "category": "%category%"
       },
       {
         "command": "devstack.util.cleanWhitespace",
         "title": "%command.cleanWhitespace%",
-        "category": "Stackfizz"
+        "category": "%category%"
       },
       {
         "command": "devstack.util.normalizeEol",
         "title": "%command.normalizeEol%",
-        "category": "Stackfizz"
+        "category": "%category%"
       },
       {
         "command": "devstack.util.minifyToCopy",
         "title": "%command.minifyToCopy%",
-        "category": "Stackfizz"
+        "category": "%category%"
       },
       {
         "command": "devstack.util.minifyReplace",
         "title": "%command.minifyReplace%",
-        "category": "Stackfizz"
+        "category": "%category%"
       },
       {
         "command": "devstack.util.showTools",
         "title": "%command.showTools%",
-        "category": "Stackfizz",
+        "category": "%category%",
         "icon": "$(tools)"
       },
       {
         "command": "devstack.util.useAsDefaultFormatter",
         "title": "%command.useAsDefaultFormatter%",
-        "category": "Stackfizz"
+        "category": "%category%"
       }
     ],
     "configuration": {
@@ -181,11 +178,11 @@
     "submenus": [
       {
         "id": "devstack.util.submenu",
-        "label": "Stackfizz"
+        "label": "%category%"
       },
       {
         "id": "devstack.util.explorer",
-        "label": "Stackfizz"
+        "label": "%category%"
       }
     ],
     "menus": {

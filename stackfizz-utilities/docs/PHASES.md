@@ -17,7 +17,7 @@ Versions follow the suite rule: **odd minor = pre-release, even minor = release*
 ## v0.2: Release: unminify + encoders + format
 
 - [x] Bundle Prettier + PHP plugin (one-click Format, format on save, formatter provider)
-- [ ] Encoders + JWT decode
+- [ ] Encoders + JWT decode (moved to v0.4: 0.2.0 shipped without them)
 - [x] Python through Ruff's WASM build (no download), plus Go and SQL
 - [x] PHP+HTML, Blade, Angular, Svelte, Handlebars, XML/SVG formatting; HTML minify, SVG optimize, TS minify
 - [x] Batch minify pulled forward from v0.3: .min copies or confirmed replace, from the Explorer

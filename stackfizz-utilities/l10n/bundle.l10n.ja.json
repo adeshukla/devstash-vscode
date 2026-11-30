@@ -10,7 +10,6 @@
   "Couldn't process this text: {0}": "このテキストを処理できませんでした: {0}",
   "Format on save is on.": "保存時のフォーマットはオンです。",
   "Format on save is off.": "保存時のフォーマットはオフです。",
-  "Stackfizz Format": "Stackfizz フォーマット",
   "Format · on save": "フォーマット · 保存時",
   "Format": "フォーマット",
   "Format this file. Format on save is on.": "このファイルをフォーマットします。保存時のフォーマットはオンです。",
@@ -29,8 +28,6 @@
   "off": "オフ",
   "Use as Default Formatter": "既定のフォーマッターにする",
   "For Shift+Alt+F and VS Code's own format on save": "Shift+Alt+F と VS Code 自身の保存時フォーマット用",
-  "Stackfizz tools": "Stackfizz ツール",
-  "All Stackfizz tools: minify, unminify, clean up, line endings, format on save": "Stackfizz のすべてのツール: 圧縮、整形、整理、改行コード、保存時のフォーマット",
   "Use Stackfizz": "Stackfizz を使う",
   "Don't Ask Again": "今後確認しない",
   "Formatting is set to use {0}, which isn't installed or is turned off, so Format Document and format on save do nothing. Use Stackfizz instead?": "フォーマッターに {0} が設定されていますが、インストールされていないか無効になっているため、ドキュメントのフォーマットと保存時のフォーマットが動きません。代わりに Stackfizz を使いますか?",
@@ -47,5 +44,7 @@
   "Minified {0} file(s): {1} → {2} ({3}% smaller).": "{0} 件のファイルを圧縮しました: {1} → {2} ({3}% 削減)。",
   "Show Details": "詳細を表示",
   "{0} file(s) skipped.": "{0} 件のファイルをスキップしました。",
-  "Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG. In other files, select text that is valid JSON.": "圧縮は JavaScript・TypeScript・CSS・HTML・JSON・SVG で使えます。ほかのファイルでは、有効な JSON のテキストを選択してください。"
+  "Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG. In other files, select text that is valid JSON.": "圧縮は JavaScript・TypeScript・CSS・HTML・JSON・SVG で使えます。ほかのファイルでは、有効な JSON のテキストを選択してください。",
+  "Pick a tool": "ツールを選択",
+  "All Stackfizz Minify & Format tools: minify, unminify, clean up, line endings, format on save": "Stackfizz Minify & Format のすべてのツール: 圧縮、整形、整理、改行コード、保存時のフォーマット"
 }

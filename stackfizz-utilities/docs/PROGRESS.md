@@ -3,9 +3,9 @@
 | Field | Value |
 | --- | --- |
 | Status | v0.1 done; v0.2 formatting, 25+ languages, optimize and batch minify done (encoders open) |
-| Current version | 0.0.1 (v0.1 work in progress) |
+| Current version | 0.2.0 (ready to publish, not published yet) |
 | Working on | v0.2: more languages, optimize tools, easier access (user feedback, 2026-11-30) |
-| Blocked by | – |
+| Blocked by | Merging PR #2, then your approval of the release run |
 | Last updated | 2026-11-30 |
 
 ## Scaffold (done)
@@ -70,6 +70,9 @@
 | 2026-11-30 | PHP+HTML and Blade by masking template code, not @shufo/prettier-plugin-blade | The Blade plugin pulls in Tailwind, glob, yargs, Oniguruma and pins an older Prettier; masking reuses Prettier's HTML printer and covers WordPress-style PHP too |
 | 2026-11-30 | Svelte in its own bundle, built against prettier/standalone | prettier-plugin-svelte imports all of Prettier (5.6 MB); with standalone it is 1.3 MB (0.36 MB compressed) and loads only for .svelte files |
 | 2026-11-30 | html-minifier-terser for HTML, not @minify-html/wasm | 0.24 MB vs 1.7 MB compressed, and it keeps PHP/Blade fragments untouched |
+| 2026-11-30 | Menus, Command Palette category and tools list say **Stackfizz Minify & Format**, not **Stackfizz** | Testing showed the right-click entry could be confused with Stackfizz (Live Server) |
+| 2026-11-30 | Icon option A "Tidy lines" (amber tile, teal indented lines, cream fizz); first release is 0.2.0 (release channel) | Picked from three options; amber keeps it apart from Core's teal. Source `media/stackfizz-utilities-icon.svg` |
+| 2026-11-30 | Keywords without third-party trademarks (no Prettier, PHP, Python, Go…) | RELEASE-CHECKLIST.md legal rule; those names stay in descriptive README text |
 | 2026-11-30 | Minify to a .min copy by default; replacing originals is a separate, confirmed command | The user asked for a choice to overwrite; a silent in-place batch would lose work for closed files |
 | 2026-11-29 | Our own format-on-save switch instead of changing `editor.defaultFormatter` | One checkbox, no JSON settings, and it doesn't fight other formatters the user has set up |
 
@@ -125,3 +128,4 @@ Formatting times in Node: Python 7 ms, Go 3 ms, SQL 4 ms, Angular 18 ms, Svelte 
 ## Release history
 | Version | Date | Channel | Notes |
 | --- | --- | --- | --- |
+| 0.2.0 | (pending) | Marketplace + Open VSX, release | First release. Tag `stackfizz-utilities@v0.2.0` after PR #2 is merged; release.yml waits for approval in the `marketplace` and `openvsx` environments |

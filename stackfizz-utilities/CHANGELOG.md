@@ -2,20 +2,25 @@
 
 All notable changes to this extension are listed here. Versions with an odd minor number (0.1.x, 0.3.x) are pre-releases.
 
-## [Unreleased]
-### Added
-- Format **PHP files that mix PHP and HTML** (the HTML is formatted and indented around the PHP), **Laravel Blade**, **Angular** templates (`*.component.html`), **Svelte**, **Handlebars**, **XML/SVG**, **Python** (Ruff), **Go** (gofmt) and **SQL**. Everything runs inside VS Code; nothing to install.
-- **Minify HTML** (with inline CSS/JS) and **optimize SVG** (SVGO). Minify now also handles **TypeScript** and TSX.
-- **Minify to .min Copy** and **Minify and Replace Original Files** from the Explorer right-click menu, for files and whole folders, with a size-saved summary.
-- **Tools** button in the status bar: every tool in one list.
-- If `editor.defaultFormatter` points at a formatter that isn't installed, Stackfizz offers once to take over. **Use as Default Formatter** command.
-- One-click **Format**: a button in the editor title bar and the status bar. Formats JavaScript, TypeScript, JSX/TSX, JSON, CSS, SCSS, Less, HTML, Vue, Markdown, YAML, GraphQL and PHP (Prettier, bundled); other files get a whitespace cleanup. Works on the selection too.
-- **Format on save** switch (command, setting, and shown in the status bar).
-- Works as a regular VS Code formatter for Format Document (Shift+Alt+F) and Format Selection.
+## [0.2.0] - 2026-11-30
+First release.
+
+### Format
+- One-click **Format** from the status bar or the button at the top right of the editor. Formats the selection, or the whole file, in one undo step.
+- JavaScript, TypeScript, JSX/TSX, JSON, CSS, SCSS, Less, HTML, Vue, Markdown, YAML and GraphQL (Prettier, bundled).
+- **PHP**, including **PHP mixed with HTML**: the HTML around your PHP is formatted and indented. **Laravel Blade**, **Angular** templates (`*.component.html`), **Svelte**, **Handlebars**, **XML** and **SVG**.
+- **Python** (Ruff's formatter), **Go** (gofmt) and **SQL**. Everything runs inside VS Code; nothing else to install.
+- Any other file gets a cleanup: trailing spaces, extra blank lines, final newline.
+- **Format on save** switch, shown in the status bar. Also works as a regular formatter for Format Document (Shift+Alt+F) and Format Selection.
+- If your settings point at a formatter that isn't installed, it offers once to take over. **Use as Default Formatter** command.
 - Settings for line width, quotes, semicolons and trailing commas in the Settings UI; indentation follows the editor.
-- Minify JSON, JavaScript, JSX and CSS; unminify them again. JSON unminify follows the editor's tab size.
-- Clean Up Whitespace (trailing spaces, extra blank lines) and Normalize Line Endings (LF or CRLF).
-- Works on the selection (or several) or the whole file; one Ctrl+Z undoes it.
-- Right-click → Stackfizz submenu and the Command Palette.
-- Text over 5 MB is left alone (setting `devstack.util.maxFileSizeMB`).
+
+### Minify and optimize
+- **Minify** JavaScript, TypeScript, JSX, CSS, HTML (with its inline CSS and JS) and JSON; **optimize SVG**. **Unminify** turns them back into readable code.
+- **Minify to .min Copy** (keeps the original) and **Minify and Replace Original Files** (asks first), for files and whole folders from the Explorer, with a size-saved summary.
+
+### Everything else
+- **Clean Up Whitespace** and **Normalize Line Endings** (LF or CRLF).
+- All tools in one list from the tools button in the status bar, the editor right-click menu (**Stackfizz Minify & Format**) and the Command Palette.
+- Text over 5 MB is left alone (setting **Max File Size MB**).
 - English, Español, Português (Brasil), 简体中文, 日本語, Deutsch, Français and हिन्दी, following VS Code's display language.

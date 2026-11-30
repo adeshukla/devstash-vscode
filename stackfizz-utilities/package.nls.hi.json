@@ -20,5 +20,6 @@
   "command.minifyToCopy": ".min कॉपी में मिनिफ़ाई करें",
   "command.minifyReplace": "मिनिफ़ाई करें और मूल फ़ाइलें बदलें",
   "command.showTools": "सभी टूल दिखाएँ",
-  "command.useAsDefaultFormatter": "डिफ़ॉल्ट फ़ॉर्मैटर बनाएँ"
+  "command.useAsDefaultFormatter": "डिफ़ॉल्ट फ़ॉर्मैटर बनाएँ",
+  "category": "Stackfizz Minify & Format"
 }

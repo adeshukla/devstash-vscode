@@ -20,5 +20,6 @@
   "command.minifyToCopy": "压缩为 .min 副本",
   "command.minifyReplace": "压缩并替换原文件",
   "command.showTools": "显示所有工具",
-  "command.useAsDefaultFormatter": "设为默认格式化程序"
+  "command.useAsDefaultFormatter": "设为默认格式化程序",
+  "category": "Stackfizz Minify & Format"
 }

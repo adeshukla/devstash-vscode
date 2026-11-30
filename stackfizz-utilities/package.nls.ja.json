@@ -20,5 +20,6 @@
   "command.minifyToCopy": ".min コピーに圧縮",
   "command.minifyReplace": "圧縮して元のファイルを置き換え",
   "command.showTools": "すべてのツールを表示",
-  "command.useAsDefaultFormatter": "既定のフォーマッターにする"
+  "command.useAsDefaultFormatter": "既定のフォーマッターにする",
+  "category": "Stackfizz Minify & Format"
 }

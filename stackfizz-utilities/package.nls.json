@@ -20,5 +20,6 @@
   "command.minifyToCopy": "Minify to .min Copy",
   "command.minifyReplace": "Minify and Replace Original Files",
   "command.showTools": "Show All Tools",
-  "command.useAsDefaultFormatter": "Use as Default Formatter"
+  "command.useAsDefaultFormatter": "Use as Default Formatter",
+  "category": "Stackfizz Minify & Format"
 }

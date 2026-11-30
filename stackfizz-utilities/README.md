@@ -2,8 +2,6 @@
 
 One-click formatting for 25+ languages, plus minify and optimize tools. No config files to write. Works offline.
 
-> **Status: in development.** Not published yet.
-
 ## Format in one click
 Click **Format** in the status bar (bottom right) or the **Format** button at the top right of the editor.
 
@@ -21,7 +19,7 @@ Click **Format** in the status bar (bottom right) or the **Format** button at th
 | Anything else | Trailing spaces removed, extra blank lines collapsed, final newline added |
 
 - **Select some code first** to format only that part.
-- **Format on save:** run **Stackfizz: Toggle Format On Save**, or tick it in Settings. The status bar then shows **Format · on save**.
+- **Format on save:** run **Stackfizz Minify & Format: Toggle Format On Save**, or tick it in Settings. The status bar then shows **Format · on save**.
 - It's also a normal VS Code formatter, so **Shift+Alt+F** can use it. If your settings point at a formatter that isn't installed, Stackfizz offers once to take over (it only changes the setting if you say yes).
 
 Indentation follows your editor: the tab size and spaces/tabs shown in the status bar.
@@ -35,19 +33,19 @@ Indentation follows your editor: the tab size and spaces/tabs shown in the statu
 | JSON | Whitespace and `.jsonc` comments removed |
 
 Three ways to use it:
-- **In the editor:** right-click → **Stackfizz** → **Minify** changes the selection or the file (one Ctrl+Z undoes it).
-- **Keep the original:** right-click a file or folder in the Explorer → **Stackfizz** → **Minify to .min Copy**. `app.ts` becomes `app.min.js` and `style.css` becomes `style.min.css`; existing `.min` files are never re-minified, and you're asked before any `.min` file is overwritten.
-- **Replace the original:** right-click → **Stackfizz** → **Minify and Replace Original Files**. You confirm first, because files that aren't open can't be restored with Ctrl+Z.
+- **In the editor:** right-click → **Stackfizz Minify & Format** → **Minify** changes the selection or the file (one Ctrl+Z undoes it).
+- **Keep the original:** right-click a file or folder in the Explorer → **Stackfizz Minify & Format** → **Minify to .min Copy**. `app.ts` becomes `app.min.js` and `style.css` becomes `style.min.css`; existing `.min` files are never re-minified, and you're asked before any `.min` file is overwritten.
+- **Replace the original:** right-click → **Stackfizz Minify & Format** → **Minify and Replace Original Files**. You confirm first, because files that aren't open can't be restored with Ctrl+Z.
 
 You get a summary of how much was saved, and files with a syntax error are skipped and listed.
 
 **Unminify (Beautify)** turns minified JSON, JavaScript, CSS, HTML and SVG back into readable code.
 
 ## All tools in one place
-Click the **tools icon** next to Format in the status bar for every tool in one list: Format, Minify, Unminify, Minify to .min Copy, Clean Up Whitespace, Normalize Line Endings, Format On Save, and Use as Default Formatter. They're also in the editor right-click menu under **Stackfizz** and in the Command Palette (type **Stackfizz**).
+Click the **tools icon** next to Format in the status bar for every tool in one list: Format, Minify, Unminify, Minify to .min Copy, Clean Up Whitespace, Normalize Line Endings, Format On Save, and Use as Default Formatter. They're also in the editor right-click menu under **Stackfizz Minify & Format** and in the Command Palette (type **Stackfizz Minify**).
 
 ## Settings
-All are checkboxes or boxes in the Settings UI (**Ctrl+,** → search **Stackfizz**). No JSON editing needed.
+All are checkboxes or boxes in the Settings UI (**Ctrl+,** → search **Stackfizz Minify**). No JSON editing needed.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
@@ -65,6 +63,9 @@ All are checkboxes or boxes in the Settings UI (**Ctrl+,** → search **Stackfiz
 
 ## Privacy
 This extension collects no data and sends nothing anywhere. All processing happens on your computer.
+
+## Disclaimer
+Formatting and minifying rewrite your code. Keep your project in version control (Git) so any change can be reviewed or undone. Provided "as is" under the MIT license.
 
 ## License
 MIT. Bundles Prettier and its PHP, XML and Svelte plugins, Ruff, gofmt, sql_fmt, html-minifier-terser, SVGO and esbuild, each under its own open-source license; see `dist/THIRD-PARTY-NOTICES.txt`.

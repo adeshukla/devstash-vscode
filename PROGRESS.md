@@ -12,7 +12,7 @@ Status values: Planned · In progress · Pre-release · Released · Paused
 | stackfizz-databases | Planned | 0.0.1 | v0.1: MariaDB + DB viewer | Core v0.1 |
 | stackfizz-mail-share | Planned | 0.0.1 | v0.1: Mailpit inbox | Core v0.2 |
 | stackfizz-ai-agents | Planned | 0.0.1 | v0.1: read-only MCP server | Databases v0.2 |
-| stackfizz-utilities (Stackfizz Minify & Format) | v0.1 done; v0.2 formatting for 25+ languages (PHP+HTML, Blade, Angular, Svelte, Python, Go, SQL…), HTML/SVG optimize, batch .min copies (71 unit + 36 integration tests pass in VS Code 1.105) | 0.0.1 | Manual check of Explorer menus and the default-formatter prompt; then encoders | Publisher account (before publish) |
+| stackfizz-utilities (Stackfizz Minify & Format) | 0.2.0 ready to publish: formatting for 25+ languages, minify/optimize, batch .min copies (71 unit + 36 integration tests pass in VS Code 1.105) | 0.2.0 | Merge PR #2, tag stackfizz-utilities@v0.2.0, approve the release run | Your approval |
 | stackfizz-container-templates | Planned | 0.0.1 | v0.1: compose templates | Core v0.2 |
 | stackfizz-theme-fonts | Planned | 0.0.1 | v0.1: dark + light theme | – |
 

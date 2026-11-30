@@ -10,7 +10,6 @@
   "Couldn't process this text: {0}": "Dieser Text konnte nicht verarbeitet werden: {0}",
   "Format on save is on.": "Formatieren beim Speichern ist an.",
   "Format on save is off.": "Formatieren beim Speichern ist aus.",
-  "Stackfizz Format": "Stackfizz Formatieren",
   "Format · on save": "Formatieren · beim Speichern",
   "Format": "Formatieren",
   "Format this file. Format on save is on.": "Diese Datei formatieren. Formatieren beim Speichern ist an.",
@@ -29,8 +28,6 @@
   "off": "aus",
   "Use as Default Formatter": "Als Standardformatierer verwenden",
   "For Shift+Alt+F and VS Code's own format on save": "Für Umschalt+Alt+F und das Formatieren beim Speichern von VS Code",
-  "Stackfizz tools": "Stackfizz-Werkzeuge",
-  "All Stackfizz tools: minify, unminify, clean up, line endings, format on save": "Alle Stackfizz-Werkzeuge: minifizieren, lesbar machen, bereinigen, Zeilenenden, Formatieren beim Speichern",
   "Use Stackfizz": "Stackfizz verwenden",
   "Don't Ask Again": "Nicht mehr fragen",
   "Formatting is set to use {0}, which isn't installed or is turned off, so Format Document and format on save do nothing. Use Stackfizz instead?": "Zum Formatieren ist {0} eingestellt, das nicht installiert oder deaktiviert ist. Dokument formatieren und Formatieren beim Speichern tun deshalb nichts. Stattdessen Stackfizz verwenden?",
@@ -47,5 +44,7 @@
   "Minified {0} file(s): {1} → {2} ({3}% smaller).": "{0} Datei(en) minifiziert: {1} → {2} ({3} % kleiner).",
   "Show Details": "Details anzeigen",
   "{0} file(s) skipped.": "{0} Datei(en) übersprungen.",
-  "Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG. In other files, select text that is valid JSON.": "Minifizieren funktioniert mit JavaScript, TypeScript, CSS, HTML, JSON und SVG. Markiere in anderen Dateien Text, der gültiges JSON ist."
+  "Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG. In other files, select text that is valid JSON.": "Minifizieren funktioniert mit JavaScript, TypeScript, CSS, HTML, JSON und SVG. Markiere in anderen Dateien Text, der gültiges JSON ist.",
+  "Pick a tool": "Werkzeug auswählen",
+  "All Stackfizz Minify & Format tools: minify, unminify, clean up, line endings, format on save": "Alle Werkzeuge von Stackfizz Minify & Format: minifizieren, lesbar machen, bereinigen, Zeilenenden, Formatieren beim Speichern"
 }

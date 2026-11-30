@@ -10,7 +10,6 @@
   "Couldn't process this text: {0}": "यह टेक्स्ट प्रोसेस नहीं हो सका: {0}",
   "Format on save is on.": "सेव करने पर फ़ॉर्मैट चालू है।",
   "Format on save is off.": "सेव करने पर फ़ॉर्मैट बंद है।",
-  "Stackfizz Format": "Stackfizz फ़ॉर्मैट",
   "Format · on save": "फ़ॉर्मैट · सेव पर",
   "Format": "फ़ॉर्मैट",
   "Format this file. Format on save is on.": "यह फ़ाइल फ़ॉर्मैट करें। सेव करने पर फ़ॉर्मैट चालू है।",
@@ -29,8 +28,6 @@
   "off": "बंद",
   "Use as Default Formatter": "डिफ़ॉल्ट फ़ॉर्मैटर बनाएँ",
   "For Shift+Alt+F and VS Code's own format on save": "Shift+Alt+F और VS Code के अपने 'सेव पर फ़ॉर्मैट' के लिए",
-  "Stackfizz tools": "Stackfizz टूल",
-  "All Stackfizz tools: minify, unminify, clean up, line endings, format on save": "सभी Stackfizz टूल: मिनिफ़ाई, अनमिनिफ़ाई, सफ़ाई, लाइन एंडिंग, सेव पर फ़ॉर्मैट",
   "Use Stackfizz": "Stackfizz इस्तेमाल करें",
   "Don't Ask Again": "फिर से न पूछें",
   "Formatting is set to use {0}, which isn't installed or is turned off, so Format Document and format on save do nothing. Use Stackfizz instead?": "फ़ॉर्मैटिंग के लिए {0} सेट है, जो इंस्टॉल नहीं है या बंद है, इसलिए 'डॉक्यूमेंट फ़ॉर्मैट करें' और 'सेव पर फ़ॉर्मैट' कुछ नहीं करते। इसकी जगह Stackfizz इस्तेमाल करें?",
@@ -47,5 +44,7 @@
   "Minified {0} file(s): {1} → {2} ({3}% smaller).": "{0} फ़ाइल(ें) मिनिफ़ाई हुईं: {1} → {2} ({3}% छोटी)।",
   "Show Details": "विवरण दिखाएँ",
   "{0} file(s) skipped.": "{0} फ़ाइल(ें) छोड़ी गईं।",
-  "Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG. In other files, select text that is valid JSON.": "मिनिफ़ाई JavaScript, TypeScript, CSS, HTML, JSON और SVG पर काम करता है। दूसरी फ़ाइलों में ऐसा टेक्स्ट चुनें जो सही JSON हो।"
+  "Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG. In other files, select text that is valid JSON.": "मिनिफ़ाई JavaScript, TypeScript, CSS, HTML, JSON और SVG पर काम करता है। दूसरी फ़ाइलों में ऐसा टेक्स्ट चुनें जो सही JSON हो।",
+  "Pick a tool": "टूल चुनें",
+  "All Stackfizz Minify & Format tools: minify, unminify, clean up, line endings, format on save": "Stackfizz Minify & Format के सभी टूल: मिनिफ़ाई, अनमिनिफ़ाई, सफ़ाई, लाइन एंडिंग, सेव पर फ़ॉर्मैट"
 }

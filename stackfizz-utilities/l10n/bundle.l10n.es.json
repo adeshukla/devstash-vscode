@@ -10,7 +10,6 @@
   "Couldn't process this text: {0}": "No se pudo procesar este texto: {0}",
   "Format on save is on.": "El formato al guardar está activado.",
   "Format on save is off.": "El formato al guardar está desactivado.",
-  "Stackfizz Format": "Formato de Stackfizz",
   "Format · on save": "Formato · al guardar",
   "Format": "Formato",
   "Format this file. Format on save is on.": "Dar formato a este archivo. El formato al guardar está activado.",
@@ -29,8 +28,6 @@
   "off": "desactivado",
   "Use as Default Formatter": "Usar como formateador predeterminado",
   "For Shift+Alt+F and VS Code's own format on save": "Para Mayús+Alt+F y el formato al guardar de VS Code",
-  "Stackfizz tools": "Herramientas de Stackfizz",
-  "All Stackfizz tools: minify, unminify, clean up, line endings, format on save": "Todas las herramientas de Stackfizz: minificar, desminificar, limpiar, finales de línea, formato al guardar",
   "Use Stackfizz": "Usar Stackfizz",
   "Don't Ask Again": "No volver a preguntar",
   "Formatting is set to use {0}, which isn't installed or is turned off, so Format Document and format on save do nothing. Use Stackfizz instead?": "El formato está configurado para usar {0}, que no está instalado o está desactivado, así que Dar formato al documento y el formato al guardar no hacen nada. ¿Usar Stackfizz en su lugar?",
@@ -47,5 +44,7 @@
   "Minified {0} file(s): {1} → {2} ({3}% smaller).": "Minificado(s) {0} archivo(s): {1} → {2} ({3} % más pequeño).",
   "Show Details": "Ver detalles",
   "{0} file(s) skipped.": "{0} archivo(s) omitido(s).",
-  "Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG. In other files, select text that is valid JSON.": "Minificar funciona con JavaScript, TypeScript, CSS, HTML, JSON y SVG. En otros archivos, selecciona texto que sea JSON válido."
+  "Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG. In other files, select text that is valid JSON.": "Minificar funciona con JavaScript, TypeScript, CSS, HTML, JSON y SVG. En otros archivos, selecciona texto que sea JSON válido.",
+  "Pick a tool": "Elige una herramienta",
+  "All Stackfizz Minify & Format tools: minify, unminify, clean up, line endings, format on save": "Todas las herramientas de Stackfizz Minify & Format: minificar, desminificar, limpiar, finales de línea, formato al guardar"
 }

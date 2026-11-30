@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <!-- Stackfizz Minify & Format Marketplace icon (option A "Tidy lines", picked 2026-11-30): formatted code lines + fizz. Source for stackfizz-utilities-icon.png -->
+  <rect width="128" height="128" rx="28" fill="#F2A541"/>
+  <rect x="22" y="34" width="54" height="13" rx="6" fill="#0F5C55"/>
+  <rect x="38" y="54" width="68" height="13" rx="6" fill="#0F5C55" opacity=".85"/>
+  <rect x="38" y="74" width="48" height="13" rx="6" fill="#0F5C55" opacity=".85"/>
+  <rect x="22" y="94" width="34" height="13" rx="6" fill="#0F5C55"/>
+  <circle cx="92" cy="30" r="6" fill="#F3E9D2"/>
+  <circle cx="106" cy="20" r="4" fill="#F3E9D2"/>
+</svg>
