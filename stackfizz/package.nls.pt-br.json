@@ -1,5 +1,5 @@
 {
-  "description": "Seu painel de desenvolvimento local dentro do VS Code. Live Server com recarga instantânea, prévia no celular por QR e gerenciador de portas. Gratuito e de código aberto.",
+  "description": "Live Server com recarga instantânea e prévia no celular com um clique: escaneie um QR code no mesmo Wi-Fi ou gere um link privado que funciona em qualquer lugar por um túnel gratuito da Cloudflare, sem login. Inclui gerenciador de portas e painel de desenvolvimento local. Grátis, sem telemetria.",
   "untrusted.description": "No Modo Restrito você pode ver o painel, mas os serviços não podem ser iniciados.",
   "command.openDashboard": "Abrir o painel",
   "command.liveServer.start": "Iniciar o Live Server",

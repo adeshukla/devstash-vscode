@@ -16,7 +16,7 @@ const entrySchema = z.strictObject({
   url: z.string(),
   sha256: z.string(),
   sizeBytes: z.int().check(z.gte(0)),
-  archive: z.enum(["zip", "tar.gz"]),
+  archive: z.enum(["zip", "tar.gz", "file"]),
   license: z.string().check(z.minLength(1), z.maxLength(100)),
   licenseUrl: z.string(),
   disabled: z.optional(z.boolean()),
@@ -52,6 +52,11 @@ export function isAllowedUrl(url: string, allowedHosts: readonly string[]): bool
     return false;
   }
   return u.protocol === "https:" && u.port === "" && u.username === "" && u.password === "" && allowedHosts.includes(u.hostname);
+}
+
+/** Where a runtime's program is inside its folder: <name>.exe on Windows, <name> elsewhere. */
+export function programFile(name: string, platform: Platform): string {
+  return platform.startsWith("win32") ? `${name}.exe` : name;
 }
 
 export function currentPlatform(platform: NodeJS.Platform = process.platform, arch: string = process.arch): Platform | undefined {

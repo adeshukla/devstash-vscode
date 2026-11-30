@@ -1,5 +1,5 @@
 {
-  "description": "Your local dev dashboard inside VS Code. Live Server with instant reload, QR phone preview and a port manager. Free and open source.",
+  "description": "Live Server with instant reload, plus one-click preview on your phone: scan a QR code on the same Wi-Fi, or get a private link that works anywhere through a free Cloudflare tunnel, no sign-in. Port manager and local dev dashboard included. Free, no telemetry.",
   "untrusted.description": "In Restricted Mode you can browse the dashboard, but services can't be started.",
   "command.openDashboard": "Open Dashboard",
   "command.liveServer.start": "Start Live Server",

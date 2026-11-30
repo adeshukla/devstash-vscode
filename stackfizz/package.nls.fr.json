@@ -1,5 +1,5 @@
 {
-  "description": "Votre tableau de bord de développement local dans VS Code. Live Server avec rechargement instantané, aperçu sur téléphone par QR code et gestionnaire de ports. Gratuit et open source.",
+  "description": "Live Server avec rechargement instantané, et aperçu sur votre téléphone en un clic : scannez un QR code sur le même Wi-Fi, ou obtenez un lien privé qui marche partout via un tunnel Cloudflare gratuit, sans connexion. Gestionnaire de ports et tableau de bord de développement local inclus. Gratuit, sans télémétrie.",
   "untrusted.description": "En mode restreint, vous pouvez consulter le tableau de bord, mais pas démarrer de services.",
   "command.openDashboard": "Ouvrir le tableau de bord",
   "command.liveServer.start": "Démarrer Live Server",

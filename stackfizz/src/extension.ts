@@ -13,8 +13,10 @@ import {
 } from "@devstack/api";
 import { CONFIG_FILE, parseConfig } from "./lib/config";
 import { bundleTranslator, isLanguage, setTranslator, t, type Translate } from "./lib/i18n";
-import { tunnelUrl } from "./lib/network";
+import { currentPlatform, programFile } from "./lib/manifest";
 import { findOrphans, isAlive, PidStore } from "./lib/pidFiles";
+import { ConsentDeclinedError } from "./lib/runtimes";
+import { CLOUDFLARED } from "./lib/tunnel";
 import { processName } from "./lib/portOwner";
 import { portsApi } from "./lib/ports";
 import { detectFromFiles } from "./lib/project";
@@ -260,8 +262,7 @@ export function activate(context: vscode.ExtensionContext): DevStackApi {
     ["stackfizz.liveServer.toggleLan", () => toggleLan()],
     ["stackfizz.liveServer.shareAnywhere", async () => {
       if (liveServer?.status().state !== "running") await startService("core.live-server");
-      const link = await shareAnywhere();
-      if (link) dashboard.setTunnelUrl(link);
+      await shareAnywhere(context, runtimes);
     }],
     ["stackfizz.doctor", runDoctor],
     ["stackfizz.ports.show", () => showPorts(services)],
@@ -353,34 +354,40 @@ async function toggleLan(): Promise<void> {
 }
 
 /**
- * "Preview from anywhere": hands the port to VS Code's own port forwarding (Ports panel, Microsoft dev tunnels).
- * The link is private: it opens only after signing in with the same GitHub/Microsoft account. Stackfizz itself
- * makes no network call; the server stays on 127.0.0.1. VS Code's command takes no port argument, so we copy it.
+ * "Preview from anywhere": one click opens a Cloudflare Quick Tunnel (no account) to the Live Server,
+ * and the dashboard shows the link and a QR code. The server stays on 127.0.0.1; only people with the
+ * link's secret key get in (SECURITY-PLAN T8). cloudflared comes from the runtime manifest (T3).
  */
-async function shareAnywhere(): Promise<string | undefined> {
-  const port = liveServer?.status().port;
-  if (!port) return undefined;
-  await vscode.env.clipboard.writeText(String(port));
-  void vscode.window.showInformationMessage(
-    t("Type {0} (already copied) and press Enter. Sign in with GitHub if VS Code asks. Then open the Forwarded Address on your phone and sign in with the same account. Stop it any time in the Ports panel.", port),
-  );
-  try {
-    await vscode.commands.executeCommand("remote.tunnel.forwardCommandPalette");
-  } catch {
-    void vscode.window.showWarningMessage(t("This editor has no built-in port forwarding. Use phone preview on the same Wi-Fi instead."));
-    return undefined;
+async function shareAnywhere(context: vscode.ExtensionContext, runtimes: RuntimeManager): Promise<void> {
+  const platform = currentPlatform();
+  if (!liveServer || !platform) return;
+  const consentKey = "anywhereConsent";
+  if (!context.globalState.get<boolean>(consentKey)) {
+    const share = t("Share");
+    const pick = await vscode.window.showInformationMessage(
+      t("Share this site through Cloudflare?"),
+      {
+        modal: true,
+        detail: t(
+          "Stackfizz starts a free Cloudflare Quick Tunnel, without an account. Only people with the link or QR code can open the site. It stops when you click Stop sharing, stop Live Server, or after 60 minutes.",
+        ),
+      },
+      share,
+    );
+    if (pick !== share) return;
+    await context.globalState.update(consentKey, true);
   }
-  // VS Code has no API to read the forwarded address, so the user copies it from the Ports panel.
-  void vscode.commands.executeCommand("~remote.forwardedPorts.focus").then(undefined, () => undefined);
-  const copied = tunnelUrl(await vscode.env.clipboard.readText());
-  const pasted = await vscode.window.showInputBox({
-    ignoreFocusOut: true,
-    value: copied ?? "",
-    placeHolder: "https://…devtunnels.ms",
-    prompt: t("For a QR code: in the Ports panel, right-click port {0}, choose Copy Local Address, and paste it here.", port),
-    validateInput: (text) => (text.trim() === "" || tunnelUrl(text) ? undefined : t("Paste an address that ends in devtunnels.ms.")),
-  });
-  return pasted ? tunnelUrl(pasted) : undefined;
+  try {
+    const folder = await runtimes.ensure(CLOUDFLARED);
+    const server = liveServer;
+    await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: t("Starting a private link…") }, () =>
+      server.startSharing(join(folder, programFile(CLOUDFLARED.name, platform))),
+    );
+    await vscode.commands.executeCommand("workbench.view.extension.stackfizz");
+  } catch (error) {
+    if (error instanceof ConsentDeclinedError) return;
+    void vscode.window.showErrorMessage(t("Couldn't start Preview from anywhere: {0}", (error as Error).message));
+  }
 }
 
 async function createConfig(): Promise<void> {

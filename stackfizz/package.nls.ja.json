@@ -1,5 +1,5 @@
 {
-  "description": "VS Code の中のローカル開発ダッシュボード。即時リロードの Live Server、QR コードでのスマホプレビュー、ポートマネージャー。無料でオープンソースです。",
+  "description": "即時リロードの Live Server と、ワンクリックのスマートフォン プレビュー：同じ Wi-Fi で QR コードをスキャンするか、無料の Cloudflare トンネルでどこからでも開けるプライベート リンクを取得（サインイン不要）。ポート マネージャーとローカル開発ダッシュボード付き。無料、テレメトリなし。",
   "untrusted.description": "制限モードではダッシュボードを閲覧できますが、サービスは開始できません。",
   "command.openDashboard": "ダッシュボードを開く",
   "command.liveServer.start": "Live Server を開始",

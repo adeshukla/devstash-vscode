@@ -134,10 +134,17 @@
   "PHP / Python dev servers": "PHP / Python डेव सर्वर",
   "Mail catcher": "मेल कैचर",
   "Preview from anywhere (private link)": "कहीं से भी प्रीव्यू (प्राइवेट लिंक)",
-  "Works on mobile data too. Only someone signed in to your GitHub account can open the link.": "मोबाइल डेटा पर भी चलता है। लिंक सिर्फ़ वही खोल सकता है जो आपके GitHub अकाउंट से साइन इन हो।",
-  "Type {0} (already copied) and press Enter. Sign in with GitHub if VS Code asks. Then open the Forwarded Address on your phone and sign in with the same account. Stop it any time in the Ports panel.": "{0} लिखें (पहले से कॉपी है) और Enter दबाएँ। VS Code पूछे तो GitHub से साइन इन करें। फिर फ़ोन पर Forwarded Address खोलें और उसी अकाउंट से साइन इन करें। Ports पैनल से इसे कभी भी बंद करें।",
-  "This editor has no built-in port forwarding. Use phone preview on the same Wi-Fi instead.": "इस एडिटर में पोर्ट फ़ॉरवर्डिंग नहीं है। इसकी जगह उसी Wi-Fi पर फ़ोन प्रीव्यू इस्तेमाल करें।",
-  "Scan with your phone (any network). Sign in with the same GitHub account:": "फ़ोन से स्कैन करें (कोई भी नेटवर्क)। उसी GitHub अकाउंट से साइन इन करें:",
-  "For a QR code: in the Ports panel, right-click port {0}, choose Copy Local Address, and paste it here.": "QR कोड के लिए: Ports पैनल में पोर्ट {0} पर राइट-क्लिक करें, Copy Local Address चुनें और यहाँ पेस्ट करें।",
-  "Paste an address that ends in devtunnels.ms.": "devtunnels.ms पर ख़त्म होने वाला पता पेस्ट करें।"
+  "Start Live Server first.": "पहले Live Server चालू करें।",
+  "Preview from anywhere stopped after 60 minutes. Click it again for a new link.": "कहीं से भी प्रीव्यू 60 मिनट बाद बंद हो गया। नए लिंक के लिए फिर से क्लिक करें।",
+  "Cloudflare didn't send a link within {0} seconds. Check your internet connection and try again.": "Cloudflare ने {0} सेकंड में लिंक नहीं भेजा। इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।",
+  "The tunnel program stopped before it was ready.": "टनल प्रोग्राम तैयार होने से पहले ही बंद हो गया।",
+  "Share": "शेयर करें",
+  "Share this site through Cloudflare?": "यह साइट Cloudflare से शेयर करें?",
+  "Stackfizz starts a free Cloudflare Quick Tunnel, without an account. Only people with the link or QR code can open the site. It stops when you click Stop sharing, stop Live Server, or after 60 minutes.": "Stackfizz बिना अकाउंट के एक मुफ़्त Cloudflare Quick Tunnel शुरू करता है। साइट सिर्फ़ वही खोल सकते हैं जिनके पास लिंक या QR कोड है। यह तब बंद होता है जब आप शेयर करना बंद करें दबाएँ, Live Server बंद करें, या 60 मिनट बाद।",
+  "Starting a private link…": "प्राइवेट लिंक बन रहा है…",
+  "Couldn't start Preview from anywhere: {0}": "कहीं से भी प्रीव्यू शुरू नहीं हो सका: {0}",
+  "Works on mobile data too. Only people with this link or QR code can open it.": "मोबाइल डेटा पर भी चलता है। इसे सिर्फ़ वही खोल सकते हैं जिनके पास यह लिंक या QR कोड है।",
+  "Scan with your phone (any network). The link stops after 60 minutes:": "फ़ोन से स्कैन करें (कोई भी नेटवर्क)। लिंक 60 मिनट बाद बंद हो जाता है:",
+  "Stop sharing": "शेयर करना बंद करें",
+  "Get link and QR code": "लिंक और QR कोड पाएँ"
 }

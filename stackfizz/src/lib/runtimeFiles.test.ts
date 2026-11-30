@@ -296,6 +296,11 @@ describe("extractArchive", () => {
       await extractArchive(tgz, "tar.gz", join(dir, "out"));
       expect((await stat(join(dir, "out", "x", "y.txt"))).size).toBe(1);
       expect(existsSync(join(dir, "out", "sub"))).toBe(false); // target replaced, not merged
+
+      const bin = join(dir, "tool.bin");
+      await writeFile(bin, "MZ");
+      await extractArchive(bin, "file", join(dir, "single"), undefined, "cloudflared.exe");
+      expect(await readdir(join(dir, "single"))).toEqual(["cloudflared.exe"]);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

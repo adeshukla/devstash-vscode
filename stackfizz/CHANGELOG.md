@@ -2,6 +2,11 @@
 
 All notable changes to this extension are listed here. Versions with an odd minor number (0.1.x, 0.3.x) are pre-releases.
 
+## [0.0.3] - 2026-12-01
+### Changed
+- Preview from anywhere is one click and needs no sign-in: Stackfizz opens a free Cloudflare Quick Tunnel and shows the link and a QR code in the dashboard. Only people with the link can open the site, the page still reloads on save, and sharing stops with **Stop sharing**, when Live Server stops, or after 60 minutes. The first time, Stackfizz downloads cloudflared (about 55 MB on Windows) after asking. Windows and Linux for now.
+- Marketplace name is now **Stackfizz: Live Server & Phone Preview**, with a description and README that explain how phone preview and the Cloudflare link work. The homepage link points to the README.
+
 ## [0.0.2] - 2026-11-28
 ### Added
 - Preview from anywhere shows a QR code: paste the forwarded address from the Ports panel and scan it with your phone.

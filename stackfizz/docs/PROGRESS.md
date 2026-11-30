@@ -59,7 +59,9 @@
 - [x] IDs, settings and project file renamed to `stackfizz.*` / `.stackfizz.json` (sister extensions keep `devstack-*` IDs; their activation events point at Core's new view and file)
 - [x] Sister-extension suggestions and the "Add More" command hidden until one is published (`PUBLISHED` in extension.ts)
 - [x] Preview from anywhere: VS Code port forwarding, private by default; Host guard allows `*.devtunnels.ms` (unit-tested)
-- [ ] Try Preview from anywhere on a real phone over mobile data (needs your GitHub sign-in)
+- [x] Preview from anywhere v2: one click, no sign-in (Cloudflare Quick Tunnel + secret key, 60-minute auto-stop; unit-tested with a fake cloudflared)
+- [ ] Try Preview from anywhere on a real phone over mobile data, including reload on save
+- [ ] macOS cloudflared: add once Cloudflare's published checksums match the .tgz files (2026.11.2 didn't; GitHub's own digest did)
 - [x] Extension icon: option A "Stack + fizz" (teal #0F5C55, cream #F3E9D2, amber #F2A541). Source `media/stackfizz-icon.svg`, rendered to `media/stackfizz-icon.png` (256×256). Other options were B "Soda S" and C "Reload loop + phone" (looked like a power button)
 
 ## Pre-publish review (2026-11-28)
@@ -102,6 +104,8 @@
 
 - **2026-11-28:** Preview from anywhere asks for the forwarded address (VS Code has no API to read it), accepts only `https://*.devtunnels.ms`, and shows it with a QR code until the Live Server stops.
 
+- **2026-12-01:** Preview from anywhere switched from VS Code port forwarding (needs a GitHub/Microsoft sign-in and a typed port; no API to start it or read the link) to a Cloudflare Quick Tunnel: no account, one click, link + QR in the dashboard. Privacy comes from a per-session secret key checked by the Live Server, not from a sign-in.
+
 ## Spike findings
 - **whoUses on Windows without admin:** works. `netstat -ano` + `tasklist` need no elevation; tested on Windows 11 (found `node.exe` by PID).
 - **Hindi in VS Code:** `--locale=hi` falls back to English because there's no Hindi language pack (checked 2026-11-26). Solved with the `stackfizz.language` setting (2026-11-27); command titles stay in VS Code's language.
@@ -114,3 +118,4 @@
 | --- | --- | --- | --- |
 | 0.0.1 | 2026-11-28 | Marketplace (stable) | First public release, uploaded by hand |
 | 0.0.2 | 2026-11-28 | Marketplace (stable) | QR code for Preview from anywhere |
+| 0.0.3 | 2026-12-01 | Marketplace (stable) | One-click Preview from anywhere, no sign-in |

@@ -1,14 +1,14 @@
 {
   "name": "stackfizz",
-  "displayName": "Stackfizz",
+  "displayName": "Stackfizz: Live Server & Phone Preview",
   "description": "%description%",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "publisher": "devstash",
   "author": {
     "name": "Adesh Shukla"
   },
   "license": "MIT",
-  "homepage": "https://stackfizz.devstash.me",
+  "homepage": "https://github.com/adeshukla/devstash-vscode/tree/main/stackfizz#readme",
   "pricing": "Free",
   "icon": "media/stackfizz-icon.png",
   "repository": {
@@ -29,9 +29,17 @@
   "keywords": [
     "live server",
     "live reload",
+    "live preview",
+    "hot reload",
+    "html preview",
+    "mobile preview",
+    "phone preview",
+    "qr code",
+    "share localhost",
+    "tunnel",
+    "cloudflare tunnel",
     "localhost",
     "port",
-    "qr code",
     "local development",
     "dev server",
     "dashboard"

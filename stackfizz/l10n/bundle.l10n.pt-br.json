@@ -134,10 +134,17 @@
   "PHP / Python dev servers": "Servidores de desenvolvimento PHP / Python",
   "Mail catcher": "Captura de e-mails",
   "Preview from anywhere (private link)": "Prévia de qualquer lugar (link privado)",
-  "Works on mobile data too. Only someone signed in to your GitHub account can open the link.": "Funciona também com dados móveis. Só quem entrar com a sua conta do GitHub consegue abrir o link.",
-  "Type {0} (already copied) and press Enter. Sign in with GitHub if VS Code asks. Then open the Forwarded Address on your phone and sign in with the same account. Stop it any time in the Ports panel.": "Digite {0} (já copiado) e pressione Enter. Entre com o GitHub se o VS Code pedir. Depois abra o endereço encaminhado (Forwarded Address) no celular e entre com a mesma conta. Pare quando quiser no painel Portas.",
-  "This editor has no built-in port forwarding. Use phone preview on the same Wi-Fi instead.": "Este editor não tem encaminhamento de portas integrado. Use a prévia no celular na mesma rede Wi-Fi.",
-  "Scan with your phone (any network). Sign in with the same GitHub account:": "Escaneie com o celular (qualquer rede). Entre com a mesma conta do GitHub:",
-  "For a QR code: in the Ports panel, right-click port {0}, choose Copy Local Address, and paste it here.": "Para um QR code: no painel Portas, clique com o botão direito na porta {0}, escolha Copy Local Address e cole aqui.",
-  "Paste an address that ends in devtunnels.ms.": "Cole um endereço que termine em devtunnels.ms."
+  "Start Live Server first.": "Inicie o Live Server primeiro.",
+  "Preview from anywhere stopped after 60 minutes. Click it again for a new link.": "A prévia de qualquer lugar parou após 60 minutos. Clique de novo para um novo link.",
+  "Cloudflare didn't send a link within {0} seconds. Check your internet connection and try again.": "O Cloudflare não enviou um link em {0} segundos. Verifique sua conexão com a internet e tente de novo.",
+  "The tunnel program stopped before it was ready.": "O programa do túnel parou antes de ficar pronto.",
+  "Share": "Compartilhar",
+  "Share this site through Cloudflare?": "Compartilhar este site pelo Cloudflare?",
+  "Stackfizz starts a free Cloudflare Quick Tunnel, without an account. Only people with the link or QR code can open the site. It stops when you click Stop sharing, stop Live Server, or after 60 minutes.": "O Stackfizz inicia um Cloudflare Quick Tunnel gratuito, sem conta. Só quem tiver o link ou o QR code pode abrir o site. Ele para quando você clica em Parar de compartilhar, para o Live Server ou após 60 minutos.",
+  "Starting a private link…": "Criando um link privado…",
+  "Couldn't start Preview from anywhere: {0}": "Não foi possível iniciar a prévia de qualquer lugar: {0}",
+  "Works on mobile data too. Only people with this link or QR code can open it.": "Funciona também com dados móveis. Só quem tiver este link ou QR code pode abrir.",
+  "Scan with your phone (any network). The link stops after 60 minutes:": "Escaneie com o celular (qualquer rede). O link para após 60 minutos:",
+  "Stop sharing": "Parar de compartilhar",
+  "Get link and QR code": "Gerar link e QR code"
 }
