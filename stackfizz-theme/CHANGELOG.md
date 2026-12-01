@@ -4,6 +4,12 @@ All notable changes to this extension are listed here. Versions with an odd mino
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-01 (pre-release)
+### Changed
+- The side panel is shorter: presets are in category tabs (Modern, Calm, Warm, Focused, Accessible, Yours) and the other sections fold away, showing their current value.
+- A font you installed now shows "installed, restart VS Code" until VS Code has been fully restarted, instead of "not installed".
+- README: screenshots and Marketplace listing.
+
 ## [0.1.0] - 2026-11-30 (pre-release)
 First pre-release.
 

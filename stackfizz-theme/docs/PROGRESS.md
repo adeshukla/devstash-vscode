@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Status | v0.1 code done; manual editor check open |
-| Current version | 0.1.0 (pre-release, packaged, not published) |
+| Current version | 0.1.1 (pre-release, packaged, not published) |
 | Working on | v0.1: Pre-release: themes + Customize panel |
 | Blocked by | – |
 | Last updated | 2026-11-30 |
@@ -30,6 +30,7 @@
 - [x] 2026-11-30: one-click install of the six OFL fonts (`fontCatalog.ts` pinned: google/fonts @ 5026800, githubnext/monaspace @ v1.400; `fontInstall.ts` plan + checks; `vscode/fontInstaller.ts`): ask → download all → verify size + SHA-256 → write → register (reg.exe HKCU / fc-cache) → select the font; 22 unit tests
 - [x] 2026-11-30: release prep for **0.1.0** (pre-release): version bump, 128×128 icon (`media/stackfizz-theme-icon.png`, original artwork), CHANGELOG heading, `pnpm audit --prod` clean, licences OK, `vsce ls` shows only runtime files, `vsce package --pre-release` (28 files, 89.9 KB), clean-profile install, 4 integration tests (adds: activity bar view opens)
 - [x] 2026-11-30, from the user's test: (1) panel too long → presets in category tabs (keyboard arrows work), every other section collapsible with its current value in the header, open state remembered; (2) category names hard to see → they're now tab buttons; (3) an installed font still said "not installed" → the panel now also checks the user font folder (`onDisk`), shows "installed, restart VS Code", and the message says a full restart is needed (verified: JetBrains Mono's files + HKCU entries were correct; a freshly started Chromium detects it)
+- [x] 2026-12-01: 0.1.1 listing: README screenshots generated from the real palette and panel script (`media/readme/`, kept out of the VSIX), pre-release note, preset count 25 in all 8 descriptions, publish kit in `docs/PUBLISH.md`; CI green on Windows, macOS, Linux (PR #3)
 - [ ] Before publishing: manual test on a second machine (user doing it), README screenshots, test in Cursor/Open VSX editor, Marketplace publisher + Trusted Publishing set up, commit + tag `stackfizz-theme@v0.1.0`
 - [ ] **Manual check of font install** on Windows (then macOS, Linux): install a font, restart VS Code, confirm it's used; confirm the HKCU entry and the licence file
 - [x] Panel UI exercised in a browser harness with the real panel script (2026-11-30): preset switch applies its effects, colour picker → warning → Fix, ↺ back to preset, colours kept across presets, slider messages

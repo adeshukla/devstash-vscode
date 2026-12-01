@@ -1,8 +1,10 @@
 # Stackfizz Theme
 
-A calm, modern Night and Day theme for VS Code with 24 presets, a theme made from your own colour, and text & font controls, all tuned without editing JSON. Every text colour the theme makes passes WCAG AA (4.5:1), and the Customize panel warns you before a colour you pick doesn't.
+A calm, modern Night and Day theme for VS Code with 24 presets, a theme made from your own colour, and text & font controls, all tuned without editing JSON. Every text colour the theme makes passes WCAG AA (4.5:1), and the side panel warns you before a colour you pick doesn't.
 
-> **Status: in development.** Not published yet.
+> **Pre-release.** Everything works; feedback and issues are welcome on [GitHub](https://github.com/adeshukla/devstash-vscode/issues).
+
+![Twelve Stackfizz presets showing the same PHP code: Liquid Glass, Aurora, Iridescent, Midnight Gold, Velvet, Phosphor, Clear Sight, High Ink, Glass, Sakura, Sepia and Neo-brutal](https://raw.githubusercontent.com/adeshukla/devstash-vscode/stackfizz-theme%40v0.1.1/stackfizz-theme/media/readme/presets.png)
 
 ## Themes
 - **Stackfizz Night**: dark
@@ -14,6 +16,8 @@ Syntax colours are tuned for PHP, TypeScript/JavaScript, CSS, HTML, JSON, Markdo
 2. Click the **Stackfizz Theme** icon (a half-filled circle) in the activity bar. It is on the left edge by default, or on the right if you moved it. Can't see it? Right-click the activity bar and make sure **Stackfizz Theme** is ticked, or run **Stackfizz: Customize Theme** from the Command Palette. Everything below is in that side panel. The command **Stackfizz: Customize Theme** opens it too.
 
 The presets aren't separate entries in VS Code's theme list: you switch between them in the side panel, on top of Stackfizz Night/Day.
+
+<img src="https://raw.githubusercontent.com/adeshukla/devstash-vscode/stackfizz-theme%40v0.1.1/stackfizz-theme/media/readme/side-panel.png" alt="The Stackfizz Theme side panel: preset tabs, folded sections, and Text and fonts with profiles, font, size, spacing, tab size and cursor" width="360">
 
 ## 24 presets + your own
 | Group | Preset | What it's like |
@@ -45,6 +49,11 @@ The presets aren't separate entries in VS Code's theme list: you switch between 
 | Yours | **From your colour** | Pick one colour; the whole theme (backgrounds, syntax, highlights) is made from it and kept readable |
 
 Every preset has a Night and a Day version.
+
+### From your colour
+Pick one colour, and the whole theme is built from it: backgrounds, syntax colours and highlights, kept readable.
+
+![Themes generated from red, green, yellow and purple, each in Night and Day](https://raw.githubusercontent.com/adeshukla/devstash-vscode/stackfizz-theme%40v0.1.1/stackfizz-theme/media/readme/from-your-colour.png)
 
 ## Customize it
 Open the **Stackfizz Theme** side panel. Presets are grouped in tabs (Modern, Calm, Warm, Focused, Accessible, Yours), and every other section folds away and shows its current value, so the panel stays short. Every change shows in the editor straight away.
