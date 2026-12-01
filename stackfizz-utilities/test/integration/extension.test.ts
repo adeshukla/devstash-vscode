@@ -178,6 +178,34 @@ suite("Stackfizz Minify & Format in VS Code", () => {
     await check(await openFile("icon.svg", '<svg xmlns="http://www.w3.org/2000/svg"><g><rect width="1" height="1"/></g></svg>'), "devstack.util.minify", '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h1v1H0z"/></svg>');
   });
 
+  test("minify a PHP page with HTML, one undo", async () => {
+    const page = `<?php\n$today = date("l"); // day\n?>\n<html>\n  <body>\n    <?php if ($today): ?>\n    <p>Today is <?php echo $today; ?></p>\n    <?php endif; ?>\n  </body>\n</html>\n`;
+    await check(
+      await openFile("greet.php", page),
+      "devstack.util.minify",
+      '<?php $today=date("l");?> <html> <body> <?php if($today):?> <p>Today is <?php echo $today;?></p> <?php endif;?> </body> </html>\n',
+    );
+  });
+
+  test("minify only the PHP code selected inside a block", async () => {
+    const editor = await openFile("logic.php", "<?php\n$a = 1;   // one\n$b = 2;\n?>\n<p>x</p>\n");
+    editor.selection = new vscode.Selection(1, 0, 2, 7);
+    await check(editor, "devstack.util.minify", "<?php\n$a=1;$b=2;\n?>\n<p>x</p>\n");
+  });
+
+  test("refuse a selection that starts inside PHP and ends in the HTML", async () => {
+    const text = "<?php\n$a = 1;\n?>\n<p>x</p>\n";
+    const editor = await openFile("half.php", text);
+    editor.selection = new vscode.Selection(1, 0, 4, 0);
+    await vscode.commands.executeCommand("devstack.util.minify");
+    assert.equal(editor.document.getText().replace(/\r\n/g, "\n"), text);
+  });
+
+  test("minify Blade and SCSS, one undo", async () => {
+    await check(await openFile("home.blade.php", "{{-- c --}}\n<div>\n  @if ($a)\n    <p>{{ $a }}</p>\n  @endif\n</div>\n"), "devstack.util.minify", "<div> @if ($a) <p>{{ $a }}</p> @endif </div>\n");
+    await check(await openFile("site.scss", "// c\n$pad: 8px;\n.card {\n  padding: $pad;\n  &:hover > .t { color: red; }\n}\n"), "devstack.util.minify", "$pad:8px;.card{padding:$pad;&:hover>.t{color:red}}\n");
+  });
+
   test("minify a folder to .min copies, leaving originals and existing .min files alone", async () => {
     const folder = vscode.Uri.joinPath(dir, "site");
     const write = (n: string, s: string) => vscode.workspace.fs.writeFile(vscode.Uri.joinPath(folder, n), new TextEncoder().encode(s));

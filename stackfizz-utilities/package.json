@@ -275,7 +275,7 @@
       "explorer/context": [
         {
           "submenu": "devstack.util.explorer",
-          "when": "explorerResourceIsFolder || resourceExtname =~ /^.(m?js|cjs|jsx|tsx?|mts|cts|css|html?|json|svg)$/i",
+          "when": "explorerResourceIsFolder || resourceExtname =~ /^\\.(m?js|cjs|jsx|tsx?|mts|cts|css|scss|less|html?|php|phtml|json|svg)$/i",
           "group": "7_modification@9"
         }
       ],
@@ -309,6 +309,9 @@
     "@wasm-fmt/sql_fmt": "0.2.2",
     "esbuild-wasm": "0.28.2",
     "html-minifier-terser": "7.2.0",
+    "postcss": "8.5.34",
+    "postcss-less": "8.1.0",
+    "postcss-scss": "4.0.9",
     "prettier": "3.10.1",
     "prettier-plugin-svelte": "4.2.0",
     "svelte": "5.59.2",
@@ -316,13 +319,18 @@
   },
   "devDependencies": {
     "@types/html-minifier-terser": "^7.0.2",
+    "@types/less": "^3.0.8",
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.20.0",
+    "@types/postcss-less": "^4.0.7",
     "@types/vscode": "1.105.0",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "0.28.2",
+    "less": "4.9.1",
+    "php-parser": "3.7.0",
+    "sass": "1.108.2",
     "typescript": "~6.0.3",
     "vitest": "^5.1.1"
   },

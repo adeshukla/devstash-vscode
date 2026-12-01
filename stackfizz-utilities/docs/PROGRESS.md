@@ -48,6 +48,10 @@
 - [x] Status bar tools button: every tool in one quick pick
 - [x] Offer to become the default formatter when `editor.defaultFormatter` names an extension that isn't installed or is turned off (once per formatter per session, "Don't Ask Again" remembered); changes every matching global/workspace/language setting only on "Use Stackfizz". Plus a **Use as Default Formatter** command
 - [x] Tests: 71 unit, 36 integration (every new language by file name, HTML/SVG minify, folder .min copy, Use as Default Formatter). Passed on Windows 11 in VS Code 1.105 with the dev and production bundles
+- [x] Minify PHP (user feedback 2026-12-01: a PHP page with HTML wasn't minified because PHP wasn't on Minify's list). `lib/phpmin.ts` drops comments and whitespace, copies strings/heredocs/nowdocs exactly, and only removes spaces next to `; , ( ) { } [ ] =`; then the HTML/CSS/JS around the blocks is minified. A selection inside one PHP block is minified as PHP code; one that starts inside and ends outside is refused. The sample page went from 2,120 to 1,249 bytes (41% smaller)
+- [x] Blade minify: Blade comments removed, `@php`/`@verbatim` blocks kept, `.min.blade.php` copy names (Laravel needs the ending)
+- [x] SCSS and Less minify with postcss-scss / postcss-less (no compiling); `/*! */` kept
+- [x] Tests: 83 unit (PHP minify proven by comparing php-parser syntax trees before/after; SCSS and Less proven by compiling with Sass and Less before/after and comparing the CSS), 40 integration in VS Code 1.105 (dev and production bundles)
 - [ ] Manual check: Explorer menus, replace-originals confirmation, the default-formatter prompt with a real missing formatter
 - [ ] Rust, Kotlin, Swift, Ruby, C/C++/C#/Java: no in-process formatter chosen (clang-format WASM covers the C family and Java, +2 MB; not requested yet)
 
@@ -70,6 +74,9 @@
 | 2026-11-30 | PHP+HTML and Blade by masking template code, not @shufo/prettier-plugin-blade | The Blade plugin pulls in Tailwind, glob, yargs, Oniguruma and pins an older Prettier; masking reuses Prettier's HTML printer and covers WordPress-style PHP too |
 | 2026-11-30 | Svelte in its own bundle, built against prettier/standalone | prettier-plugin-svelte imports all of Prettier (5.6 MB); with standalone it is 1.3 MB (0.36 MB compressed) and loads only for .svelte files |
 | 2026-11-30 | html-minifier-terser for HTML, not @minify-html/wasm | 0.24 MB vs 1.7 MB compressed, and it keeps PHP/Blade fragments untouched |
+| 2026-12-01 | PHP minify written in-house (`lib/phpmin.ts`), not a library | No maintained JS PHP minifier; `php -w` would mean spawning PHP. A small tokenizer that only removes comments/whitespace is easy to prove safe with php-parser syntax-tree comparisons |
+| 2026-12-01 | SCSS/Less minify by parsing with postcss-scss / postcss-less, not by compiling | Users keep their variables and mixins; tests compile before/after with Sass and Less (dev-only dependencies) and require identical CSS |
+| 2026-12-01 | `@parcel/watcher: false` in pnpm-workspace.yaml allowBuilds | sass (test-only) pulls it in; pnpm 12 fails installs on unapproved build scripts, and it isn't needed |
 | 2026-11-30 | Menus, Command Palette category and tools list say **Stackfizz Minify & Format**, not **Stackfizz** | Testing showed the right-click entry could be confused with Stackfizz (Live Server) |
 | 2026-11-30 | Icon option A "Tidy lines" (amber tile, teal indented lines, cream fizz); first release is 0.2.0 (release channel) | Picked from three options; amber keeps it apart from Core's teal. Source `media/stackfizz-utilities-icon.svg` |
 | 2026-11-30 | Keywords without third-party trademarks (no Prettier, PHP, Python, Go…) | RELEASE-CHECKLIST.md legal rule; those names stay in descriptive README text |

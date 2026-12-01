@@ -29,12 +29,15 @@ Indentation follows your editor: the tab size and spaces/tabs shown in the statu
 | --- | --- |
 | JavaScript, TypeScript, JSX, CSS | esbuild |
 | HTML (with its inline CSS and JS) | PHP, Blade and `{{ }}` template code is left untouched |
+| **PHP** pages, including PHP mixed with HTML | The HTML, CSS and JS are minified, and so is the PHP: comments and extra whitespace removed, strings and heredocs untouched |
+| **Laravel Blade** (`.blade.php`) | Like HTML; Blade comments are removed, `@php` and `@verbatim` blocks are kept as written |
+| **SCSS**, **Less** | Comments and whitespace removed without compiling: variables, mixins and nesting stay. `/*! … */` comments are kept |
 | SVG | SVGO: removes editor metadata and comments, shortens paths, keeps the `viewBox` |
 | JSON | Whitespace and `.jsonc` comments removed |
 
 Three ways to use it:
 - **In the editor:** right-click → **Stackfizz Minify & Format** → **Minify** changes the selection or the file (one Ctrl+Z undoes it).
-- **Keep the original:** right-click a file or folder in the Explorer → **Stackfizz Minify & Format** → **Minify to .min Copy**. `app.ts` becomes `app.min.js` and `style.css` becomes `style.min.css`; existing `.min` files are never re-minified, and you're asked before any `.min` file is overwritten.
+- **Keep the original:** right-click a file or folder in the Explorer → **Stackfizz Minify & Format** → **Minify to .min Copy**. `app.ts` becomes `app.min.js`, `style.css` becomes `style.min.css` and `home.blade.php` becomes `home.min.blade.php`. Folders include JavaScript, TypeScript, CSS, HTML and SVG; pick PHP, SCSS, Less or JSON files by hand; existing `.min` files are never re-minified, and you're asked before any `.min` file is overwritten.
 - **Replace the original:** right-click → **Stackfizz Minify & Format** → **Minify and Replace Original Files**. You confirm first, because files that aren't open can't be restored with Ctrl+Z.
 
 You get a summary of how much was saved, and files with a syntax error are skipped and listed.

@@ -71,11 +71,15 @@ export function formatterFor(languageId: string, fileName = ""): Formatter | und
 /** Language IDs to register the VS Code formatter for (Format Document, Format Selection, format on save). */
 export const FORMAT_LANGUAGES = [...Object.keys(PARSERS), ...Object.keys(SPECIAL)];
 
-/** What Minify can do with a file: esbuild (JS/TS/CSS), JSON, HTML or SVG. */
-export type Minifier = "esbuild" | "json" | "html" | "svg";
+/** What Minify does with a file: esbuild (JS/TS/CSS), JSON, HTML, SVG, PHP/Blade templates, or SCSS/Less. */
+export type Minifier = "esbuild" | "json" | "html" | "svg" | "php" | "blade" | "scss" | "less";
 export function minifierFor(languageId: string, fileName = ""): Minifier | undefined {
   if (/\.min\./i.test(fileName)) return undefined; // already minified
   if (/\.svg$/i.test(fileName) || languageId === "svg") return "svg";
+  if (languageId === "blade" || /\.blade\.php$/i.test(fileName)) return "blade";
+  if (languageId === "php" || /\.(php|phtml)$/i.test(fileName)) return "php";
+  if (languageId === "scss" || /\.scss$/i.test(fileName)) return "scss";
+  if (languageId === "less" || /\.less$/i.test(fileName)) return "less";
   if (languageId === "html" || /\.html?$/i.test(fileName)) return "html";
   if (languageId === "json" || languageId === "jsonc" || /\.jsonc?$/i.test(fileName)) return "json";
   if (["javascript", "javascriptreact", "typescript", "typescriptreact", "css"].includes(languageId) || /\.(m?js|cjs|jsx|tsx?|mts|cts|css)$/i.test(fileName)) {
@@ -84,8 +88,9 @@ export function minifierFor(languageId: string, fileName = ""): Minifier | undef
   return undefined;
 }
 
-/** `app.ts` → `app.min.js`, `style.css` → `style.min.css`. */
+/** `app.ts` → `app.min.js`, `style.css` → `style.min.css`, `page.blade.php` → `page.min.blade.php` (Laravel needs the .blade.php ending). */
 export function minifiedName(fileName: string): string {
+  if (/\.blade\.php$/i.test(fileName)) return fileName.replace(/\.blade\.php$/i, ".min.blade.php");
   const m = /^(.*?)(\.[^./\\]+)?$/.exec(fileName)!;
   const ext = (m[2] ?? "").toLowerCase();
   const out = /^\.(tsx?|jsx|mts|cts)$/.test(ext) ? ".js" : m[2] ?? "";
@@ -94,10 +99,12 @@ export function minifiedName(fileName: string): string {
 
 /** Language ID for a file on disk (Explorer commands work on files that aren't open). */
 export function languageFromName(fileName: string): string {
+  if (/\.blade\.php$/i.test(fileName)) return "blade";
   const ext = /\.([^./\\]+)$/.exec(fileName)?.[1]?.toLowerCase() ?? "";
   const map: Record<string, string> = {
     ts: "typescript", mts: "typescript", cts: "typescript", tsx: "typescriptreact", jsx: "javascriptreact",
     js: "javascript", mjs: "javascript", cjs: "javascript", css: "css", json: "json", html: "html", htm: "html", svg: "xml",
+    php: "php", phtml: "php", scss: "scss", less: "less",
   };
   return map[ext] ?? "plaintext";
 }
