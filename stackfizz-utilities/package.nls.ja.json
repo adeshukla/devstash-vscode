@@ -1,5 +1,5 @@
 {
-  "description": "JavaScript・TypeScript・JSX・CSS・HTML・PHP (HTML 混在)・Blade・Angular・Vue・Svelte・Markdown・YAML・XML・SVG・Python・Go・SQL などをワンクリックで整形。JS・TS・CSS・HTML・JSON の圧縮、SVG の最適化。設定ファイル不要、オフラインで動作します。",
+  "description": "25 以上の言語に対応したワンクリックのフォーマッター兼ミニファイア: JavaScript・TypeScript・CSS・SCSS・HTML・PHP (HTML 混在も)・Blade・Angular・Vue・Svelte・Python・Go・SQL など。JS・CSS・HTML・PHP・SCSS・Less・SVG を圧縮。設定ファイル不要、追加のインストール不要、完全オフライン。",
   "command.minify": "圧縮 (Minify)",
   "command.unminify": "整形 (Unminify)",
   "command.cleanWhitespace": "空白を整理",

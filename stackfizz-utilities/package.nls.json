@@ -1,5 +1,5 @@
 {
-  "description": "One-click formatting for JavaScript, TypeScript, JSX, CSS, HTML, PHP (with HTML), Blade, Angular, Vue, Svelte, Markdown, YAML, XML, SVG, Python, Go, SQL and more. Minify JS, TS, CSS, HTML and JSON, optimize SVG. No config files. Works offline.",
+  "description": "One-click formatter and minifier for 25+ languages: JavaScript, TypeScript, CSS, SCSS, HTML, PHP (even mixed with HTML), Blade, Angular, Vue, Svelte, Python, Go, SQL and more. Minify JS, CSS, HTML, PHP, SCSS, Less and SVG. No config files, nothing else to install, fully offline.",
   "command.minify": "Minify",
   "command.unminify": "Unminify (Beautify)",
   "command.cleanWhitespace": "Clean Up Whitespace",

@@ -1,5 +1,5 @@
 {
-  "description": "Mise en forme en un clic pour JavaScript, TypeScript, JSX, CSS, HTML, PHP (avec HTML), Blade, Angular, Vue, Svelte, Markdown, YAML, XML, SVG, Python, Go, SQL et plus. Minifiez JS, TS, CSS, HTML et JSON, optimisez les SVG. Aucun fichier de configuration. Fonctionne hors ligne.",
+  "description": "Formateur et minifieur en un clic pour plus de 25 langages : JavaScript, TypeScript, CSS, SCSS, HTML, PHP (même mêlé à du HTML), Blade, Angular, Vue, Svelte, Python, Go, SQL et plus. Minifie JS, CSS, HTML, PHP, SCSS, Less et SVG. Aucun fichier de configuration, rien d'autre à installer, entièrement hors ligne.",
   "command.minify": "Minifier",
   "command.unminify": "Déminifier (embellir)",
   "command.cleanWhitespace": "Nettoyer les espaces",

@@ -1,5 +1,5 @@
 {
-  "description": "一键格式化 JavaScript、TypeScript、JSX、CSS、HTML、PHP（含 HTML）、Blade、Angular、Vue、Svelte、Markdown、YAML、XML、SVG、Python、Go、SQL 等。压缩 JS、TS、CSS、HTML 和 JSON，优化 SVG。无需配置文件，完全离线。",
+  "description": "一键格式化和压缩 25 种以上语言：JavaScript、TypeScript、CSS、SCSS、HTML、PHP（包括混有 HTML 的 PHP）、Blade、Angular、Vue、Svelte、Python、Go、SQL 等。压缩 JS、CSS、HTML、PHP、SCSS、Less 和 SVG。无需配置文件，无需安装其他工具，完全离线。",
   "command.minify": "压缩 (Minify)",
   "command.unminify": "还原格式 (Unminify)",
   "command.cleanWhitespace": "清理空白",
