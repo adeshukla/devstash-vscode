@@ -33,7 +33,6 @@
   "Formatting is set to use {0}, which isn't installed or is turned off, so Format Document and format on save do nothing. Use Stackfizz instead?": "Zum Formatieren ist {0} eingestellt, das nicht installiert oder deaktiviert ist. Dokument formatieren und Formatieren beim Speichern tun deshalb nichts. Stattdessen Stackfizz verwenden?",
   "Not Now": "Nicht jetzt",
   "Stackfizz now formats your files ({0} settings changed).": "Stackfizz formatiert jetzt deine Dateien ({0} Einstellungen geändert).",
-  "Nothing to minify here. Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG files that aren't already .min files.": "Hier gibt es nichts zu minifizieren. Minifizieren funktioniert mit JavaScript-, TypeScript-, CSS-, HTML-, JSON- und SVG-Dateien, die noch keine .min-Dateien sind.",
   "Replace Originals": "Originale ersetzen",
   "Replace {0} original file(s) with minified code? Files that aren't open can't be restored with Ctrl+Z, so commit or back up first.": "{0} Originaldatei(en) durch minifizierten Code ersetzen? Nicht geöffnete Dateien lassen sich nicht mit Strg+Z wiederherstellen, also vorher committen oder sichern.",
   "Overwrite": "Überschreiben",
@@ -44,7 +43,9 @@
   "Minified {0} file(s): {1} → {2} ({3}% smaller).": "{0} Datei(en) minifiziert: {1} → {2} ({3} % kleiner).",
   "Show Details": "Details anzeigen",
   "{0} file(s) skipped.": "{0} Datei(en) übersprungen.",
-  "Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG. In other files, select text that is valid JSON.": "Minifizieren funktioniert mit JavaScript, TypeScript, CSS, HTML, JSON und SVG. Markiere in anderen Dateien Text, der gültiges JSON ist.",
   "Pick a tool": "Werkzeug auswählen",
-  "All Stackfizz Minify & Format tools: minify, unminify, clean up, line endings, format on save": "Alle Werkzeuge von Stackfizz Minify & Format: minifizieren, lesbar machen, bereinigen, Zeilenenden, Formatieren beim Speichern"
+  "All Stackfizz Minify & Format tools: minify, unminify, clean up, line endings, format on save": "Alle Werkzeuge von Stackfizz Minify & Format: minifizieren, lesbar machen, bereinigen, Zeilenenden, Formatieren beim Speichern",
+  "Nothing to minify here. Minify works on JavaScript, TypeScript, CSS, SCSS, Less, HTML, PHP, Blade, JSON and SVG files that aren't already .min files.": "Hier gibt es nichts zu minifizieren. Minifizieren funktioniert mit JavaScript-, TypeScript-, CSS-, SCSS-, Less-, HTML-, PHP-, Blade-, JSON- und SVG-Dateien, die noch keine .min-Dateien sind.",
+  "This selection starts inside a PHP block and ends outside it. Select whole PHP blocks, or only code inside one.": "Diese Auswahl beginnt in einem PHP-Block und endet außerhalb. Markiere ganze PHP-Blöcke oder nur Code innerhalb eines Blocks.",
+  "Minify works on JavaScript, TypeScript, CSS, SCSS, Less, HTML, PHP, Blade, JSON and SVG. In other files, select text that is valid JSON.": "Minifizieren funktioniert mit JavaScript, TypeScript, CSS, SCSS, Less, HTML, PHP, Blade, JSON und SVG. Markiere in anderen Dateien Text, der gültiges JSON ist."
 }

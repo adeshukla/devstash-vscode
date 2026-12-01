@@ -119,3 +119,17 @@ describe("file names", () => {
     expect(languageFromName("a.tsx")).toBe("typescriptreact");
   });
 });
+
+describe("minify routing for templates and stylesheets", () => {
+  it("routes PHP, Blade, SCSS and Less", () => {
+    expect(minifierFor("php", "index.php")).toBe("php");
+    expect(minifierFor("", "view.phtml")).toBe("php");
+    expect(minifierFor("php", "home.blade.php")).toBe("blade");
+    expect(minifierFor("scss", "a.scss")).toBe("scss");
+    expect(minifierFor("", "a.less")).toBe("less");
+    expect(minifierFor("", "home.min.blade.php")).toBeUndefined();
+    expect(minifiedName("views/home.blade.php")).toBe("views/home.min.blade.php");
+    expect(minifiedName("theme/index.php")).toBe("theme/index.min.php");
+    expect(languageFromName("home.blade.php")).toBe("blade");
+  });
+});

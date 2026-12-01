@@ -33,7 +33,6 @@
   "Formatting is set to use {0}, which isn't installed or is turned off, so Format Document and format on save do nothing. Use Stackfizz instead?": "フォーマッターに {0} が設定されていますが、インストールされていないか無効になっているため、ドキュメントのフォーマットと保存時のフォーマットが動きません。代わりに Stackfizz を使いますか?",
   "Not Now": "後で",
   "Stackfizz now formats your files ({0} settings changed).": "Stackfizz がファイルをフォーマットするようになりました ({0} 件の設定を変更)。",
-  "Nothing to minify here. Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG files that aren't already .min files.": "ここには圧縮できるものがありません。圧縮は、まだ .min でない JavaScript・TypeScript・CSS・HTML・JSON・SVG ファイルで使えます。",
   "Replace Originals": "元のファイルを置き換え",
   "Replace {0} original file(s) with minified code? Files that aren't open can't be restored with Ctrl+Z, so commit or back up first.": "{0} 件の元のファイルを圧縮したコードで置き換えますか? 開いていないファイルは Ctrl+Z で戻せないため、先にコミットするかバックアップしてください。",
   "Overwrite": "上書き",
@@ -44,7 +43,9 @@
   "Minified {0} file(s): {1} → {2} ({3}% smaller).": "{0} 件のファイルを圧縮しました: {1} → {2} ({3}% 削減)。",
   "Show Details": "詳細を表示",
   "{0} file(s) skipped.": "{0} 件のファイルをスキップしました。",
-  "Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG. In other files, select text that is valid JSON.": "圧縮は JavaScript・TypeScript・CSS・HTML・JSON・SVG で使えます。ほかのファイルでは、有効な JSON のテキストを選択してください。",
   "Pick a tool": "ツールを選択",
-  "All Stackfizz Minify & Format tools: minify, unminify, clean up, line endings, format on save": "Stackfizz Minify & Format のすべてのツール: 圧縮、整形、整理、改行コード、保存時のフォーマット"
+  "All Stackfizz Minify & Format tools: minify, unminify, clean up, line endings, format on save": "Stackfizz Minify & Format のすべてのツール: 圧縮、整形、整理、改行コード、保存時のフォーマット",
+  "Nothing to minify here. Minify works on JavaScript, TypeScript, CSS, SCSS, Less, HTML, PHP, Blade, JSON and SVG files that aren't already .min files.": "ここには圧縮できるものがありません。圧縮は、まだ .min でない JavaScript・TypeScript・CSS・SCSS・Less・HTML・PHP・Blade・JSON・SVG ファイルで使えます。",
+  "This selection starts inside a PHP block and ends outside it. Select whole PHP blocks, or only code inside one.": "この選択範囲は PHP ブロックの中で始まり、外で終わっています。PHP ブロック全体か、1 つのブロック内のコードだけを選択してください。",
+  "Minify works on JavaScript, TypeScript, CSS, SCSS, Less, HTML, PHP, Blade, JSON and SVG. In other files, select text that is valid JSON.": "圧縮は JavaScript・TypeScript・CSS・SCSS・Less・HTML・PHP・Blade・JSON・SVG で使えます。ほかのファイルでは、有効な JSON のテキストを選択してください。"
 }

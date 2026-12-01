@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import * as esbuild from "esbuild-wasm/lib/browser.js";
 import { convert, UnsupportedLanguageError, type EsbuildTransform } from "./lib/code";
 import { FORMAT_LANGUAGES, formatterFor, languageFromName, minifiedName, minifierFor } from "./lib/languages";
+import { bladeRegions, phpRegions } from "./lib/templates";
 import { cleanWhitespace, minimalEdit } from "./lib/text";
 
 type Transform = (text: string, editor: vscode.TextEditor, range: vscode.Range) => string | Promise<string>;
@@ -41,11 +42,16 @@ export function activate(context: vscode.ExtensionContext): void {
     return esbuild.transform(code, options);
   };
 
-  /** Minifies text by kind: HTML, SVG, or esbuild/JSON (also valid JSON in any file). */
-  const minify = async (text: string, languageId: string, fileName: string, indent: Indent, firstLine = 1): Promise<string> => {
+  /**
+   * Minifies text by kind: HTML, SVG, PHP/Blade templates, SCSS/Less, or esbuild/JSON (also valid JSON
+   * in any file). `part` says whether a PHP/Blade selection is PHP code inside one block.
+   */
+  const minify = async (text: string, languageId: string, fileName: string, indent: Indent, firstLine = 1, part: TemplatePart = "template"): Promise<string> => {
     const kind = minifierFor(languageId, fileName);
     if (kind === "html") return optimizer().minifyHtml(text);
     if (kind === "svg") return optimizer().optimizeSvg(text);
+    if (kind === "php" || kind === "blade") return part === "code" ? optimizer().minifyPhpCode(text) : optimizer().minifyTemplate(text, kind);
+    if (kind === "scss" || kind === "less") return optimizer().minifyStyles(text, kind);
     return convert(text, languageId, "minify", transform, indent.insertSpaces ? indent.tabSize : "\t", firstLine);
   };
 
@@ -58,15 +64,26 @@ export function activate(context: vscode.ExtensionContext): void {
     });
   const register = (id: string, fn: Transform) => onEditor(id, (editor) => applyTransform(editor, fn));
 
-  register("devstack.util.minify", (text, editor, range) =>
-    minify(text, editor.document.languageId, editor.document.fileName, indentOf(editor.document), range.start.line + 1),
-  );
+  register("devstack.util.minify", (text, editor, range) => {
+    const doc = editor.document;
+    const kind = minifierFor(doc.languageId, doc.fileName);
+    const part = kind === "php" || kind === "blade" ? templatePart(doc, range, kind) : "template";
+    return minify(text, doc.languageId, doc.fileName, indentOf(doc), range.start.line + 1, part);
+  });
   register("devstack.util.unminify", async (text, editor, range) => {
     const doc = editor.document;
     const kind = minifierFor(doc.languageId, doc.fileName);
     const indent = indentOf(doc);
-    // HTML and SVG unminify through the formatter; JSON/JS/CSS through esbuild.
+    // HTML, SVG, PHP/Blade and SCSS/Less unminify through the formatter; JSON/JS/CSS through esbuild.
     if (kind === "html" || kind === "svg") return formatter().formatText(text, kind === "html" ? "html" : "xml", formatOptions(indent));
+    if (kind === "scss" || kind === "less") return formatter().formatText(text, kind, formatOptions(indent));
+    if (kind === "php" || kind === "blade") {
+      if (templatePart(doc, range, kind) === "code") {
+        // PHP code inside one block: format it as a PHP file, then take the opening tag off again.
+        return (await formatter().formatText(`<?php\n${text}`, "php", formatOptions(indent))).replace(/^<\?php\s*/, "").trimEnd();
+      }
+      return formatter().formatText(text, doc.languageId, formatOptions(indent), undefined, doc.fileName);
+    }
     return convert(text, doc.languageId, "unminify", transform, indent.insertSpaces ? indent.tabSize : "\t", range.start.line + 1);
   });
   register("devstack.util.cleanWhitespace", (text) => cleanWhitespace(text, config().get<number>("collapseBlankLines", 1)));
@@ -278,7 +295,7 @@ async function minifyFiles(roots: vscode.Uri[], replace: boolean, minify: Minify
     } else if (minifierFor("", root.path)) files.push(root);
   }
   if (!files.length) {
-    void vscode.window.showInformationMessage(t("Nothing to minify here. Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG files that aren't already .min files."));
+    void vscode.window.showInformationMessage(t("Nothing to minify here. Minify works on JavaScript, TypeScript, CSS, SCSS, Less, HTML, PHP, Blade, JSON and SVG files that aren't already .min files."));
     return;
   }
   const target = (f: vscode.Uri) => (replace ? f : f.with({ path: minifiedName(f.path) }));
@@ -358,6 +375,29 @@ async function minifyFiles(roots: vscode.Uri[], replace: boolean, minify: Minify
   if (choice === details) output.show(true);
 }
 
+type TemplatePart = "code" | "template";
+
+/** A message to show as it is. */
+class SelectionError extends Error {}
+
+/**
+ * In a PHP or Blade file, decides what a selection is: PHP code inside one `<?php … ?>` (or
+ * `@php … @endphp`) block, or a piece of the template. A selection that starts inside a PHP block
+ * and ends outside it can't be minified safely, so it is refused.
+ */
+function templatePart(doc: vscode.TextDocument, range: vscode.Range, kind: "php" | "blade"): TemplatePart {
+  const full = doc.getText();
+  const s = doc.offsetAt(range.start);
+  const e = doc.offsetAt(range.end);
+  const regions = (kind === "php" ? phpRegions(full) : bladeRegions(full).filter((r) => /^(<\?|@php\b)/.test(full.slice(r.start, r.end))));
+  for (const r of regions) {
+    if (s <= r.start || s >= r.end) continue; // the selection doesn't start inside this block
+    if (e <= r.end) return "code";
+    throw new SelectionError(t("This selection starts inside a PHP block and ends outside it. Select whole PHP blocks, or only code inside one."));
+  }
+  return "template";
+}
+
 /** Indent of the visible editor for `doc` (it detects the file's own indent), else the editor settings. */
 function indentOf(doc: vscode.TextDocument): Indent {
   const options = vscode.window.visibleTextEditors.find((e) => e.document === doc)?.options;
@@ -431,9 +471,10 @@ async function applyTransform(editor: vscode.TextEditor, fn: Transform): Promise
 
 function errorMessage(error: unknown): string {
   if (error instanceof UnsupportedLanguageError) {
-    return t("Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG. In other files, select text that is valid JSON.");
+    return t("Minify works on JavaScript, TypeScript, CSS, SCSS, Less, HTML, PHP, Blade, JSON and SVG. In other files, select text that is valid JSON.");
   }
-  // Syntax errors from every tool (esbuild, Prettier, Ruff, gofmt, SVGO) carry a reason and a line.
+  if (error instanceof SelectionError) return error.message;
+  // Syntax errors from every tool (esbuild, Prettier, Ruff, gofmt, SVGO, PostCSS) carry a reason and a line.
   const e = error as { reason?: unknown; line?: unknown };
   if (typeof e?.reason === "string" && typeof e.line === "number") return t("Line {0}: {1}", e.line, e.reason);
   return t("Couldn't process this text: {0}", error instanceof Error ? error.message : String(error));

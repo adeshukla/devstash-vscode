@@ -47,6 +47,7 @@ Production dependencies bundled into the extensions:
 - locate-path (5.0.0): MIT
 - lower-case (2.0.2): MIT
 - magic-string (0.30.21): MIT
+- nanoid (3.3.20): MIT
 - no-case (3.0.4): MIT
 - p-limit (2.3.0): MIT
 - p-locate (4.1.0): MIT
@@ -55,6 +56,9 @@ Production dependencies bundled into the extensions:
 - pascal-case (3.1.2): MIT
 - path-exists (4.0.0): MIT
 - pngjs (5.0.0): MIT
+- postcss (8.5.34): MIT
+- postcss-less (8.1.0): MIT
+- postcss-scss (4.0.9): MIT
 - prettier (3.10.1): MIT
 - prettier-plugin-svelte (4.2.0): MIT
 - qrcode (1.5.4): MIT
