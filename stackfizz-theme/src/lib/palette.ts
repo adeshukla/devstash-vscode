@@ -1,8 +1,11 @@
 /**
  * The one source of every Stackfizz colour. The theme files in themes/ are this module's output for
- * DEFAULTS (scripts/build-themes.mjs, checked by palette.test.ts), and the Customize panel writes the
- * difference between buildTheme(choices) and those files. Only colours a theme can render natively:
- * flat or see-through colours, 1px borders, shadows under floating widgets. No blur, gradients or CSS.
+ * DEFAULTS (scripts/build-themes.mjs, checked by palette.test.ts), and the panel writes the difference
+ * between buildTheme(choices) and those files. Only colours a theme can render natively: flat or
+ * see-through colours, 1px borders, shadows under floating widgets. No blur, gradients or CSS.
+ *
+ * Each preset is a hand-designed Night and Day palette of a few roles (surfaces, text, accent, syntax).
+ * Every role can be changed in "Make it yours"; the rest of the ~200 workbench colours follow from them.
  */
 import type { TextChoices } from "./text";
 import { AA, UI, alpha, contrastRatio, hsl, hueOf, isDark, mix, nearestPassing, over, textOn } from "./contrast";
@@ -12,283 +15,207 @@ export const VARIANTS: readonly Variant[] = ["night", "day"];
 export const THEME_LABEL: Record<Variant, string> = { night: "Stackfizz Night", day: "Stackfizz Day" };
 
 export const GROUPS = [
-  ["modern", ["glass", "liquid", "aurora", "bento", "iridescent", "midnight"]],
-  ["calm", ["soft", "frost", "forest", "ocean", "graphite", "matcha"]],
-  ["warm", ["clay", "ember", "espresso", "sepia", "sakura", "velvet", "dune"]],
-  ["focused", ["paper", "brutal", "phosphor"]],
-  ["accessible", ["clearsight", "ink"]],
+  ["neon", ["neon", "dusk", "volt"]],
+  ["clean", ["carbon", "mono", "polar"]],
+  ["pastel", ["mallow", "meadow", "peach"]],
+  ["contrast", ["vivid", "punch", "clearsight", "ink"]],
   ["yours", ["tonal"]],
 ] as const;
 export type GroupId = (typeof GROUPS)[number][0];
 export const LOOK_IDS = GROUPS.flatMap(([, ids]) => ids);
 export type LookId = (typeof GROUPS)[number][1][number];
 
-export const ACCENT_IDS = ["sky", "sea", "moss", "gold", "amber", "coral", "rose", "iris"] as const;
-export type AccentId = (typeof ACCENT_IDS)[number];
-/** Colours you can pick yourself, per Night/Day. */
-export const ROLES = ["bg", "fg", "accent", "cursor", "sel", "kw", "fn", "str", "comment"] as const;
-export type Role = (typeof ROLES)[number];
-/** Sliders, 0–100. */
-export const EFFECTS = ["depth", "glow", "tint", "clear"] as const;
-export type Effect = (typeof EFFECTS)[number];
-export const CONTRASTS = ["soft", "standard", "high"] as const;
+/** Syntax roles, each with its own colour and bold/italic. */
+export const SYNTAX = ["kw", "fn", "str", "num", "type", "prop", "var", "cmt", "pun"] as const;
+export type SyntaxRole = (typeof SYNTAX)[number];
+/** Window roles. `status`, `cursor` and `lineHL` follow the others unless you set them. */
+export const WINDOW = ["editor", "side", "frame", "panel", "status", "border", "accent", "sel", "cursor", "lineHL", "fg"] as const;
+export type WindowRole = (typeof WINDOW)[number];
+export const ROLES = [...SYNTAX, ...WINDOW] as const;
+export type Role = SyntaxRole | WindowRole;
+
 export const LINE_HIGHLIGHTS = ["fill", "border", "both", "off"] as const;
 
 export type Hex = string;
 export type PerVariant = Record<Variant, Hex>;
 export type Colours = Partial<Record<Role, Hex>>;
+export type Styles = Partial<Record<SyntaxRole, { b: boolean; i: boolean }>>;
 
 export interface Choices {
   look: LookId;
-  /** The one colour "From your colour" builds its theme from. */
+  /** The colour "From your colour" builds its theme from. */
   seed: PerVariant;
-  /** "look" keeps the preset's own accent. */
-  accent: AccentId | "look";
-  /** Your own colours, on top of the preset. */
+  /** Your colours, on top of the preset, per Night/Day. */
   colours: Record<Variant, Colours>;
-  effects: Record<Effect, number>;
-  contrast: (typeof CONTRASTS)[number];
+  /** Your bold/italic per syntax role; unset roles use the preset's. */
+  styles: Styles;
   lineHighlight: (typeof LINE_HIGHLIGHTS)[number];
-  italicComments: boolean;
-  italicKeywords: boolean;
-  boldKeywords: boolean;
   bracketPairs: boolean;
   /** Text & fonts (editor settings, not colours). Empty = leave your settings alone. */
   text: TextChoices;
 }
 
-interface Syntax {
-  kw: Hex; fn: Hex; str: Hex; num: Hex; type: Hex; comment: Hex; prop: Hex; punct: Hex;
-}
-interface Base {
-  bg: Hex; side: Hex; deep: Hex; fg: Hex; muted: Hex; lineNo: Hex;
-  /** Hue of selection, current line and highlights; how strong comes from the See-through slider. */
-  sel: Hex;
-  accent: Hex;
-  /** Second accent for the title and activity bar (Aurora). */
-  accent2: Hex;
-  /** Hairline border colour; how bright comes from the Glow slider. */
-  hair: Hex;
-  syntax: Syntax;
+/** The roles a palette defines. `sel` may be see-through (#rrggbbaa). */
+interface Palette {
+  frame: Hex; side: Hex; editor: Hex; panel: Hex; border: Hex;
+  fg: Hex; muted: Hex; accent: Hex; sel: Hex;
+  kw: Hex; fn: Hex; str: Hex; num: Hex; type: Hex; prop: Hex; var: Hex; cmt: Hex; pun: Hex;
 }
 interface Look {
-  effects: Record<Effect, number>;
-  lineHighlight: Choices["lineHighlight"];
-  /** Bold keywords by default. */
-  bold?: boolean;
-  /** Each part of the window framed by borders in the window's darkest colour. */
-  cards?: boolean;
-  /** Solid borders and selection, no shadows (Neo-brutal). */
-  solid?: boolean;
-  /** Status bar painted in the accent. */
-  status?: boolean;
-  /** Minimum contrast for generated text (default WCAG AA, 4.5). */
+  /** How strongly floating widgets cast a shadow (0–1). */
+  shadow: number;
+  /** Syntax roles shown in bold by default. */
+  bold?: SyntaxRole[];
+  /** Minimum contrast for text (High Ink: 7). */
   minText?: number;
-  /** Built from Choices.seed instead of the night/day colours below (those are its default-seed preview). */
+  /** Built from Choices.seed instead of the palettes below (those are its default-seed preview). */
   tonal?: boolean;
-  night: Base;
-  day: Base;
+  /** Keeps its exact surfaces (no separation rule). */
+  exact?: boolean;
+  night: Palette;
+  day: Palette;
 }
 
-const S = (kw: Hex, fn: Hex, str: Hex, num: Hex, type: Hex, comment: Hex, prop: Hex, punct: Hex): Syntax => ({ kw, fn, str, num, type, comment, prop, punct });
-const P = (bg: Hex, side: Hex, deep: Hex, fg: Hex, muted: Hex, lineNo: Hex, sel: Hex, accent: Hex, accent2: Hex, hair: Hex, syntax: Syntax): Base => ({
-  bg, side, deep, fg, muted, lineNo, sel, accent, accent2, hair, syntax,
-});
-const fx = (depth: number, glow: number, tint: number, clear: number) => ({ depth, glow, tint, clear });
+const P = (p: Palette): Palette => p;
+
+export const LOOKS: Record<LookId, Look> = {
+  neon: {
+    shadow: 0.7,
+    night: P({ frame: "#07071a", side: "#0b0b22", editor: "#10102b", panel: "#0b0b22", border: "#22224a", fg: "#e9e9ff", muted: "#9a9cc9", accent: "#ff4fd8", sel: "#ff4fd840", kw: "#ff5ad9", fn: "#3df0ff", str: "#b6ff5c", num: "#ffb13d", type: "#b18cff", prop: "#7eb0ff", var: "#e9e9ff", cmt: "#9093c4", pun: "#b9bbe6" }),
+    day: P({ frame: "#ebe8fa", side: "#f4f2fd", editor: "#fdfcff", panel: "#f4f2fd", border: "#dcd7f2", fg: "#1b1933", muted: "#5d5a80", accent: "#c0129a", sel: "#c0129a2b", kw: "#c0129a", fn: "#00788a", str: "#3a7300", num: "#b05200", type: "#6a32d6", prop: "#2a58d0", var: "#1b1933", cmt: "#6b6890", pun: "#4a4766" }),
+  },
+  dusk: {
+    shadow: 0.7,
+    night: P({ frame: "#140a26", side: "#1a0f31", editor: "#21143c", panel: "#1a0f31", border: "#36255c", fg: "#f6ecff", muted: "#b7a3d6", accent: "#ff6ac1", sel: "#ff6ac138", kw: "#ff6ac1", fn: "#ffd166", str: "#72f1b8", num: "#ff9a5c", type: "#4ff5f2", prop: "#c9a3ff", var: "#f6ecff", cmt: "#aa97ce", pun: "#cdbbe8" }),
+    day: P({ frame: "#f6e9f6", side: "#fbf1fa", editor: "#fffaff", panel: "#fbf1fa", border: "#ead6ea", fg: "#2a1636", muted: "#6c5378", accent: "#c2187a", sel: "#c2187a26", kw: "#c2187a", fn: "#8a5a00", str: "#05775a", num: "#b0440e", type: "#00808c", prop: "#7a3ac2", var: "#2a1636", cmt: "#7a6386", pun: "#5a4466" }),
+  },
+  volt: {
+    shadow: 0.8,
+    night: P({ frame: "#050706", side: "#0a0d0c", editor: "#0f1312", panel: "#0a0d0c", border: "#202826", fg: "#eaf2ee", muted: "#97a6a0", accent: "#a6ff00", sel: "#a6ff0030", kw: "#a6ff00", fn: "#2ee6ff", str: "#ffd84d", num: "#ff6b8a", type: "#9d8bff", prop: "#7fe0c8", var: "#eaf2ee", cmt: "#8c9c95", pun: "#b4c2bc" }),
+    day: P({ frame: "#e9eee8", side: "#f3f6f2", editor: "#fcfdfb", panel: "#f3f6f2", border: "#d8e0d6", fg: "#141c18", muted: "#56635c", accent: "#4c7a00", sel: "#4c7a0026", kw: "#4c7a00", fn: "#00738f", str: "#8a6500", num: "#c0244f", type: "#5a46cc", prop: "#13705e", var: "#141c18", cmt: "#5f6b65", pun: "#4a5650" }),
+  },
+  carbon: {
+    shadow: 0.6,
+    night: P({ frame: "#09090b", side: "#0e0e11", editor: "#131316", panel: "#0e0e11", border: "#232328", fg: "#ececf0", muted: "#9b9ba6", accent: "#5b8cff", sel: "#5b8cff38", kw: "#a8b6ff", fn: "#f2f2f5", str: "#8fdcb0", num: "#f2b483", type: "#93bcff", prop: "#d0d0d8", var: "#ececf0", cmt: "#9696a1", pun: "#9b9ba6" }),
+    day: P({ frame: "#f1f1f3", side: "#f8f8f9", editor: "#ffffff", panel: "#f8f8f9", border: "#e4e4e8", fg: "#17171a", muted: "#5f5f6a", accent: "#2f5bea", sel: "#2f5bea24", kw: "#3d3fc4", fn: "#17171a", str: "#147a3d", num: "#b8420b", type: "#1f52c6", prop: "#44444e", var: "#17171a", cmt: "#6b6b75", pun: "#5f5f6a" }),
+  },
+  mono: {
+    shadow: 0.5,
+    bold: ["kw"],
+    night: P({ frame: "#0b0b0b", side: "#101010", editor: "#151515", panel: "#101010", border: "#272727", fg: "#d9d9d9", muted: "#9a9a9a", accent: "#ff6a3d", sel: "#ff6a3d33", kw: "#ffffff", fn: "#ffffff", str: "#b0b0b0", num: "#ff7a4d", type: "#e6e6e6", prop: "#c4c4c4", var: "#d9d9d9", cmt: "#8c8c8c", pun: "#8f8f8f" }),
+    day: P({ frame: "#efefef", side: "#f7f7f7", editor: "#ffffff", panel: "#f7f7f7", border: "#e2e2e2", fg: "#262626", muted: "#5c5c5c", accent: "#d9480f", sel: "#d9480f24", kw: "#000000", fn: "#000000", str: "#555555", num: "#c2410c", type: "#1a1a1a", prop: "#3d3d3d", var: "#262626", cmt: "#6b6b6b", pun: "#666666" }),
+  },
+  polar: {
+    shadow: 0.6,
+    night: P({ frame: "#080c12", side: "#0c1118", editor: "#10161f", panel: "#0c1118", border: "#1f2834", fg: "#e2e9f2", muted: "#94a2b4", accent: "#3fb8ff", sel: "#3fb8ff33", kw: "#c39bff", fn: "#7cc7ff", str: "#97e3b5", num: "#ffb07a", type: "#ffd479", prop: "#8fb0d9", var: "#e2e9f2", cmt: "#8a98ab", pun: "#9fadbf" }),
+    day: P({ frame: "#e9eef4", side: "#f3f6fa", editor: "#fcfdfe", panel: "#f3f6fa", border: "#d9e1eb", fg: "#162030", muted: "#566377", accent: "#0a6fc2", sel: "#0a6fc224", kw: "#7034c9", fn: "#0b62ad", str: "#1a7344", num: "#ad4c12", type: "#865c00", prop: "#2f5683", var: "#162030", cmt: "#606c7e", pun: "#4b5668" }),
+  },
+  mallow: {
+    shadow: 0.45,
+    night: P({ frame: "#15141e", side: "#1a1925", editor: "#1f1e2c", panel: "#1a1925", border: "#2e2c40", fg: "#e6e3f4", muted: "#a8a4c4", accent: "#d4a6ff", sel: "#d4a6ff33", kw: "#d4a6ff", fn: "#8fcdf7", str: "#b4e3a8", num: "#f7b99a", type: "#f5d98e", prop: "#f2a7c3", var: "#e6e3f4", cmt: "#9a96b5", pun: "#b4b0cc" }),
+    day: P({ frame: "#ece6db", side: "#f4efe6", editor: "#fbf8f2", panel: "#f4efe6", border: "#e2dacb", fg: "#3a3447", muted: "#6b6478", accent: "#8a4fc7", sel: "#8a4fc724", kw: "#8346bf", fn: "#2b6c9e", str: "#3b7631", num: "#a9542a", type: "#7f6211", prop: "#a83c74", var: "#3a3447", cmt: "#6a6375", pun: "#5c5668" }),
+  },
+  meadow: {
+    shadow: 0.45,
+    night: P({ frame: "#151a17", side: "#1a201c", editor: "#1f2622", panel: "#1a201c", border: "#2c3631", fg: "#e3ece6", muted: "#a2b2a8", accent: "#9fd3c7", sel: "#9fd3c733", kw: "#f0a6c8", fn: "#9fd3c7", str: "#c8e0a0", num: "#f5c08a", type: "#e8d49a", prop: "#a9c8ee", var: "#e3ece6", cmt: "#98a89e", pun: "#afbdb4" }),
+    day: P({ frame: "#e6ece4", side: "#f0f4ee", editor: "#f9fbf7", panel: "#f0f4ee", border: "#d8e1d5", fg: "#22302a", muted: "#58665e", accent: "#1f7a68", sel: "#1f7a6824", kw: "#a33a6c", fn: "#17705f", str: "#4a6b14", num: "#a3501a", type: "#7a6010", prop: "#335f99", var: "#22302a", cmt: "#636f68", pun: "#4f5c55" }),
+  },
+  peach: {
+    shadow: 0.45,
+    night: P({ frame: "#1a1416", side: "#201a1c", editor: "#262022", panel: "#201a1c", border: "#3a2f32", fg: "#f4e8e6", muted: "#bca7a6", accent: "#ffaf8f", sel: "#ffaf8f33", kw: "#ff9fb3", fn: "#ffcf9e", str: "#b8e0b0", num: "#f9a88b", type: "#ffe0a3", prop: "#c6b5f5", var: "#f4e8e6", cmt: "#ad9999", pun: "#c9b6b4" }),
+    day: P({ frame: "#f6e9e2", side: "#fbf2ed", editor: "#fffaf7", panel: "#fbf2ed", border: "#ecdcd3", fg: "#3a2826", muted: "#755d58", accent: "#c2552d", sel: "#c2552d24", kw: "#b42a52", fn: "#9a5a00", str: "#3c7033", num: "#b0441e", type: "#806000", prop: "#6a4cc0", var: "#3a2826", cmt: "#7e6964", pun: "#64504c" }),
+  },
+  vivid: {
+    shadow: 0.7,
+    night: P({ frame: "#07090c", side: "#0c0f14", editor: "#11151b", panel: "#0c0f14", border: "#262c36", fg: "#f2f4f8", muted: "#a6aebb", accent: "#4fc1ff", sel: "#4fc1ff38", kw: "#ff5f87", fn: "#4fc1ff", str: "#9ae66e", num: "#ffa94d", type: "#ffd43b", prop: "#66d9e8", var: "#f2f4f8", cmt: "#8d96a4", pun: "#c8ccd4" }),
+    day: P({ frame: "#eceef2", side: "#f5f6f8", editor: "#ffffff", panel: "#f5f6f8", border: "#dcdfe5", fg: "#11151b", muted: "#545c69", accent: "#0062c2", sel: "#0062c226", kw: "#cc0f48", fn: "#005fbd", str: "#2b7200", num: "#b04700", type: "#7a5900", prop: "#00727f", var: "#11151b", cmt: "#5d6572", pun: "#454c58" }),
+  },
+  punch: {
+    shadow: 0.7,
+    night: P({ frame: "#0d0907", side: "#130e0b", editor: "#18120f", panel: "#130e0b", border: "#33271f", fg: "#fbefe6", muted: "#c0aa9b", accent: "#ff7a45", sel: "#ff7a4538", kw: "#ff7a45", fn: "#ffd166", str: "#5fe0b7", num: "#ff9ec4", type: "#8ec7ff", prop: "#f2c09c", var: "#fbefe6", cmt: "#a39082", pun: "#cdb9ab" }),
+    day: P({ frame: "#f3e9e1", side: "#f9f2ec", editor: "#fffbf8", panel: "#f9f2ec", border: "#eadcd1", fg: "#2b1c14", muted: "#6c5648", accent: "#c2410c", sel: "#c2410c24", kw: "#c2410c", fn: "#8a5a00", str: "#0a7356", num: "#b0246a", type: "#1e60ad", prop: "#7a4a2a", var: "#2b1c14", cmt: "#756255", pun: "#5a4a40" }),
+  },
+  clearsight: {
+    shadow: 0.6,
+    bold: ["kw"],
+    night: P({ frame: "#0b0c10", side: "#101116", editor: "#15171d", panel: "#101116", border: "#2a2d36", fg: "#f0f0f2", muted: "#a8a9b2", accent: "#56b4e9", sel: "#56b4e938", kw: "#56b4e9", fn: "#f0e442", str: "#e69f00", num: "#cc79a7", type: "#f0f0f2", prop: "#a8d4f0", var: "#f0f0f2", cmt: "#9192a0", pun: "#b8b9c2" }),
+    day: P({ frame: "#eeeef0", side: "#f6f6f7", editor: "#ffffff", panel: "#f6f6f7", border: "#dededf", fg: "#111114", muted: "#55555e", accent: "#0063a0", sel: "#0063a024", kw: "#0063a0", fn: "#7a5c00", str: "#a35000", num: "#9e3a75", type: "#111114", prop: "#2f5f8f", var: "#111114", cmt: "#5c5c66", pun: "#44444c" }),
+  },
+  ink: {
+    shadow: 0,
+    bold: ["kw"],
+    minText: 7,
+    exact: true,
+    night: P({ frame: "#1c1c1c", side: "#0d0d0d", editor: "#000000", panel: "#0d0d0d", border: "#6a6a6a", fg: "#ffffff", muted: "#d4d4d4", accent: "#ffd700", sel: "#ffd70040", kw: "#ffd700", fn: "#7ad7ff", str: "#9cff9c", num: "#ffb07a", type: "#ffffff", prop: "#c8d8ff", var: "#ffffff", cmt: "#c8c8c8", pun: "#e0e0e0" }),
+    day: P({ frame: "#e6e6e6", side: "#f2f2f2", editor: "#ffffff", panel: "#f2f2f2", border: "#5a5a5a", fg: "#000000", muted: "#2e2e2e", accent: "#0040c0", sel: "#0040c030", kw: "#0030a0", fn: "#5a2a00", str: "#0a5a0a", num: "#7a1a00", type: "#000000", prop: "#2a2a7a", var: "#000000", cmt: "#3a3a3a", pun: "#1a1a1a" }),
+  },
+  tonal: { shadow: 0.55, tonal: true, exact: true, night: tonalBase("#4f8cff", "night"), day: tonalBase("#4f8cff", "day") },
+};
 
 export const DEFAULT_SEED = "#4f8cff";
 
 /**
- * "From your colour": a whole tonal palette from one seed colour. Backgrounds share its hue at low
- * saturation; syntax colours are hues spaced around it. buildTheme() then makes every text colour pass.
+ * "From your colour": a whole palette from one seed. Surfaces share its hue at low saturation, syntax
+ * colours are hues spaced around it at one lightness. buildTheme() then makes every text colour pass.
  */
-export function tonalBase(seed: Hex, variant: Variant): Base {
+export function tonalBase(seed: Hex, variant: Variant): Palette {
   const [h, s0] = hueOf(seed);
-  const s = Math.max(0.35, s0);
+  const s = Math.max(0.45, s0);
   const night = variant === "night";
+  const bs = Math.min(s, 0.45) * (night ? 0.5 : 0.4);
   const L = night
-    ? { bg: 0.1, side: 0.085, deep: 0.07, fg: 0.92, muted: 0.68, lineNo: 0.42, syn: 0.77, comment: 0.62, punct: 0.72 }
-    : { bg: 0.975, side: 0.95, deep: 0.925, fg: 0.13, muted: 0.38, lineNo: 0.62, syn: 0.34, comment: 0.42, punct: 0.32 };
-  const bs = Math.min(s, 0.4) * (night ? 0.55 : 0.45);
-  return P(
-    hsl(h, bs, L.bg), hsl(h, bs, L.side), hsl(h, bs, L.deep), hsl(h, 0.2, L.fg), hsl(h, 0.14, L.muted), hsl(h, 0.12, L.lineNo),
-    seed, seed, hsl(h + 40, s, night ? 0.7 : 0.35), hsl(h, 0.4, night ? 0.7 : 0.4),
-    S(hsl(h, 0.75, L.syn), hsl(h + 150, 0.6, L.syn), hsl(h + 100, 0.5, L.syn), hsl(h + 30, 0.75, L.syn), hsl(h + 60, 0.65, L.syn), hsl(h, 0.12, L.comment), hsl(h + 190, 0.55, L.syn + (night ? 0.03 : 0)), hsl(h, 0.12, L.punct)),
-  );
+    ? { frame: 0.055, side: 0.08, editor: 0.11, border: 0.2, fg: 0.93, muted: 0.7, syn: 0.76, cmt: 0.64, pun: 0.74 }
+    : { frame: 0.91, side: 0.955, editor: 0.99, border: 0.86, fg: 0.13, muted: 0.38, syn: 0.36, cmt: 0.42, pun: 0.32 };
+  const sy = (dh: number, sat = 0.8) => hsl(h + dh, sat, L.syn);
+  const accent = hsl(h, s, night ? 0.68 : 0.42);
+  return {
+    frame: hsl(h, bs, L.frame), side: hsl(h, bs, L.side), editor: hsl(h, bs, L.editor), panel: hsl(h, bs, L.side), border: hsl(h, bs, L.border),
+    fg: hsl(h, 0.2, L.fg), muted: hsl(h, 0.14, L.muted), accent, sel: alpha(accent, night ? 0.28 : 0.18),
+    kw: sy(0), fn: sy(150, 0.65), str: sy(100, 0.55), num: sy(30), type: sy(60, 0.7), prop: sy(190, 0.55), var: hsl(h, 0.2, L.fg), cmt: hsl(h, 0.12, L.cmt), pun: hsl(h, 0.12, L.pun),
+  };
 }
 
-export const LOOKS: Record<LookId, Look> = {
-  glass: {
-    effects: fx(50, 35, 15, 50), lineHighlight: "both",
-    night: P("#121826", "#0f1522", "#0d121e", "#d9e2f2", "#8f9cb5", "#5b6883", "#6ea0ff", "#7aa8ff", "#7aa8ff", "#a0beff", S("#b9a1ff", "#7cc7ff", "#9fe0c0", "#ffb88a", "#ffd479", "#8794b0", "#9cc0ff", "#a3b0c8")),
-    day: P("#f4f7fc", "#ebf0f8", "#e4ebf6", "#1d2638", "#56627a", "#8b96ac", "#3c6edc", "#2f6fe0", "#2f6fe0", "#28468c", S("#6c43d2", "#1b64a8", "#1a7049", "#a84d16", "#7d5800", "#5f6a82", "#2d5cb2", "#4d5870")),
-  },
-  liquid: {
-    effects: fx(85, 70, 25, 80), lineHighlight: "both",
-    night: P("#101521", "#131a28", "#0b0f18", "#e6ecf7", "#97a4bc", "#5f6c86", "#8ab4ff", "#9cc4ff", "#c7a8ff", "#ffffff", S("#c7a8ff", "#8fd0ff", "#a6ecd0", "#ffc29a", "#ffe08f", "#8c99b4", "#a9c8ff", "#a9b4ca")),
-    day: P("#f7f9fd", "#eef3fb", "#e6edf8", "#172033", "#536079", "#8995ad", "#4a7ee6", "#2c66d6", "#7a4fd6", "#1d3a7a", S("#6a3fd0", "#1762a8", "#17704a", "#a84c14", "#7a5600", "#5c6781", "#2b5ab0", "#4a556d")),
-  },
-  aurora: {
-    effects: fx(40, 45, 85, 55), lineHighlight: "fill",
-    night: P("#141320", "#141320", "#100f1a", "#e8e4f4", "#a19bb8", "#665f80", "#7f6cff", "#5fe0c2", "#b48cff", "#8f7cff", S("#c9a2ff", "#5fe0c2", "#b5e88f", "#ffb3a1", "#ffd98a", "#948eaf", "#9ec8ff", "#aaa4c2")),
-    day: P("#faf8ff", "#faf8ff", "#f1edfb", "#221d33", "#5e5778", "#9a92b3", "#7d5cf0", "#0b7a66", "#6d3fd6", "#6d3fd6", S("#6d3fd6", "#0b7364", "#3d6f16", "#a6452e", "#7a5700", "#655d7e", "#2b58a8", "#544c6c")),
-  },
-  bento: {
-    effects: fx(60, 0, 10, 50), lineHighlight: "fill", cards: true,
-    night: P("#1a1c21", "#1a1c21", "#08090b", "#e4e5e8", "#9a9ea8", "#5f636d", "#6aa0ff", "#8bd6a6", "#8bd6a6", "#08090b", S("#d6a3ff", "#7cc4ff", "#8bd6a6", "#ffb08a", "#f2d27a", "#8e929c", "#a7c3ff", "#a5a9b2")),
-    day: P("#ffffff", "#ffffff", "#d9d6cf", "#1c1d21", "#5b5e66", "#9a9da5", "#3c74dc", "#1d7a45", "#1d7a45", "#d9d6cf", S("#7a3fc8", "#1a63a8", "#1d7a45", "#a64b14", "#7a5800", "#62656d", "#2c5aad", "#50535b")),
-  },
-  soft: {
-    effects: fx(70, 0, 0, 45), lineHighlight: "fill",
-    night: P("#23262d", "#23262d", "#23262d", "#dcd8d0", "#9d9990", "#6c6e75", "#a7b0c4", "#e8b86a", "#e8b86a", "#ffffff", S("#dba5c7", "#9fcbd9", "#b8d19c", "#e9b381", "#e2d293", "#98948c", "#b4c6e8", "#aaa69d")),
-    day: P("#e9e6e1", "#e9e6e1", "#e9e6e1", "#2e2c29", "#5f5b54", "#908b82", "#6f8aa6", "#a15c0a", "#a15c0a", "#000000", S("#8a356a", "#1c5f77", "#436924", "#8f4912", "#665109", "#635f58", "#365485", "#55514a")),
-  },
-  frost: {
-    effects: fx(35, 30, 20, 45), lineHighlight: "fill",
-    night: P("#1b222c", "#18202a", "#151b24", "#d8e1ea", "#93a1b2", "#5d6979", "#7fb3d5", "#a8dcf0", "#a8dcf0", "#9fc7e0", S("#a7b8f0", "#8cd0e8", "#b5d8b0", "#e8b8a0", "#e8d8a8", "#8794a6", "#b8cce0", "#a3afbd")),
-    day: P("#f3f6f9", "#eaeff4", "#e2e9f0", "#1f2933", "#56636f", "#8a96a3", "#4f8fbf", "#246a94", "#246a94", "#3b5f80", S("#4d50b8", "#1d6890", "#3d6b38", "#9c4d26", "#715a10", "#5d6976", "#2f5a86", "#4e5a66")),
-  },
-  forest: {
-    effects: fx(40, 20, 30, 50), lineHighlight: "fill",
-    night: P("#17201b", "#141c18", "#111814", "#dfe6da", "#9aa894", "#5f6d5f", "#8cc084", "#a8d88a", "#d9c27a", "#8cb88a", S("#e0a8c8", "#9bd0b8", "#c8dc8c", "#f0b48a", "#e8cf86", "#8d9a88", "#b0cfa8", "#a8b4a2")),
-    day: P("#f4f6ef", "#ebefe4", "#e2e8d9", "#1f2a20", "#56634f", "#8c9884", "#5d9a55", "#2f6e2a", "#7a5f10", "#4f7a4a", S("#8a3570", "#1f6b5a", "#4b6b12", "#9c4a1a", "#6f5a0d", "#5f6b5a", "#3a6046", "#4d5a48")),
-  },
-  ocean: {
-    effects: fx(50, 35, 35, 55), lineHighlight: "fill",
-    night: P("#0f1d24", "#0d1a20", "#0a151b", "#d6e8ec", "#8fadb6", "#557680", "#4fb8c9", "#5fd6c8", "#ff9f8a", "#5fb8c8", S("#ff9fb2", "#6ad8e8", "#a8e0a0", "#ffb88a", "#ffd88a", "#7f9ea7", "#9cd0e0", "#9fb8bf")),
-    day: P("#f2f8f9", "#e8f2f4", "#deecef", "#13262d", "#4c6670", "#86a0a8", "#3a9db0", "#0d6f7a", "#b8432a", "#2c7a88", S("#a8326a", "#0d6474", "#2f6b2a", "#a3401f", "#755700", "#566e76", "#1f5a85", "#45606a")),
-  },
-  clay: {
-    effects: fx(45, 20, 100, 75), lineHighlight: "fill", status: true,
-    night: P("#241b22", "#2b2028", "#1d161b", "#f2e6de", "#b29fa6", "#7a6570", "#d0507f", "#ff8a5c", "#ff8a5c", "#c58aa0", S("#ff92b4", "#ffc46b", "#abe282", "#92d2ff", "#ffdb94", "#a38f98", "#d6b8ff", "#c2b1b8")),
-    day: P("#fbf1ea", "#f5e7dd", "#f2e2d6", "#3a2630", "#76585f", "#ad9592", "#e0703f", "#c2410c", "#c2410c", "#b0866f", S("#a8205a", "#8f4c00", "#386b12", "#1a5d9c", "#7a5100", "#7d6168", "#6c33ad", "#664b53")),
-  },
-  ember: {
-    effects: fx(40, 15, 30, 50), lineHighlight: "fill",
-    night: P("#1d1612", "#1a130f", "#16100c", "#f0dcc4", "#b89e86", "#7a6452", "#d08a4a", "#f0a050", "#f0a050", "#a8805c", S("#f09a7a", "#f0c060", "#c8c878", "#f0b090", "#e8d0a0", "#a89078", "#e0b890", "#c0a890")),
-    day: P("#fbf3e6", "#f5ead8", "#efe0ca", "#3a2a1c", "#6e5844", "#a8927c", "#d08a4a", "#9a5208", "#9a5208", "#a8805c", S("#a83a20", "#8a5600", "#5e6a10", "#9a4818", "#7a5a10", "#7a6450", "#7a4a20", "#5e4a36")),
-  },
-  espresso: {
-    effects: fx(45, 20, 40, 50), lineHighlight: "fill",
-    night: P("#1f1a17", "#1b1614", "#171311", "#e8ddd2", "#ab9d90", "#6e6158", "#c49a6c", "#d9a066", "#9fc4a0", "#a08470", S("#e0a0c0", "#a8d0b0", "#d8d090", "#f0a890", "#e8c890", "#9a8c80", "#c8b8e0", "#b8aa9c")),
-    day: P("#f8f2ec", "#f0e8df", "#e8ddd2", "#2e241e", "#685a4e", "#a0928a", "#b88a58", "#8a5a22", "#3d6e44", "#9a7e66", S("#9a2c5a", "#2f6a46", "#5e6212", "#a0401e", "#7a5410", "#6e6056", "#5a3aa0", "#56483e")),
-  },
-  sepia: {
-    effects: fx(15, 30, 20, 40), lineHighlight: "border",
-    night: P("#26211a", "#221d17", "#1e1a14", "#ece1cc", "#b0a48c", "#756b58", "#b8a070", "#e0b870", "#e0b870", "#8a7c60", S("#d8a08a", "#c8b878", "#b8c890", "#e8b080", "#e8d4a0", "#a0947c", "#d0c0a0", "#bcb09a")),
-    day: P("#f4ecd8", "#ece3cc", "#e4d9be", "#3a2e1e", "#6a5a40", "#a49478", "#b89868", "#8a4e14", "#8a4e14", "#a08a64", S("#8a2e2e", "#6a4e10", "#4a6a1e", "#9a4416", "#5e4c10", "#6e6046", "#5a4230", "#56462e")),
-  },
-  sakura: {
-    effects: fx(30, 30, 45, 50), lineHighlight: "fill",
-    night: P("#221a20", "#1e171c", "#1a1418", "#f2e4ec", "#b8a0ae", "#7a6270", "#e07aa8", "#ff9cc4", "#b8a0ff", "#c890b0", S("#ff9cc4", "#8fd0e8", "#b8e0a0", "#ffb898", "#f0d898", "#a8909e", "#c8b0f0", "#bca8b4")),
-    day: P("#fff7f9", "#fceef2", "#f8e4ea", "#3a2a33", "#6e5662", "#a8909c", "#e07aa8", "#b8306a", "#6a48c0", "#c890b0", S("#b8306a", "#1d6a86", "#3c6e24", "#a8461e", "#7a5a10", "#7a6270", "#6a48c0", "#5e4a56")),
-  },
-  paper: {
-    effects: fx(0, 55, 0, 40), lineHighlight: "border", bold: true,
-    night: P("#161616", "#161616", "#161616", "#e9e7e2", "#9e9b94", "#6a6864", "#5b8fc7", "#f0c419", "#f0c419", "#8a8a8a", S("#e9e7e2", "#f0c419", "#a3cba4", "#eba57e", "#e9e7e2", "#8f8c86", "#c9c6bf", "#a8a59e")),
-    day: P("#fbfaf6", "#fbfaf6", "#fbfaf6", "#1a1a1a", "#5d5a54", "#a09c93", "#3f7fc9", "#8a6100", "#8a6100", "#6b665c", S("#1a1a1a", "#a01c1c", "#2d6838", "#944812", "#1a1a1a", "#67645e", "#3d3b37", "#4f4c47")),
-  },
-  brutal: {
-    effects: fx(0, 100, 100, 100), lineHighlight: "border", bold: true, solid: true, status: true,
-    night: P("#1b1b1b", "#1b1b1b", "#1b1b1b", "#f4f1e8", "#b5b1a6", "#8a867c", "#ffd43b", "#ffd43b", "#ffd43b", "#f4f1e8", S("#ff8fa3", "#ffd43b", "#9be37f", "#7fd4ff", "#f4f1e8", "#a8a499", "#c9b5ff", "#cfcbc0")),
-    day: P("#fffdf3", "#fff6d6", "#fffdf3", "#111111", "#47443d", "#77736a", "#ffd43b", "#d63a1f", "#d63a1f", "#111111", S("#b3123d", "#1a4fd6", "#2b6b12", "#a33c00", "#111111", "#5e5a52", "#5a2fc2", "#33312c")),
-  },
-  phosphor: {
-    effects: fx(20, 40, 25, 55), lineHighlight: "fill",
-    night: P("#0b0f0b", "#090d09", "#070a07", "#b8f0b0", "#78b070", "#467a42", "#3fbf50", "#7dff8a", "#ffd166", "#3f8a44", S("#7dff8a", "#c8ff9a", "#e8f0a0", "#ffd166", "#a8f0d0", "#6fa86a", "#9ae8b0", "#88c080")),
-    day: P("#f1f7ef", "#e8f0e5", "#dfe9db", "#132a14", "#3e5c3e", "#7c967a", "#3f9f4a", "#1d6e28", "#7a5a00", "#3f7a44", S("#1d6e28", "#4a5e00", "#5e5a00", "#8a4a00", "#0e5a40", "#4c6a4c", "#245a3c", "#3a503a")),
-  },
-  clearsight: {
-    effects: fx(40, 40, 15, 55), lineHighlight: "both", bold: true,
-    night: P("#17181c", "#141519", "#111216", "#ececec", "#a8a8ae", "#6c6c74", "#56b4e9", "#56b4e9", "#e69f00", "#8a8a94", S("#56b4e9", "#f0e442", "#e69f00", "#cc79a7", "#e8e8e8", "#9a9aa2", "#a8d4f0", "#b4b4ba")),
-    day: P("#fbfbf8", "#f2f2ee", "#e9e9e4", "#111111", "#4a4a4e", "#8a8a8e", "#0072b2", "#0063a0", "#b06a00", "#6a6a70", S("#0063a0", "#7a5c00", "#a85000", "#a03c78", "#111111", "#5a5a60", "#2f5f8f", "#444448")),
-  },
-  ink: {
-    effects: fx(0, 100, 0, 60), lineHighlight: "border", bold: true, minText: 7,
-    night: P("#000000", "#000000", "#000000", "#ffffff", "#d8d8d8", "#a0a0a0", "#3a8dff", "#ffd700", "#ffd700", "#ffffff", S("#ffd700", "#7ad7ff", "#9cff9c", "#ffb07a", "#ffffff", "#c8c8c8", "#c8d8ff", "#e0e0e0")),
-    day: P("#ffffff", "#ffffff", "#ffffff", "#000000", "#2a2a2a", "#5a5a5a", "#0050d0", "#0040c0", "#0040c0", "#000000", S("#0030a0", "#5a2a00", "#0a5a0a", "#7a1a00", "#000000", "#3a3a3a", "#2a2a7a", "#1a1a1a")),
-  },
-  iridescent: {
-    effects: fx(55, 60, 60, 60), lineHighlight: "both",
-    night: P("#13161f", "#151926", "#0e1119", "#e6e9f2", "#9aa1b8", "#5f6680", "#9d8cff", "#6ee7d8", "#ff8fd1", "#c8b8ff", S("#ff8fd1", "#6ee7d8", "#c6f08a", "#ffc38a", "#b9a6ff", "#8b93ab", "#8fc8ff", "#a9afc2")),
-    day: P("#f8f8fc", "#f0f0f8", "#e8e7f3", "#1d1f2e", "#565b73", "#9296ab", "#8a6cf0", "#0b7c70", "#b0307a", "#7a5ad6", S("#b0307a", "#0b6f66", "#42701a", "#a3501a", "#6a46d0", "#5f647a", "#2a5cae", "#4b5068")),
-  },
-  midnight: {
-    effects: fx(60, 30, 30, 50), lineHighlight: "fill",
-    night: P("#0f1626", "#0d1321", "#0a101c", "#e4e8f0", "#97a1b5", "#5a6580", "#6f8fd0", "#e8c46a", "#e8c46a", "#c9a95a", S("#e8c46a", "#8fc1ff", "#a8d8a0", "#f0a88a", "#d8b8ff", "#8691a8", "#b8cdf0", "#a7b0c2")),
-    day: P("#f7f6f1", "#efede5", "#e7e4d9", "#172033", "#525c70", "#8f96a5", "#4f6fb8", "#8a6400", "#8a6400", "#2b3f6a", S("#7a5800", "#1f5aa8", "#2f6a30", "#a3461e", "#6a3fc0", "#5c6476", "#2a4f86", "#485266")),
-  },
-  graphite: {
-    effects: fx(40, 25, 0, 45), lineHighlight: "fill",
-    night: P("#1c1c1e", "#19191b", "#151517", "#e5e5e7", "#9c9ca2", "#626268", "#7f9bc4", "#7fb0ff", "#7fb0ff", "#8c8c94", S("#c4b5fd", "#93c5fd", "#b6dcb0", "#f5b68a", "#e8d8a0", "#8e8e96", "#c8d4e6", "#aeaeb4")),
-    day: P("#f7f7f8", "#efeff1", "#e6e6e9", "#1d1d20", "#5a5a61", "#96969c", "#4f73b0", "#1f5fc8", "#1f5fc8", "#5a5a61", S("#6431c4", "#1d5aa8", "#2d6a30", "#a14a12", "#765600", "#64646b", "#34507a", "#4c4c52")),
-  },
-  matcha: {
-    effects: fx(30, 25, 35, 45), lineHighlight: "fill",
-    night: P("#1b2119", "#181e17", "#141912", "#e6ecdd", "#a1ab95", "#66705c", "#9cc48a", "#b6d98a", "#e3c98f", "#9cb88a", S("#e3a9c4", "#a9d6c4", "#c9df8f", "#f0be92", "#e8d79a", "#929c88", "#bcd4b0", "#adb5a4")),
-    day: P("#f6f7ef", "#edf0e3", "#e4e8d6", "#22291c", "#59634d", "#929b86", "#6f9a55", "#3f6e1c", "#7a5e14", "#5f7d4a", S("#8c3566", "#1f6a58", "#46661a", "#9a4c16", "#6c5a0e", "#626b56", "#3b5f44", "#4f5944")),
-  },
-  velvet: {
-    effects: fx(55, 30, 55, 55), lineHighlight: "fill",
-    night: P("#1f1219", "#1b1016", "#160c12", "#f2e2ea", "#b597a6", "#7a5a6a", "#c0507f", "#f0a3b8", "#d4a373", "#c27a96", S("#ff9cc0", "#f0c38a", "#c8de9a", "#a8c8ff", "#e8b8f0", "#a6899a", "#f0bcd0", "#c4a8b6")),
-    day: P("#fcf5f7", "#f6eaee", "#efdfe5", "#33141f", "#6e4a5a", "#a98d99", "#c0507f", "#9a2a52", "#8a5520", "#9a5a72", S("#9a2a52", "#855010", "#3d6618", "#1f569a", "#7a2fa0", "#765a66", "#8a3460", "#5c3c4a")),
-  },
-  dune: {
-    effects: fx(35, 25, 45, 50), lineHighlight: "fill",
-    night: P("#221b15", "#1e1812", "#19140f", "#f0e4d4", "#b5a28c", "#7a6a58", "#d08a5a", "#e8a070", "#c8b070", "#b08a64", S("#f0a07a", "#e8c878", "#b8d090", "#f0b8a0", "#e0d0a0", "#a6947e", "#d8c0a0", "#c0ae98")),
-    day: P("#faf3e8", "#f3e8d8", "#ecdec8", "#34241a", "#6c5440", "#a8927a", "#d08a5a", "#a0461a", "#7a6010", "#a07a54", S("#a3401c", "#7a5a00", "#4a6a1a", "#8a3a3a", "#6a4a10", "#7a6450", "#6a4228", "#5a4634")),
-  },
-  tonal: {
-    effects: fx(45, 35, 45, 55), lineHighlight: "fill", tonal: true,
-    night: tonalBase(DEFAULT_SEED, "night"),
-    day: tonalBase(DEFAULT_SEED, "day"),
-  },
-};
-
-/** Accent presets. The shade actually used is moved until it reads at 4.5:1 on the preset's backgrounds. */
-export const ACCENTS: Record<AccentId, PerVariant> = {
-  sky: { night: "#7aa8ff", day: "#2f6fe0" },
-  sea: { night: "#5ec4b6", day: "#0f766e" },
-  moss: { night: "#a3d977", day: "#4d7c0f" },
-  gold: { night: "#f0c419", day: "#8a6100" },
-  amber: { night: "#e8b86a", day: "#a15c0a" },
-  coral: { night: "#ff8a5c", day: "#c2410c" },
-  rose: { night: "#ff92b4", day: "#be185d" },
-  iris: { night: "#b9a1ff", day: "#6d28d9" },
-};
-
-const STATUS: Record<"dark" | "light", { error: Hex; warning: Hex; info: Hex; added: Hex; modified: Hex; deleted: Hex }> = {
-  dark: { error: "#ff7b7b", warning: "#f0c069", info: "#7cc7ff", added: "#7fd49b", modified: "#7aa8ff", deleted: "#ff7b7b" },
-  light: { error: "#c4272a", warning: "#8a5a00", info: "#1d68b0", added: "#2f7d3f", modified: "#2f6fe0", deleted: "#c4272a" },
-};
-const NONE = "#00000000";
-
 export function lookDefaults(look: LookId): Choices {
-  const l = LOOKS[look];
   return {
     look,
     seed: { night: DEFAULT_SEED, day: DEFAULT_SEED },
-    accent: "look",
     colours: { night: {}, day: {} },
-    effects: { ...l.effects },
-    contrast: "standard",
-    lineHighlight: l.lineHighlight,
-    italicComments: true,
-    italicKeywords: false,
-    boldKeywords: !!l.bold,
-    bracketPairs: !l.solid,
+    styles: {},
+    lineHighlight: "fill",
+    bracketPairs: true,
     text: {},
   };
 }
 
-/** Picking a preset: its look, effects and line style; your colours, contrast and text options stay. */
+/** Picking a preset starts fresh from it: your colour and style edits are cleared, text & fonts stay. */
 export function applyPreset(current: Choices, look: LookId): Choices {
-  const d = lookDefaults(look);
-  return { ...current, look, accent: "look", effects: d.effects, lineHighlight: d.lineHighlight, boldKeywords: d.boldKeywords };
+  return { ...current, look, colours: { night: {}, day: {} }, styles: {} };
 }
 
 /** What the shipped theme files are made from. */
-export const DEFAULTS: Choices = lookDefaults("glass");
+export const DEFAULTS: Choices = lookDefaults("polar");
+
+/** A theme you saved: a preset plus your edits, under your name. */
+export interface SavedTheme {
+  id: string;
+  name: string;
+  look: LookId;
+  seed: PerVariant;
+  colours: Record<Variant, Colours>;
+  styles: Styles;
+}
+
+export const MAX_SAVED = 50;
+
+export function saveTheme(current: Choices, name: string, list: SavedTheme[]): SavedTheme[] {
+  const id = `mine-${Date.now().toString(36)}`;
+  const entry: SavedTheme = { id, name: name.trim().slice(0, 40) || "My theme", look: current.look, seed: current.seed, colours: current.colours, styles: current.styles };
+  return [...list, entry].slice(-MAX_SAVED);
+}
+
+export function applySaved(current: Choices, saved: SavedTheme): Choices {
+  return { ...current, look: saved.look, seed: saved.seed, colours: saved.colours, styles: saved.styles };
+}
 
 export interface TokenRule {
   name: string;
@@ -298,92 +225,70 @@ export interface TokenRule {
 export interface Theme {
   colors: Record<string, Hex>;
   rules: TokenRule[];
-  /** The colour each pickable role ended up as (for the panel's pickers). */
+  /** The colour each editable role ended up as (for the panel's pickers and preview). */
   roles: Record<Role, Hex>;
 }
 
-/** Text after the contrast choice, then moved (if needed) until it passes on every background it sits on. */
-function text(colour: Hex, c: Choices["contrast"], dark: boolean, backgrounds: Hex[], min = AA): Hex {
-  const bg = backgrounds[0]!;
-  const adjusted = c === "soft" ? mix(colour, bg, 0.15) : c === "high" ? mix(colour, dark ? "#ffffff" : "#000000", 0.35) : colour;
-  return nearestPassing(adjusted, backgrounds, min);
-}
+const STATUS: Record<"dark" | "light", { error: Hex; warning: Hex; info: Hex; added: Hex; modified: Hex; deleted: Hex }> = {
+  dark: { error: "#ff7b7b", warning: "#f0c069", info: "#7cc7ff", added: "#7fd49b", modified: "#7aa8ff", deleted: "#ff7b7b" },
+  light: { error: "#c4272a", warning: "#8a5a00", info: "#1d68b0", added: "#2f7d3f", modified: "#2f6fe0", deleted: "#c4272a" },
+};
+const NONE = "#00000000";
 
-/** The preset's colours for a variant, with the accent preset and your own colours on top. */
-function base(choices: Choices, variant: Variant): Base {
+/** The preset's palette for a variant: tonal from the seed, and one separation rule for dark presets. */
+export function paletteFor(choices: Pick<Choices, "look" | "seed">, variant: Variant): Palette {
   const look = LOOKS[choices.look];
-  const src = look.tonal ? tonalBase(choices.seed[variant], variant) : look[variant];
-  const b: Base = { ...src, syntax: { ...src.syntax } };
-  const mine = choices.colours[variant];
-  if (choices.accent !== "look") b.accent = b.accent2 = ACCENTS[choices.accent][variant];
-  if (mine.bg) {
-    const dark = isDark(mine.bg);
-    const to = dark ? "#000000" : "#5a5650";
-    b.bg = mine.bg;
-    b.side = mix(mine.bg, to, dark ? 0.12 : 0.04);
-    b.deep = mix(mine.bg, to, look.cards ? (dark ? 0.6 : 0.18) : dark ? 0.25 : 0.08);
+  const p = { ...(look.tonal ? tonalBase(choices.seed[variant], variant) : look[variant]) };
+  if (!look.exact && isDark(p.editor)) {
+    p.editor = mix(p.editor, p.fg, 0.045);
+    p.frame = mix(p.frame, "#000000", 0.45);
+    p.side = mix(p.side, p.frame, 0.1);
+    p.panel = p.side;
   }
-  if (mine.fg) b.fg = mine.fg;
-  if (mine.accent) b.accent = b.accent2 = mine.accent;
-  if (mine.sel) b.sel = mine.sel;
-  for (const k of ["kw", "fn", "str", "comment"] as const) if (mine[k]) b.syntax[k] = mine[k];
-  return b;
+  return p;
 }
 
 export function buildTheme(choices: Choices, variant: Variant): Theme {
   const look = LOOKS[choices.look];
   const mine = choices.colours[variant];
-  const b = base(choices, variant);
-  const dark = isDark(b.bg);
-  const [d, g, t, c] = EFFECTS.map((e) => choices.effects[e] / 100) as [number, number, number, number];
-  const high = choices.contrast === "high";
-  const shade = dark ? "#000000" : "#ffffff";
-
-  const B = high && !mine.bg ? (dark ? mix(b.bg, "#000000", 0.3) : mix(b.bg, "#ffffff", 0.5)) : b.bg;
-  const side0 = high ? mix(b.side, B, 0.5) : b.side;
-  const deep0 = high ? mix(b.deep, B, 0.5) : b.deep;
-  const S = mix(mix(side0, b.accent, t * 0.14), shade, look.cards ? 0 : d * 0.25);
-  const D = mix(mix(deep0, b.accent2, t * 0.22), shade, look.cards ? 0 : d * 0.35);
-  const TB = mix(mix(deep0, b.accent2, t * 0.18), shade, look.cards ? 0 : d * 0.35);
-  const frame = look.cards ? mix(deep0, dark ? "#000000" : "#8a867c", d * 0.5) : D;
-  const BR = look.cards ? frame : look.solid ? b.hair : g > 0 ? alpha(b.hair, g * 0.5) : NONE;
-  const widgetBorder = look.cards ? frame : look.solid ? b.hair : alpha(b.hair, 0.08 + g * 0.6);
-  const lineFill = alpha(b.sel, 0.02 + c * 0.08);
-  // Text must read on every background it sits on, including the current line.
-  const backs = [B, S, TB, D, over(lineFill, B)];
-  const tx = (colour: Hex, role?: Role, min = look.minText ?? AA) => (role && mine[role] ? colour : text(colour, choices.contrast, dark, backs, min));
-
-  const F = tx(b.fg, "fg");
-  const M = tx(b.muted);
-  const L = tx(b.lineNo, undefined, UI); // line numbers and indent guides are decoration: 3:1
-  const A = mine.accent ?? nearestPassing(b.accent, [B, S], look.minText ?? AA);
+  const b = paletteFor(choices, variant);
+  const pick = <K extends keyof Palette>(k: K): Hex => (mine[k as Role] ?? b[k]) as Hex;
+  const B = pick("editor");
+  const dark = isDark(B);
+  const S = pick("side");
+  const D = pick("frame");
+  const PANEL = pick("panel");
+  const BR = pick("border");
+  const min = look.minText ?? AA;
+  const lineFill = mine.lineHL ?? mix(B, b.fg, dark ? 0.05 : 0.035);
+  // Text the preset makes must read on every surface it sits on; colours you pick are used as given.
+  const backs = [B, S, D, over(lineFill, B)];
+  const tx = (role: Role, colour: Hex, m = min) => (mine[role] ? mine[role]! : nearestPassing(colour, backs, m));
+  const F = tx("fg", b.fg);
+  const M = nearestPassing(b.muted, [B, S, D, PANEL], AA);
+  const L = nearestPassing(mix(B, b.muted, 0.75), [B], UI);
+  const A = mine.accent ?? nearestPassing(b.accent.slice(0, 7), [B], UI);
   const AF = textOn(A);
   const cursor = mine.cursor ?? nearestPassing(A, [B], UI);
-  const st = Object.fromEntries(Object.entries(STATUS[dark ? "dark" : "light"]).map(([k, v]) => [k, tx(v)])) as (typeof STATUS)["dark"];
-  const syn: Syntax = {
-    kw: tx(b.syntax.kw, "kw"), fn: tx(b.syntax.fn, "fn"), str: tx(b.syntax.str, "str"), comment: tx(b.syntax.comment, "comment"),
-    num: tx(b.syntax.num), type: tx(b.syntax.type), prop: tx(b.syntax.prop), punct: tx(b.syntax.punct),
-  };
-
-  // Selected text keeps its colour in VS Code, so a selection may only get as strong as the text allows.
-  const cap = (a: number) => {
-    while (a > 0.05 && contrastRatio(F, over(alpha(b.sel, a), B)) < AA) a -= 0.02;
-    return a;
-  };
-  const sa = cap(look.solid ? 0.35 + c * 0.55 : 0.1 + c * 0.4);
-  const ia = cap(look.solid ? 0.25 + c * 0.3 : 0.05 + c * 0.2);
-  const sel = alpha(b.sel, sa);
-  const hover = alpha(b.sel, 0.06 + c * 0.06);
-  const listSel = alpha(b.sel, 0.12 + c * 0.25);
-  const W = mix(S, F, dark ? 0.05 : 0.02);
-  const I = dark ? mix(frame, "#000000", 0.2) : mix(B, "#ffffff", 0.6);
-  const shadow = look.solid ? NONE : alpha("#000000", (dark ? 0.35 : 0.12) + d * (dark ? 0.5 : 0.25));
-  const statusBg = look.status ? (look.solid && !dark ? b.sel : A) : mix(TB, b.accent2, t * 0.25);
-  const statusFg = look.status ? textOn(statusBg) : nearestPassing(M, [statusBg], AA);
+  const syn = Object.fromEntries(SYNTAX.map((k) => [k, tx(k, b[k], k === "pun" ? UI : min)])) as Record<SyntaxRole, Hex>;
+  // Selected text keeps its colour, so a selection may only be as strong as the text allows.
+  let sel = mine.sel ?? b.sel;
+  if (!mine.sel) {
+    let a = sel.length > 7 ? parseInt(sel.slice(7, 9), 16) / 255 : 0.3;
+    while (a > 0.06 && contrastRatio(F, over(alpha(sel, a), B)) < AA) a -= 0.02;
+    sel = alpha(sel, a);
+  }
+  const sa = sel.length > 7 ? parseInt(sel.slice(7, 9), 16) / 255 : 0.3;
+  const st = Object.fromEntries(Object.entries(STATUS[dark ? "dark" : "light"]).map(([k, v]) => [k, nearestPassing(v, [B, S], min)])) as (typeof STATUS)["dark"];
+  const W = dark ? mix(B, F, 0.06) : mix(B, "#ffffff", 1);
+  const I = dark ? mix(D, "#000000", 0.2) : "#ffffff";
+  const shadow = look.shadow > 0 ? alpha("#000000", look.shadow * (dark ? 0.85 : 0.3)) : NONE;
+  const statusBg = mine.status ?? D;
+  const statusFg = mine.status ? textOn(statusBg) : nearestPassing(M, [statusBg], AA);
+  const listSel = mix(S, A, dark ? 0.22 : 0.14);
+  const hover = alpha(A, 0.08);
   const lh = choices.lineHighlight;
-  const lineBorder = look.solid ? alpha(b.hair, 0.9) : alpha(b.sel, 0.1 + g * 0.3);
   const brackets = choices.bracketPairs ? [syn.kw, syn.fn, syn.type] : [F, F, F];
-  const solidBorder = look.solid ? b.hair : alpha(b.hair, 0.1 + g * 0.3);
 
   const colors: Record<string, Hex> = {
     focusBorder: A,
@@ -394,13 +299,13 @@ export function buildTheme(choices: Choices, variant: Variant): Theme {
     "icon.foreground": M,
     "selection.background": sel,
     "widget.shadow": shadow,
-    "widget.border": widgetBorder,
+    "widget.border": BR,
     "sash.hoverBorder": A,
-    "textLink.foreground": A,
-    "textLink.activeForeground": A,
+    "textLink.foreground": nearestPassing(A, [B, S], AA),
+    "textLink.activeForeground": nearestPassing(A, [B, S], AA),
     "textPreformat.foreground": syn.str,
     "textBlockQuote.background": S,
-    "textBlockQuote.border": solidBorder,
+    "textBlockQuote.border": BR,
     "textCodeBlock.background": S,
     "button.background": A,
     "button.foreground": AF,
@@ -412,16 +317,16 @@ export function buildTheme(choices: Choices, variant: Variant): Theme {
     "progressBar.background": A,
     "input.background": I,
     "input.foreground": F,
-    "input.border": solidBorder,
+    "input.border": BR,
     "input.placeholderForeground": M,
     "inputOption.activeBorder": A,
     "inputOption.activeBackground": alpha(A, 0.2),
     "dropdown.background": W,
     "dropdown.foreground": F,
-    "dropdown.border": solidBorder,
+    "dropdown.border": BR,
     "checkbox.background": I,
     "checkbox.foreground": F,
-    "checkbox.border": solidBorder,
+    "checkbox.border": BR,
     "scrollbar.shadow": shadow,
     "scrollbarSlider.background": alpha(F, 0.12),
     "scrollbarSlider.hoverBackground": alpha(F, 0.2),
@@ -442,11 +347,11 @@ export function buildTheme(choices: Choices, variant: Variant): Theme {
     "sideBarSectionHeader.border": BR,
     "list.activeSelectionBackground": listSel,
     "list.activeSelectionForeground": F,
-    "list.inactiveSelectionBackground": alpha(b.sel, 0.08 + c * 0.14),
+    "list.inactiveSelectionBackground": mix(S, A, dark ? 0.12 : 0.08),
     "list.inactiveSelectionForeground": F,
     "list.hoverBackground": hover,
     "list.focusOutline": A,
-    "list.highlightForeground": A,
+    "list.highlightForeground": nearestPassing(A, [S, listSel], AA),
     "list.errorForeground": st.error,
     "list.warningForeground": st.warning,
     "tree.indentGuidesStroke": L,
@@ -472,17 +377,17 @@ export function buildTheme(choices: Choices, variant: Variant): Theme {
     "editorCursor.foreground": cursor,
     "editorCursor.background": B,
     "editor.selectionBackground": sel,
-    "editor.inactiveSelectionBackground": alpha(b.sel, ia),
-    "editor.selectionHighlightBackground": alpha(b.sel, sa / 2.5),
-    "editor.wordHighlightBackground": alpha(b.sel, sa / 2.5),
-    "editor.wordHighlightStrongBackground": alpha(b.sel, sa / 1.8),
-    "editor.findMatchBackground": alpha(syn.type, 0.25 + c * 0.2),
+    "editor.inactiveSelectionBackground": alpha(sel, sa / 2),
+    "editor.selectionHighlightBackground": alpha(sel, sa / 2.5),
+    "editor.wordHighlightBackground": alpha(sel, sa / 2.5),
+    "editor.wordHighlightStrongBackground": alpha(sel, sa / 1.8),
+    "editor.findMatchBackground": alpha(syn.type, 0.35),
     "editor.findMatchBorder": syn.type,
-    "editor.findMatchHighlightBackground": alpha(syn.type, 0.12 + c * 0.12),
-    "editor.findRangeHighlightBackground": alpha(b.sel, 0.08),
-    "editor.rangeHighlightBackground": alpha(b.sel, 0.08),
+    "editor.findMatchHighlightBackground": alpha(syn.type, 0.18),
+    "editor.findRangeHighlightBackground": alpha(A, 0.08),
+    "editor.rangeHighlightBackground": alpha(A, 0.08),
     "editor.lineHighlightBackground": lh === "fill" || lh === "both" ? lineFill : NONE,
-    "editor.lineHighlightBorder": lh === "border" || lh === "both" ? lineBorder : NONE,
+    "editor.lineHighlightBorder": lh === "border" || lh === "both" ? alpha(A, 0.35) : NONE,
     "editorWhitespace.foreground": alpha(L, 0.6),
     "editorIndentGuide.background1": alpha(F, 0.08),
     "editorIndentGuide.activeBackground1": alpha(F, 0.28),
@@ -508,23 +413,23 @@ export function buildTheme(choices: Choices, variant: Variant): Theme {
     "editorStickyScrollHover.background": over(hover, B),
     "editorWidget.background": W,
     "editorWidget.foreground": F,
-    "editorWidget.border": widgetBorder,
+    "editorWidget.border": BR,
     "editorSuggestWidget.background": W,
-    "editorSuggestWidget.border": widgetBorder,
+    "editorSuggestWidget.border": BR,
     "editorSuggestWidget.foreground": F,
     "editorSuggestWidget.selectedBackground": listSel,
-    "editorSuggestWidget.highlightForeground": A,
+    "editorSuggestWidget.highlightForeground": nearestPassing(A, [W, listSel], AA),
     "editorHoverWidget.background": W,
-    "editorHoverWidget.border": widgetBorder,
+    "editorHoverWidget.border": BR,
     "peekView.border": A,
-    "peekViewEditor.background": S,
-    "peekViewResult.background": S,
-    "peekViewTitle.background": S,
+    "peekViewEditor.background": PANEL,
+    "peekViewResult.background": PANEL,
+    "peekViewTitle.background": PANEL,
     "diffEditor.insertedTextBackground": alpha(st.added, 0.18),
     "diffEditor.removedTextBackground": alpha(st.deleted, 0.18),
     "diffEditor.insertedLineBackground": alpha(st.added, 0.08),
     "diffEditor.removedLineBackground": alpha(st.deleted, 0.08),
-    "panel.background": S,
+    "panel.background": PANEL,
     "panel.border": BR,
     "panelTitle.activeForeground": F,
     "panelTitle.inactiveForeground": M,
@@ -538,31 +443,31 @@ export function buildTheme(choices: Choices, variant: Variant): Theme {
     "statusBarItem.hoverBackground": alpha(statusFg, 0.12),
     "statusBarItem.remoteBackground": A,
     "statusBarItem.remoteForeground": AF,
-    "titleBar.activeBackground": TB,
+    "titleBar.activeBackground": D,
     "titleBar.activeForeground": F,
-    "titleBar.inactiveBackground": TB,
+    "titleBar.inactiveBackground": D,
     "titleBar.inactiveForeground": M,
     "titleBar.border": BR,
     "menu.background": W,
     "menu.foreground": F,
     "menu.selectionBackground": listSel,
     "menu.selectionForeground": F,
-    "menu.border": widgetBorder,
-    "menu.separatorBackground": solidBorder,
+    "menu.border": BR,
+    "menu.separatorBackground": BR,
     "quickInput.background": W,
     "quickInput.foreground": F,
     "quickInputList.focusBackground": listSel,
-    "pickerGroup.foreground": A,
-    "pickerGroup.border": solidBorder,
+    "pickerGroup.foreground": nearestPassing(A, [W], AA),
+    "pickerGroup.border": BR,
     "notifications.background": W,
     "notifications.foreground": F,
-    "notifications.border": widgetBorder,
+    "notifications.border": BR,
     "notificationCenterHeader.background": S,
     "keybindingLabel.background": alpha(F, 0.08),
     "keybindingLabel.foreground": F,
-    "keybindingLabel.border": solidBorder,
+    "keybindingLabel.border": BR,
     "settings.headerForeground": F,
-    "terminal.background": S,
+    "terminal.background": PANEL,
     "terminal.foreground": F,
     "terminalCursor.foreground": cursor,
     "terminal.selectionBackground": sel,
@@ -590,23 +495,26 @@ export function buildTheme(choices: Choices, variant: Variant): Theme {
     "gitDecoration.conflictingResourceForeground": st.warning,
   };
 
-  const kwStyle = [choices.italicKeywords && "italic", choices.boldKeywords && "bold"].filter(Boolean).join(" ");
+  const styleOf = (k: SyntaxRole) => {
+    const s = choices.styles[k] ?? { b: (look.bold ?? []).includes(k), i: k === "cmt" };
+    return [s.i && "italic", s.b && "bold"].filter(Boolean).join(" ");
+  };
   const r = (name: string, scope: string[], foreground: Hex | undefined, fontStyle?: string): TokenRule => ({
     name: `Stackfizz ${name}`,
     scope,
     settings: { ...(foreground ? { foreground } : {}), ...(fontStyle !== undefined ? { fontStyle } : {}) },
   });
   const rules: TokenRule[] = [
-    r("Comment", ["comment", "punctuation.definition.comment"], syn.comment, choices.italicComments ? "italic" : ""),
-    r("Keyword", ["keyword", "storage.type", "storage.modifier", "keyword.control", "variable.language.this", "variable.language.self", "variable.parameter.function.language.special.self.python"], syn.kw, kwStyle),
-    r("Operator", ["keyword.operator", "punctuation", "meta.brace", "punctuation.separator", "punctuation.terminator"], syn.punct, ""),
-    r("String", ["string", "punctuation.definition.string", "markup.inline.raw", "markup.fenced_code.block"], syn.str),
+    r("Comment", ["comment", "punctuation.definition.comment"], syn.cmt, styleOf("cmt")),
+    r("Keyword", ["keyword", "storage.type", "storage.modifier", "keyword.control", "variable.language.this", "variable.language.self", "variable.parameter.function.language.special.self.python"], syn.kw, styleOf("kw")),
+    r("Operator", ["keyword.operator", "punctuation", "meta.brace", "punctuation.separator", "punctuation.terminator"], syn.pun, styleOf("pun")),
+    r("String", ["string", "punctuation.definition.string", "markup.inline.raw", "markup.fenced_code.block"], syn.str, styleOf("str")),
     r("Escape", ["constant.character.escape", "string.regexp", "constant.other.placeholder", "constant.character.format.placeholder"], syn.num),
-    r("Number", ["constant.numeric", "constant.language", "support.constant", "constant.other.color", "keyword.other.unit", "constant.other.php"], syn.num),
-    r("Function", ["entity.name.function", "support.function", "meta.function-call.generic", "string.other.link", "markup.underline.link"], syn.fn),
-    r("Type", ["entity.name.type", "entity.name.class", "entity.name.namespace", "support.class", "support.type", "entity.other.inherited-class", "entity.other.attribute-name.class.css", "entity.other.attribute-name.id.css", "entity.name.function.decorator", "meta.decorator punctuation.decorator"], syn.type),
-    r("Variable", ["variable", "variable.other", "variable.parameter", "punctuation.definition.variable.php", "meta.definition.variable"], F),
-    r("Property", ["variable.other.property", "variable.other.object.property", "meta.object-literal.key", "support.type.property-name", "support.type.property-name.json", "entity.name.tag.yaml", "meta.attribute.python"], syn.prop),
+    r("Number", ["constant.numeric", "constant.language", "support.constant", "constant.other.color", "keyword.other.unit", "constant.other.php"], syn.num, styleOf("num")),
+    r("Function", ["entity.name.function", "support.function", "meta.function-call.generic", "string.other.link", "markup.underline.link"], syn.fn, styleOf("fn")),
+    r("Type", ["entity.name.type", "entity.name.class", "entity.name.namespace", "support.class", "support.type", "entity.other.inherited-class", "entity.other.attribute-name.class.css", "entity.other.attribute-name.id.css", "entity.name.function.decorator", "meta.decorator punctuation.decorator"], syn.type, styleOf("type")),
+    r("Variable", ["variable", "variable.other", "variable.parameter", "punctuation.definition.variable.php", "meta.definition.variable"], syn.var, styleOf("var")),
+    r("Property", ["variable.other.property", "variable.other.object.property", "meta.object-literal.key", "support.type.property-name", "support.type.property-name.json", "entity.name.tag.yaml", "meta.attribute.python"], syn.prop, styleOf("prop")),
     r("Tag", ["entity.name.tag", "punctuation.definition.tag", "markup.heading", "entity.name.section.markdown", "punctuation.definition.heading.markdown"], syn.kw, "bold"),
     r("Attribute", ["entity.other.attribute-name", "punctuation.definition.list.begin.markdown", "markup.quote"], syn.prop),
     r("Bold", ["markup.bold"], undefined, "bold"),
@@ -614,7 +522,10 @@ export function buildTheme(choices: Choices, variant: Variant): Theme {
     r("Invalid", ["invalid", "invalid.illegal"], st.error),
     r("Deprecated", ["invalid.deprecated"], undefined, "strikethrough"),
   ];
-  const roles: Record<Role, Hex> = { bg: B, fg: F, accent: A, cursor, sel: b.sel, kw: syn.kw, fn: syn.fn, str: syn.str, comment: syn.comment };
+  const roles: Record<Role, Hex> = {
+    ...syn,
+    editor: B, side: S, frame: D, panel: PANEL, status: statusBg, border: BR.slice(0, 7), accent: A, sel: sel.slice(0, 7), cursor, lineHL: lineFill.slice(0, 7), fg: F,
+  };
   return { colors, rules, roles };
 }
 
@@ -633,7 +544,7 @@ export function themeFile(variant: Variant): object {
   };
 }
 
-/** A colour you picked that fails the contrast guard. `fix` is the value the Fix button sets. */
+/** A colour you picked that's hard to read. `fix` is the value the Fix button sets. */
 export interface Warning {
   role: Role;
   variant: Variant;
@@ -642,19 +553,23 @@ export interface Warning {
   fix: Hex;
 }
 
-/** Checks the colours you picked against the background (generated colours always pass). */
+/** Text roles are checked against the editor (and the side bar for `fg`); cursor and punctuation at 3:1. */
 export function check(choices: Choices): Warning[] {
   const out: Warning[] = [];
+  const min = LOOKS[choices.look].minText ?? AA;
   for (const variant of VARIANTS) {
     const mine = choices.colours[variant];
-    const bg = buildTheme(choices, variant).colors["editor.background"]!;
-    for (const role of ROLES) {
+    const roles = buildTheme(choices, variant).roles;
+    const bg = roles.editor;
+    for (const role of [...SYNTAX, "fg", "cursor"] as Role[]) {
       const colour = mine[role];
-      if (!colour || role === "bg" || role === "sel") continue;
-      const min = role === "cursor" ? UI : AA;
+      if (!colour) continue;
+      const need = role === "cursor" || role === "pun" ? UI : min;
       const ratio = contrastRatio(colour, bg);
-      if (ratio < min) out.push({ role, variant, ratio, min, fix: nearestPassing(colour, [bg], min) });
+      if (ratio < need) out.push({ role, variant, ratio, min: need, fix: nearestPassing(colour, [bg], need) });
     }
+    // Your background (or side bar) can also make the preset's text hard to read.
+    if ((mine.editor || mine.side) && !mine.fg && contrastRatio(roles.fg, bg) < min) out.push({ role: "fg", variant, ratio: contrastRatio(roles.fg, bg), min, fix: nearestPassing(roles.fg, [bg], min) });
   }
   return out;
 }

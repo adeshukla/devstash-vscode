@@ -1,6 +1,6 @@
 # CLAUDE.md (stackfizz-theme: Stackfizz Theme)
 
-A calm, modern Night and Day theme you tune without editing JSON: 25 presets (incl. "From your colour"), your own colours, effect sliders, text & fonts, and one-click install of six free fonts. Everything lives in an activity bar side panel.
+A modern Night and Day theme: 13 hand-designed presets in four families + "From your colour", a "Make it yours" editor for every syntax and window colour with saved themes, text & fonts, and one-click install of six free fonts. Everything lives in an activity bar side panel.
 
 This extension works on its own.
 
@@ -17,14 +17,14 @@ This extension works on its own.
 - **Ideas for next versions** (not started; ask before building, and demo visual changes first per the user's global rule): a "Switch Preset" Command Palette pick with live preview (0.1.x); theme from an image, focus mode that dims code outside the current block (0.2).
 
 ## Map
-- Colours: `src/lib/palette.ts` (presets, accents, effect engine, `buildTheme`, `check`), `src/lib/contrast.ts` (WCAG, `nearestPassing`)
+- Colours: `src/lib/palette.ts` (presets, roles, saved themes, `buildTheme`, `check`), `src/lib/contrast.ts` (WCAG, `nearestPassing`)
 - Settings: `src/lib/settings.ts` (scoped theme keys, Cancel snapshot, Reset), `src/lib/text.ts` (text & font settings + originals for Reset)
 - Fonts: `src/lib/fontCatalog.ts` (pinned files), `src/lib/fontInstall.ts` (plan, checks, `onDisk`), `src/vscode/fontInstaller.ts`
 - Panel: `src/vscode/customizePanel.ts` (side view, state, strings, CSS), `src/webview/customize.ts` (DOM, tabs, folds), `src/lib/validate.ts` (zod for messages and look files), `src/lib/panelState.ts`
-- Tests: `src/lib/*.test.ts` (1421), `test/integration/extension.test.ts` (4)
+- Tests: `src/lib/*.test.ts` (283), `test/integration/extension.test.ts` (4)
 
 ## Rules for this extension
-- Every colour comes from `src/lib/palette.ts`. Never edit `themes/*.json` by hand: change the palette, run `corepack pnpm --filter stackfizz-theme build:themes`; `palette.test.ts` fails if they drift. A new preset must pass the contrast sweep in `contrast.test.ts` (every preset × contrast × effect extreme × Night/Day).
+- Every colour comes from `src/lib/palette.ts`. Never edit `themes/*.json` by hand: change the palette, run `corepack pnpm --filter stackfizz-theme build:themes`; `palette.test.ts` fails if they drift. A new preset must pass the contrast and separation sweep in `contrast.test.ts` (every preset × Night/Day × current-line style).
 - Settings are written only through `src/lib/settings.ts` / `src/lib/text.ts`, only to user settings, only our keys. Never patch VS Code files or inject CSS (no blur, gradients or rounded panels: say so if asked).
 - Fonts only from `src/lib/fontCatalog.ts` (pinned URL + size + SHA-256; re-pinning means downloading and checking every file again, with the user's OK). The only programs this extension may run are `System32\reg.exe` (HKCU) and `/usr/bin/fc-cache` (suite exception, 2026-11-30).
 - Pure logic in `src/lib/` with a `*.test.ts` next to it; VS Code code in `src/extension.ts` and `src/vscode/`; the panel in `src/webview/` (DOM only, own tsconfig).

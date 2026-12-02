@@ -29,12 +29,12 @@
     "theme",
     "dark theme",
     "light theme",
-    "glassmorphism",
-    "neumorphism",
-    "color blind",
+    "neon",
+    "pastel",
     "high contrast",
-    "customize",
-    "accessibility"
+    "color blind",
+    "theme editor",
+    "customize"
   ],
   "galleryBanner": {
     "color": "#121826",

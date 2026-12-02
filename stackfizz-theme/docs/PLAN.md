@@ -21,11 +21,11 @@ Nothing (works on its own, no `extensionDependencies`). `extensionKind: ["ui"]`.
 | --- | --- | --- |
 | **Night + Day themes** | Original palette; full workbench colours; syntax for PHP, TS/JS, CSS, HTML, JSON, Markdown, Python; semantic highlighting | 0.1 |
 | **Customize panel** | `Stackfizz: Customize Theme` opens a small panel; every change shows in the editor at once | 0.1 |
-| **18 presets** | Modern (Glass, Liquid Glass, Aurora, Bento), Calm (Soft, Frost, Forest, Ocean), Warm (Clay, Ember, Espresso, Sepia, Sakura), Focused (Paper, Neo-brutal, Phosphor), Accessible (Clear Sight, High Ink) | 0.1 |
-| **Your colours** | Colour picker for background, text, accent, cursor, selection, keywords, functions, strings, comments, per Night/Day | 0.1 |
-| **Effects** | Depth, Glow, Tint, See-through sliders on every preset | 0.1 |
-| **Accent, contrast, current line** | Accent preset; contrast lower / standard / higher; current line fill, border, both or off (unfocused editors get a lighter selection) | 0.1 |
-| **Text style, bracket colours** | Italic comments, italic keywords, bold keywords; bracket pair colours on/off | 0.1 |
+| **13 presets** | Hand-designed Night and Day palettes in four families: Neon (Neon Night, Retro Dusk, Volt), Clean (Carbon, Mono, Polar), Pastel (Mallow, Meadow, Peach), Contrast (Vivid, Punch, Clear Sight, High Ink); plus From your colour | 0.1 |
+| **Make it yours** | Every syntax colour (with bold/italic) and every window colour, per Night/Day, with a live preview that lights up what each control changes | 0.1 |
+| **Saved themes** | Save as my theme, switch back any time, delete; share with Export/Import | 0.1 |
+| **Current line** | Fill, border, both or off (unfocused editors get a lighter selection) | 0.1 |
+| **Bracket colours** | Bracket pair colours on/off | 0.1 |
 | **Follow the OS** | Switch between Night and Day with the OS light/dark setting | 0.1 |
 | **Contrast guard** | Every choice is checked; below 4.5:1 the panel shows the ratio and a **Fix** button that moves the colour to the nearest passing shade | 0.1 |
 | **Cancel / Reset** | Cancel restores everything as it was when the panel opened; Reset removes only our keys | 0.1 |

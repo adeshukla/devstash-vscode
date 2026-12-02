@@ -1,5 +1,5 @@
 {
-  "description": "A calm, modern Night and Day theme with 25 presets (glass, aurora, bento, warm, retro, colour-blind safe, high contrast) that you tune without editing JSON: your own colours, depth, glow and tint, with a built-in contrast check.",
+  "description": "A modern Night and Day theme with 13 hand-designed presets (neon, clean, pastel, high contrast) and a built-in editor: change every syntax and window colour, save your own themes, pick and install fonts. Every colour stays readable.",
   "command.customize": "Customize Theme",
   "command.reset": "Reset Theme Customizations",
   "view.container": "Stackfizz Theme",

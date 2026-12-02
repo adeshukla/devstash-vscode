@@ -6,7 +6,7 @@ Everything needed to publish **0.1.1 (pre-release)** to the VS Code Marketplace 
 
 | Check | State |
 | --- | --- |
-| Lint, typecheck, unit tests (1421), build | Pass |
+| Lint, typecheck, unit tests (283), build | Pass |
 | Integration tests on Windows, macOS, Linux (CI on PR #3) | Pass |
 | `pnpm audit --prod`, licence check | Pass |
 | VSIX holds only runtime files (`vsce ls`) | Pass |
@@ -23,9 +23,9 @@ Everything needed to publish **0.1.1 (pre-release)** to the VS Code Marketplace 
 | --- | --- |
 | Extension ID | `devstash.stackfizz-theme` |
 | Display name | Stackfizz Theme |
-| Short description | A calm, modern Night and Day theme with 25 presets (glass, aurora, bento, warm, retro, colour-blind safe, high contrast) that you tune without editing JSON: your own colours, depth, glow and tint, with a built-in contrast check. (`package.nls.json`, translated into 7 languages) |
+| Short description | A modern Night and Day theme with 13 hand-designed presets (neon, clean, pastel, high contrast) and a built-in editor: change every syntax and window colour, save your own themes, pick and install fonts. Every colour stays readable. (`package.nls.json`, translated into 7 languages) |
 | Category | Themes |
-| Tags | theme, dark theme, light theme, glassmorphism, neumorphism, color blind, high contrast, customize, accessibility |
+| Tags | theme, dark theme, light theme, neon, pastel, high contrast, color blind, theme editor, customize |
 | Icon | `media/stackfizz-theme-icon.png` |
 | Banner | `#121826`, dark |
 | Links | Homepage https://devstash.me · Repository github.com/adeshukla/devstash-vscode · Issues …/issues |

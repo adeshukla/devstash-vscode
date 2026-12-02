@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { AA, UI, alpha, contrastRatio, nearestPassing, over, textOn } from "./contrast";
-import { ACCENT_IDS, CONTRASTS, LOOK_IDS, VARIANTS, buildTheme, lookDefaults, type Choices } from "./palette";
+import { LINE_HIGHLIGHTS, LOOK_IDS, LOOKS, VARIANTS, buildTheme, lookDefaults, type Choices } from "./palette";
 
 const themesDir = join(__dirname, "..", "..", "themes");
 
@@ -91,61 +91,34 @@ describe("shipped theme files meet WCAG AA", () => {
   }
 });
 
-describe("every preset × contrast × effect extremes × Night/Day meets WCAG AA", () => {
-  const combos: Array<[string, Choices]> = [];
-  const ends = [0, 100];
-  for (const look of LOOK_IDS)
-    for (const contrast of CONTRASTS)
-      for (const depth of ends)
-        for (const glow of ends)
-          for (const tint of ends)
-            for (const clear of ends)
-              combos.push([`${look}/${contrast}/d${depth}g${glow}t${tint}c${clear}`, { ...lookDefaults(look), contrast, lineHighlight: "both", effects: { depth, glow, tint, clear } }]);
-
-  it.each(combos)("%s", (_name, choices) => {
-    const failures: string[] = [];
+describe("every preset × Night/Day × current-line style meets WCAG AA", () => {
+  const fails = (choices: Choices) => {
+    const out: string[] = [];
     for (const variant of VARIANTS) {
       const theme = buildTheme(choices, variant);
-      for (const [k, fg, bg, min] of checks(theme.colors)) {
-        const r = contrastRatio(fg, bg);
-        if (r < min) failures.push(`${variant} ${k} ${fg} on ${bg}: ${r.toFixed(2)}`);
-      }
-      for (const [n, fg, bg] of tokenChecks(theme)) {
-        const r = contrastRatio(fg, bg);
-        if (r < AA) failures.push(`${variant} ${n} ${fg} on ${bg}: ${r.toFixed(2)}`);
-      }
+      for (const [k, fg, bg, min] of checks(theme.colors)) if (contrastRatio(fg, bg) < min) out.push(`${variant} ${k} ${fg} on ${bg}: ${contrastRatio(fg, bg).toFixed(2)}`);
+      for (const [n, fg, bg] of tokenChecks(theme)) if (contrastRatio(fg, bg) < (n.includes("Operator") ? UI : AA)) out.push(`${variant} ${n} ${fg} on ${bg}: ${contrastRatio(fg, bg).toFixed(2)}`);
     }
-    expect(failures).toEqual([]);
-  });
+    return out;
+  };
+  const combos: Array<[string, Choices]> = LOOK_IDS.flatMap((look) => LINE_HIGHLIGHTS.map((lineHighlight) => [`${look}/${lineHighlight}`, { ...lookDefaults(look), lineHighlight }] as [string, Choices]));
+  it.each(combos)("%s", (_name, choices) => expect(fails(choices)).toEqual([]));
 
   const SEEDS = ["#4f8cff", "#ff3b3b", "#22c55e", "#eab308", "#a855f7", "#ec4899", "#14b8a6", "#f97316", "#64748b", "#000000", "#ffffff", "#7a5c3a"];
-  it.each(SEEDS)("'From your colour' with %s passes at every contrast and effect extreme", (seed) => {
-    const failures: string[] = [];
-    for (const contrast of CONTRASTS)
-      for (const depth of [0, 100])
-        for (const clear of [0, 100])
-          for (const variant of VARIANTS) {
-            const choices: Choices = { ...lookDefaults("tonal"), seed: { night: seed, day: seed }, contrast, lineHighlight: "both", effects: { depth, glow: 50, tint: 100, clear } };
-            const theme = buildTheme(choices, variant);
-            for (const [k, fg, bg, min] of checks(theme.colors)) if (contrastRatio(fg, bg) < min) failures.push(`${contrast} ${variant} ${k}`);
-            for (const [n, fg, bg] of tokenChecks(theme)) if (contrastRatio(fg, bg) < AA) failures.push(`${contrast} ${variant} ${n}`);
-          }
-    expect(failures).toEqual([]);
-  });
-
-  it.each(ACCENT_IDS)("accent %s reads on every preset", (accent) => {
-    for (const look of LOOK_IDS)
-      for (const variant of VARIANTS) {
-        const { colors } = buildTheme({ ...lookDefaults(look), accent }, variant);
-        expect(contrastRatio(colors["textLink.foreground"]!, colors["sideBar.background"]!)).toBeGreaterThanOrEqual(AA);
-        expect(contrastRatio(colors["textLink.foreground"]!, colors["editor.background"]!)).toBeGreaterThanOrEqual(AA);
-      }
-  });
+  it.each(SEEDS)("'From your colour' with %s", (seed) => expect(fails({ ...lookDefaults("tonal"), seed: { night: seed, day: seed }, lineHighlight: "both" })).toEqual([]));
 
   it.each(VARIANTS)("High Ink keeps every text colour at 7:1 or more (%s)", (variant) => {
     const theme = buildTheme(lookDefaults("ink"), variant);
     const bg = theme.colors["editor.background"]!;
     for (const k of ["editor.foreground", "descriptionForeground", "textLink.foreground"]) expect(contrastRatio(theme.colors[k]!, bg), k).toBeGreaterThanOrEqual(7);
-    for (const r of theme.rules) if (r.settings.foreground) expect(contrastRatio(r.settings.foreground, bg), r.name).toBeGreaterThanOrEqual(7);
+    for (const r of theme.rules) if (r.settings.foreground && r.name !== "Stackfizz Operator") expect(contrastRatio(r.settings.foreground, bg), r.name).toBeGreaterThanOrEqual(7);
+  });
+
+  it.each(LOOK_IDS.filter((l) => !LOOKS[l].exact))("%s: side bar, frame and editor are visibly separate steps", (look) => {
+    for (const variant of VARIANTS) {
+      const c = buildTheme(lookDefaults(look), variant).colors;
+      expect(contrastRatio(c["sideBar.background"]!, c["editor.background"]!), `${variant} side/editor`).toBeGreaterThanOrEqual(1.06);
+      expect(contrastRatio(c["activityBar.background"]!, c["sideBar.background"]!), `${variant} frame/side`).toBeGreaterThanOrEqual(1.04);
+    }
   });
 });

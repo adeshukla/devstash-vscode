@@ -1,5 +1,5 @@
 {
-  "description": "Un tema Night y Day tranquilo y moderno con 25 ajustes predefinidos (cristal, aurora, bento, cálidos, retro, apto para daltonismo, alto contraste) que ajustas sin editar JSON: tus colores, profundidad, brillo y tinte, con comprobación de contraste integrada.",
+  "description": "Un tema Night y Day moderno con 13 ajustes diseñados a mano (neón, limpio, pastel, alto contraste) y un editor integrado: cambia cada color de sintaxis y de ventana, guarda tus propios temas, elige e instala fuentes. Todos los colores siguen siendo legibles.",
   "command.customize": "Personalizar tema",
   "command.reset": "Restablecer personalizaciones del tema",
   "view.container": "Stackfizz Theme",

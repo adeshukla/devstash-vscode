@@ -7,7 +7,7 @@ scripts/build-themes.mjs    writes themes/ from src/lib/palette.ts
 src/
   extension.ts              registers the two commands
   lib/contrast.ts           WCAG ratio, colour mixing, nearestPassing (the Fix button)
-  lib/palette.ts            18 presets, accents, effect engine, Choices, buildTheme(), check()
+  lib/palette.ts            13 presets + From your colour, editable roles, saved themes, buildTheme(), check()
   lib/settings.ts           scoped write, Reset, snapshot/restore, Follow the OS (pure; takes a Store)
   lib/validate.ts           zod: panel messages, look files, stored choices
   lib/panelState.ts         the state type sent to the panel
@@ -33,8 +33,8 @@ Cancel writes back a snapshot of the six keys taken when the panel opened (`SNAP
 - Preset accents and every generated colour are moved with `nearestPassing` until they pass (High Ink: 7:1). Colours you pick are not moved; `check()` reports them and the panel offers **Fix**.
 - Selection alpha is lowered until the editor text reads at 4.5:1 on it (themes can't recolour selected text).
 
-## Effects
-Each preset has Night/Day base colours plus default effects. `buildTheme` turns the four sliders into colours: Depth moves the side/activity/title bars away from the editor and strengthens widget shadows; Glow sets hairline border alpha (0 = no borders); Tint mixes the accent(s) into the side, title, activity and status bars; See-through sets selection, current-line and highlight alpha.
+## Presets and roles
+Each preset is a hand-designed Night and Day palette of 18 roles: surfaces (frame, side, editor, panel, border), text (fg, muted), accent, selection and nine syntax roles. `paletteFor` applies one separation rule to dark presets (editor a step up, frame a step down). `buildTheme` derives the ~200 workbench colours from the roles. Every role in `SYNTAX` and `WINDOW` can be overridden per Night/Day (`Choices.colours`), and each syntax role has bold/italic (`Choices.styles`). Saved themes (`SavedTheme`) are a preset + those edits under a name, kept in `globalState` (`devstack.theme.saved`).
 
 ## Stack
 TypeScript 6 (strict), esbuild (extension: node/cjs; panel: browser/iife), Vitest, `@vscode/test-cli`, `engines.vscode ^1.105.0`, `extensionKind ["ui"]`.
@@ -54,7 +54,7 @@ TypeScript 6 (strict), esbuild (extension: node/cjs; panel: browser/iife), Vites
 None of its own. It writes only the VS Code settings listed in README → "What it changes, exactly".
 
 ## Testing
-- Unit: `src/lib/*.test.ts` (contrast for both theme files and every preset × contrast × effect extreme, High Ink at 7:1, your colours and Fix, theme-file drift, scoped write, Reset, Cancel, import validation, messages, i18n).
+- Unit: `src/lib/*.test.ts` (contrast for both theme files and every preset × Night/Day × current-line style, From your colour with 12 seeds, High Ink at 7:1, area separation, every editable role, saved themes, Fix, theme-file drift, scoped write, Reset, Cancel, import validation, messages, i18n).
 - Integration: `test/integration/extension.test.ts` (no startup activation, commands, both themes load, opening the panel writes nothing).
 
 ## Performance budget

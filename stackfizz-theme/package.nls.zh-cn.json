@@ -1,5 +1,5 @@
 {
-  "description": "一款安静、现代的 Night 和 Day 主题,带 25 个预设(玻璃、极光、便当、暖色、复古、色盲友好、高对比度),无需编辑 JSON 即可调整:自定义颜色、深度、光晕和着色,并内置对比度检查。",
+  "description": "一款现代的 Night 和 Day 主题,带 13 个手工设计的预设(霓虹、简洁、粉彩、高对比度)和内置编辑器:修改每一种语法和窗口颜色,保存自己的主题,选择并安装字体。所有颜色都保持易读。",
   "command.customize": "自定义主题",
   "command.reset": "重置主题自定义",
   "view.container": "Stackfizz Theme",

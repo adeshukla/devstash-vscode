@@ -14,7 +14,7 @@ Status values: Planned · In progress · Pre-release · Released · Paused
 | stackfizz-ai-agents | Planned | 0.0.1 | v0.1: read-only MCP server | Databases v0.2 |
 | stackfizz-utilities (Stackfizz Minify & Format) | 0.2.0 ready to publish: formatting for 25+ languages, minify/optimize, batch .min copies (71 unit + 36 integration tests pass in VS Code 1.105) | 0.2.0 | Merge PR #2, tag stackfizz-utilities@v0.2.0, approve the release run | Your approval |
 | stackfizz-container-templates | Planned | 0.0.1 | v0.1: compose templates | Core v0.2 |
-| stackfizz-theme (Stackfizz Theme) | Code done: 25 presets incl. From your colour, your colours, effect sliders, text & fonts, one-click font install, activity bar view; 1421 unit + 4 integration tests pass in VS Code 1.105; 0.1.1 pre-release ready (PR #3, CI green) | 0.1.1 | Publisher + environment setup, then tag + publish (stackfizz-theme/docs/PUBLISH.md) | Publisher account (before publish) |
+| stackfizz-theme (Stackfizz Theme) | 0.1.1 pre-release ready: 13 hand-designed presets + From your colour, Make it yours (every syntax/window colour, saved themes), text & fonts, font install, activity bar panel; 283 unit + 4 integration tests | 0.1.1 | Publisher + environment setup, then tag + publish (stackfizz-theme/docs/PUBLISH.md) | Publisher account (before publish) |
 
 ## Suite-level to-dos
 - [x] Name: Stackfizz; later extensions are `stackfizz-<name>`. Planned extensions aren't in the repo until work starts
