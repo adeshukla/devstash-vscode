@@ -7,6 +7,7 @@ Free, open-source (MIT) VS Code extensions that replace XAMPP-, Laragon- and Her
 | Folder | What it is | Status |
 | --- | --- | --- |
 | [`stackfizz/`](stackfizz) | **Stackfizz**: Live Server with instant reload, phone preview, port manager and Doctor | Pre-release |
+| [`stackfizz-utilities/`](stackfizz-utilities) | **Stackfizz Minify & Format**: minify/unminify JSON, JavaScript and CSS, whitespace and line-ending tools | In development |
 | [`shared-api/`](shared-api) | Shared API types, bundled into the extensions (not published on its own) | v1 |
 
 ### Planned extensions
@@ -19,7 +20,6 @@ Each gets its own `stackfizz-<name>/` folder when work on it starts. Plans and o
 | `stackfizz-databases` | Anyone using a database | Stackfizz |
 | `stackfizz-mail-share` | Apps that send email, client demos, webhooks | Stackfizz |
 | `stackfizz-ai-agents` | Copilot, Claude and Cursor users | Stackfizz (Databases recommended) |
-| `stackfizz-utilities` | Every frontend developer | Nothing |
 | `stackfizz-container-templates` | Docker or Podman users | Stackfizz + a container engine |
 | `stackfizz-theme-fonts` | Everyone | Nothing |
 

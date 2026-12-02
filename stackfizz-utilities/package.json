@@ -1,0 +1,338 @@
+{
+  "name": "stackfizz-utilities",
+  "displayName": "Stackfizz Minify & Format",
+  "description": "%description%",
+  "version": "0.2.0",
+  "publisher": "devstash",
+  "author": {
+    "name": "Adesh Shukla"
+  },
+  "license": "MIT",
+  "homepage": "https://devstash.me",
+  "pricing": "Free",
+  "icon": "media/stackfizz-utilities-icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adeshukla/devstash-vscode",
+    "directory": "stackfizz-utilities"
+  },
+  "bugs": {
+    "url": "https://github.com/adeshukla/devstash-vscode/issues"
+  },
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "Formatters",
+    "Other"
+  ],
+  "keywords": [
+    "format",
+    "formatter",
+    "beautify",
+    "minify",
+    "unminify",
+    "minifier",
+    "optimize",
+    "whitespace",
+    "html",
+    "css",
+    "json",
+    "xml",
+    "svg",
+    "sql"
+  ],
+  "galleryBanner": {
+    "color": "#14161B",
+    "theme": "dark"
+  },
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "devstack.util.format",
+        "title": "%command.format%",
+        "category": "%category%",
+        "icon": "$(code)"
+      },
+      {
+        "command": "devstack.util.toggleFormatOnSave",
+        "title": "%command.toggleFormatOnSave%",
+        "category": "%category%"
+      },
+      {
+        "command": "devstack.util.minify",
+        "title": "%command.minify%",
+        "category": "%category%"
+      },
+      {
+        "command": "devstack.util.unminify",
+        "title": "%command.unminify%",
+        "category": "%category%"
+      },
+      {
+        "command": "devstack.util.cleanWhitespace",
+        "title": "%command.cleanWhitespace%",
+        "category": "%category%"
+      },
+      {
+        "command": "devstack.util.normalizeEol",
+        "title": "%command.normalizeEol%",
+        "category": "%category%"
+      },
+      {
+        "command": "devstack.util.minifyToCopy",
+        "title": "%command.minifyToCopy%",
+        "category": "%category%"
+      },
+      {
+        "command": "devstack.util.minifyReplace",
+        "title": "%command.minifyReplace%",
+        "category": "%category%"
+      },
+      {
+        "command": "devstack.util.showTools",
+        "title": "%command.showTools%",
+        "category": "%category%",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "devstack.util.useAsDefaultFormatter",
+        "title": "%command.useAsDefaultFormatter%",
+        "category": "%category%"
+      }
+    ],
+    "configuration": {
+      "title": "%config.title%",
+      "properties": {
+        "devstack.util.maxFileSizeMB": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "markdownDescription": "%config.maxFileSizeMB%",
+          "order": 7
+        },
+        "devstack.util.collapseBlankLines": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "markdownDescription": "%config.collapseBlankLines%",
+          "order": 6
+        },
+        "devstack.util.formatOnSave": {
+          "type": "boolean",
+          "default": false,
+          "order": 1,
+          "markdownDescription": "%config.formatOnSave%"
+        },
+        "devstack.util.printWidth": {
+          "type": "number",
+          "default": 80,
+          "minimum": 40,
+          "maximum": 240,
+          "order": 2,
+          "markdownDescription": "%config.printWidth%"
+        },
+        "devstack.util.singleQuote": {
+          "type": "boolean",
+          "default": false,
+          "order": 3,
+          "markdownDescription": "%config.singleQuote%"
+        },
+        "devstack.util.semicolons": {
+          "type": "boolean",
+          "default": true,
+          "order": 4,
+          "markdownDescription": "%config.semicolons%"
+        },
+        "devstack.util.trailingCommas": {
+          "type": "string",
+          "enum": [
+            "all",
+            "es5",
+            "none"
+          ],
+          "enumDescriptions": [
+            "%config.trailingCommas.all%",
+            "%config.trailingCommas.es5%",
+            "%config.trailingCommas.none%"
+          ],
+          "default": "all",
+          "order": 5,
+          "markdownDescription": "%config.trailingCommas%"
+        }
+      }
+    },
+    "submenus": [
+      {
+        "id": "devstack.util.submenu",
+        "label": "%category%"
+      },
+      {
+        "id": "devstack.util.explorer",
+        "label": "%category%"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "devstack.util.submenu",
+          "when": "!editorReadonly",
+          "group": "1_modification@9"
+        }
+      ],
+      "devstack.util.submenu": [
+        {
+          "command": "devstack.util.format",
+          "group": "0_format@1"
+        },
+        {
+          "command": "devstack.util.toggleFormatOnSave",
+          "group": "0_format@2"
+        },
+        {
+          "command": "devstack.util.minify",
+          "group": "1_tools@1"
+        },
+        {
+          "command": "devstack.util.unminify",
+          "group": "1_tools@2"
+        },
+        {
+          "command": "devstack.util.minifyToCopy",
+          "when": "resourceScheme == file",
+          "group": "1_tools@3"
+        },
+        {
+          "command": "devstack.util.cleanWhitespace",
+          "group": "2_whitespace@1"
+        },
+        {
+          "command": "devstack.util.normalizeEol",
+          "group": "2_whitespace@2"
+        },
+        {
+          "command": "devstack.util.showTools",
+          "group": "9_more@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "devstack.util.format",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "devstack.util.toggleFormatOnSave"
+        },
+        {
+          "command": "devstack.util.minify",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "devstack.util.unminify",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "devstack.util.cleanWhitespace",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "devstack.util.normalizeEol",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "devstack.util.minifyToCopy",
+          "when": "editorIsOpen && resourceScheme == file"
+        },
+        {
+          "command": "devstack.util.minifyReplace",
+          "when": "editorIsOpen && resourceScheme == file"
+        },
+        {
+          "command": "devstack.util.useAsDefaultFormatter",
+          "when": "editorIsOpen"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "devstack.util.format",
+          "when": "!editorReadonly && resourceScheme != output",
+          "group": "navigation@90"
+        }
+      ],
+      "explorer/context": [
+        {
+          "submenu": "devstack.util.explorer",
+          "when": "explorerResourceIsFolder || resourceExtname =~ /^\\.(m?js|cjs|jsx|tsx?|mts|cts|css|scss|less|html?|php|phtml|json|svg)$/i",
+          "group": "7_modification@9"
+        }
+      ],
+      "devstack.util.explorer": [
+        {
+          "command": "devstack.util.minifyToCopy",
+          "group": "1_minify@1"
+        },
+        {
+          "command": "devstack.util.minifyReplace",
+          "group": "1_minify@2"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "node esbuild.mjs --production",
+    "build": "node esbuild.mjs",
+    "build:prod": "node esbuild.mjs --production",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "vitest run src --passWithNoTests",
+    "package": "vsce package --no-dependencies",
+    "test:integration": "node esbuild.mjs && node scripts/build-integration.mjs && vscode-test"
+  },
+  "dependencies": {
+    "@prettier/plugin-php": "0.26.0",
+    "@prettier/plugin-xml": "3.4.2",
+    "@wasm-fmt/gofmt": "0.7.3",
+    "@wasm-fmt/ruff_fmt": "0.15.20",
+    "@wasm-fmt/sql_fmt": "0.2.2",
+    "esbuild-wasm": "0.28.2",
+    "html-minifier-terser": "7.2.0",
+    "postcss": "8.5.34",
+    "postcss-less": "8.1.0",
+    "postcss-scss": "4.0.9",
+    "prettier": "3.10.1",
+    "prettier-plugin-svelte": "4.2.0",
+    "svelte": "5.59.2",
+    "svgo": "4.1.0"
+  },
+  "devDependencies": {
+    "@types/html-minifier-terser": "^7.0.2",
+    "@types/less": "^3.0.8",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.20.0",
+    "@types/postcss-less": "^4.0.7",
+    "@types/vscode": "1.105.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "0.28.2",
+    "less": "4.9.1",
+    "php-parser": "3.7.0",
+    "sass": "1.108.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.1"
+  },
+  "l10n": "./l10n"
+}
