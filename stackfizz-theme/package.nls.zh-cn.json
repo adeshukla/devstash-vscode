@@ -1,0 +1,7 @@
+{
+  "description": "13 款手工打造的 Night 和 Day 主题(霓虹、简洁、粉彩、高对比度),外加实时编辑器:随心修改每种颜色,保存自己的外观,安装免费编程字体。始终清晰易读。",
+  "command.customize": "自定义主题",
+  "command.reset": "重置主题自定义",
+  "view.container": "Stackfizz Theme",
+  "view.name": "自定义"
+}

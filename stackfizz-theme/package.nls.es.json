@@ -1,0 +1,7 @@
+{
+  "description": "13 temas Night y Day hechos a mano (neón, limpio, pastel, alto contraste) y un editor en vivo: cambia cada color, guarda tus propios estilos e instala fuentes gratis para programar. Siempre legible.",
+  "command.customize": "Personalizar tema",
+  "command.reset": "Restablecer personalizaciones del tema",
+  "view.container": "Stackfizz Theme",
+  "view.name": "Personalizar"
+}

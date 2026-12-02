@@ -1,0 +1,124 @@
+{
+  "name": "stackfizz-theme",
+  "displayName": "Stackfizz Theme: Neon, Pastel & Custom Colors",
+  "description": "%description%",
+  "version": "0.2.0",
+  "publisher": "devstash",
+  "icon": "media/stackfizz-theme-icon.png",
+  "author": {
+    "name": "Adesh Shukla"
+  },
+  "license": "MIT",
+  "homepage": "https://devstash.me",
+  "pricing": "Free",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adeshukla/devstash-vscode",
+    "directory": "stackfizz-theme"
+  },
+  "bugs": {
+    "url": "https://github.com/adeshukla/devstash-vscode/issues"
+  },
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "theme",
+    "dark theme",
+    "light theme",
+    "neon",
+    "pastel",
+    "high contrast",
+    "color blind",
+    "theme editor",
+    "customize"
+  ],
+  "galleryBanner": {
+    "color": "#10102b",
+    "theme": "dark"
+  },
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "devstack.theme.customize",
+        "title": "%command.customize%",
+        "category": "Stackfizz"
+      },
+      {
+        "command": "devstack.theme.reset",
+        "title": "%command.reset%",
+        "category": "Stackfizz"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "stackfizz-theme",
+          "title": "%view.container%",
+          "icon": "media/theme-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "stackfizz-theme": [
+        {
+          "type": "webview",
+          "id": "devstack.theme.view",
+          "name": "%view.name%"
+        }
+      ]
+    },
+    "themes": [
+      {
+        "label": "Stackfizz Night",
+        "uiTheme": "vs-dark",
+        "path": "./themes/stackfizz-night-color-theme.json"
+      },
+      {
+        "label": "Stackfizz Day",
+        "uiTheme": "vs",
+        "path": "./themes/stackfizz-day-color-theme.json"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "node esbuild.mjs --production",
+    "build": "node esbuild.mjs",
+    "build:prod": "node esbuild.mjs --production",
+    "build:themes": "node scripts/build-themes.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p . --noEmit && tsc -p src/webview --noEmit",
+    "test": "vitest run src --passWithNoTests",
+    "package": "vsce package --no-dependencies",
+    "test:integration": "node esbuild.mjs && node scripts/build-integration.mjs && vscode-test"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.20.0",
+    "@types/vscode": "1.105.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.1"
+  },
+  "l10n": "./l10n"
+}

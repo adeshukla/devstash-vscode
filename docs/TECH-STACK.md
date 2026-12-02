@@ -33,7 +33,7 @@ The deprecated `@vscode/webview-ui-toolkit` isn't used. Build plain React compon
 | AI Agents | `@modelcontextprotocol/sdk` 1.32.x | – |
 | Utilities | `esbuild` transform (JS minify), `lightningcss` (CSS), `prettier` + `@prettier/plugin-php` | Ruff (Python format), Phpactor |
 | Container Templates | `dockerode` 5.x | Uses the user's Docker or Podman |
-| Theme + Fonts | – | Font files from official releases |
+| Theme (`stackfizz-theme`) | zod (webview messages, look import) | Font files from official releases (v0.2) |
 
 ## Performance budgets (checked in CI)
 - Activation: lazy (`onCommand`, `onView`, `workspaceContains:.stackfizz.json`). No `*` activation.

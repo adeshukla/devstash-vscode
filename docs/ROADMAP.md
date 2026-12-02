@@ -48,7 +48,7 @@ Ship small, publish early, and let installs decide what comes next. Timeline ass
 ## Phase 5: Demand-driven (week 19+)
 - stackfizz-utilities 0.2+: format-everything, Phpactor setup, encoders
 - stackfizz-container-templates: compose templates for users who already run Docker or Podman
-- stackfizz-theme-fonts: themes and open-license fonts
+- stackfizz-theme: themes, a Customize panel and (later) open-license fonts
 - Hindi localization of all UI strings (a real differentiator for Indian developers)
 - Extension Packs: Starter, PHP Pack, CMS Pack, Full-stack Pack, AI Pack
 

@@ -1,0 +1,15 @@
+# Allowlist: only these files go into the VSIX (keeps secrets, sources and tests out).
+**
+!dist/extension.js
+!dist/extension.js.LEGAL.txt
+!dist/THIRD-PARTY-NOTICES.txt
+!dist/webview/customize.js
+!themes/**
+!media/stackfizz-theme-icon.png
+!media/theme-icon.svg
+!package.json
+!package.nls*.json
+!l10n/**
+!README.md
+!CHANGELOG.md
+!LICENSE

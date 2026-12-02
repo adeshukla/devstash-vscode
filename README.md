@@ -21,7 +21,7 @@ Each gets its own `stackfizz-<name>/` folder when work on it starts. Plans and o
 | `stackfizz-mail-share` | Apps that send email, client demos, webhooks | Stackfizz |
 | `stackfizz-ai-agents` | Copilot, Claude and Cursor users | Stackfizz (Databases recommended) |
 | `stackfizz-container-templates` | Docker or Podman users | Stackfizz + a container engine |
-| `stackfizz-theme-fonts` | Everyone | Nothing |
+| `stackfizz-theme` | Everyone | Nothing |
 
 Every extension folder has the same layout:
 

@@ -30,7 +30,7 @@ jobs:
       - name: Integration tests (real VS Code)
         shell: bash
         run: |
-          for pkg in stackfizz stackfizz-utilities; do
+          for pkg in stackfizz stackfizz-utilities stackfizz-theme; do
             if [ "$RUNNER_OS" = "Linux" ]; then
               xvfb-run -a pnpm --filter "$pkg" test:integration
             else
