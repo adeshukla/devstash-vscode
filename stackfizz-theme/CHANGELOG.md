@@ -4,8 +4,8 @@ All notable changes to this extension are listed here. Versions with an odd mino
 
 ## [Unreleased]
 
-## [0.1.1] - 2026-12-02 (pre-release)
-First pre-release.
+## [0.2.0] - 2026-12-02
+First release.
 
 ### Added
 - Stackfizz Night and Stackfizz Day themes; syntax tuned for PHP, TS/JS, CSS, HTML, JSON, Markdown and Python.

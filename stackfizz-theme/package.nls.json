@@ -1,5 +1,5 @@
 {
-  "description": "A modern Night and Day theme with 13 hand-designed presets (neon, clean, pastel, high contrast) and a built-in editor: change every syntax and window colour, save your own themes, pick and install fonts. Every colour stays readable.",
+  "description": "13 hand-crafted Night & Day themes (neon, clean, pastel, high contrast) plus a live editor: restyle every color, save your own looks, install free coding fonts. Always readable.",
   "command.customize": "Customize Theme",
   "command.reset": "Reset Theme Customizations",
   "view.container": "Stackfizz Theme",

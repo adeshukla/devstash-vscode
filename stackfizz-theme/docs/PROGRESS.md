@@ -3,8 +3,8 @@
 | Field | Value |
 | --- | --- |
 | Status | v0.1 code done; manual editor check open |
-| Current version | 0.1.1 (pre-release, packaged, not published) |
-| Working on | v0.1: Pre-release: themes + Customize panel |
+| Current version | 0.2.0 (release, packaged, not published) |
+| Working on | v0.2: first release (themes, editor, fonts) |
 | Blocked by | – |
 | Last updated | 2026-11-30 |
 
@@ -32,6 +32,7 @@
 - [x] 2026-11-30, from the user's test: (1) panel too long → presets in category tabs (keyboard arrows work), every other section collapsible with its current value in the header, open state remembered; (2) category names hard to see → they're now tab buttons; (3) an installed font still said "not installed" → the panel now also checks the user font folder (`onDisk`), shows "installed, restart VS Code", and the message says a full restart is needed (verified: JetBrains Mono's files + HKCU entries were correct; a freshly started Chromium detects it)
 - [x] 2026-12-01: 0.1.1 listing: README screenshots generated from the real palette and panel script (`media/readme/`, kept out of the VSIX), pre-release note, preset count 25 in all 8 descriptions, publish kit in `docs/PUBLISH.md`; CI green on Windows, macOS, Linux (PR #3)
 - [x] 2026-12-02, from the user's review ("not modern, weak colour combinations, poor separation, want deeper control, simple panel"): presets rebuilt as 13 hand-designed Night+Day palettes in four families (Neon, Clean, Pastel, Contrast) + From your colour, picked from a demo after two rejected rounds; **Make it yours** (every syntax colour with bold/italic, every window colour, per Night/Day, live mini preview that lights up what a row changes, readability check + Fix); **Save as my theme** (Yours tab, delete with confirmation); **Night | Day** switch at the top of the panel; removed effect sliders, contrast levels, accent presets and the old "Your colours" section; stored choices migrate field by field (text & fonts survive). 283 unit tests (fewer combinations, same checks); README rewritten with new images
+- [x] 2026-12-02: first **release** is 0.2.0, not a pre-release (user's call): even minor per the suite rule; title "Stackfizz Theme: Neon, Pastel & Custom Colors", new short description in 8 languages, README opening rewritten, images load from the `stackfizz-theme@v0.2.0` tag. 0.1.x was never published
 - [ ] Before publishing: manual test on a second machine (user doing it), README screenshots, test in Cursor/Open VSX editor, Marketplace publisher + Trusted Publishing set up, commit + tag `stackfizz-theme@v0.1.0`
 - [ ] **Manual check of font install** on Windows (then macOS, Linux): install a font, restart VS Code, confirm it's used; confirm the HKCU entry and the licence file
 - [x] Panel UI exercised in a browser harness with the real panel script (2026-11-30): preset switch applies its effects, colour picker → warning → Fix, ↺ back to preset, colours kept across presets, slider messages

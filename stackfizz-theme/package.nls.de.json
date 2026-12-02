@@ -1,5 +1,5 @@
 {
-  "description": "Ein modernes Night- und Day-Theme mit 13 handgestalteten Vorlagen (Neon, klar, Pastell, hoher Kontrast) und eingebautem Editor: jede Syntax- und Fensterfarbe ändern, eigene Themes speichern, Schriften wählen und installieren. Jede Farbe bleibt gut lesbar.",
+  "description": "13 handgestaltete Night- & Day-Themes (Neon, klar, Pastell, hoher Kontrast) plus Live-Editor: jede Farbe anpassen, eigene Looks speichern, kostenlose Programmierschriften installieren. Immer gut lesbar.",
   "command.customize": "Theme anpassen",
   "command.reset": "Theme-Anpassungen zurücksetzen",
   "view.container": "Stackfizz Theme",

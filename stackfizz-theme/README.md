@@ -1,10 +1,14 @@
 # Stackfizz Theme
 
-A modern Night and Day theme for VS Code: 13 hand-designed presets, a theme made from your own colour, and a built-in editor for every syntax and window colour. Every colour the theme makes is readable (WCAG AA), and the panel warns you before a colour you pick isn't.
+**Make VS Code yours, in one click or a hundred.** 13 hand-crafted Night & Day themes, from glowing neon to calm pastel, plus a live editor that restyles every colour while you watch. Save your own looks, install free coding fonts, and never end up with text you can't read.
 
-> **Pre-release.** Everything works; feedback and issues are welcome on [GitHub](https://github.com/adeshukla/devstash-vscode/issues).
+- **13 themes, each with a Night and a Day:** Neon, Clean, Pastel and High-contrast families
+- **From your colour:** pick one colour, get a whole theme
+- **Make it yours:** every syntax and window colour, bold and italic, with a live preview
+- **Text & fonts:** six free coding fonts in one click, plus size, spacing and cursor
+- **Always readable:** every colour checked against WCAG AA, with a one-click **Fix**
 
-![Twelve Stackfizz presets showing the same PHP code: Neon Night, Retro Dusk, Volt, Polar, Mallow, Peach, Vivid and High Ink at night; Carbon, Meadow, Punch and Clear Sight by day](https://raw.githubusercontent.com/adeshukla/devstash-vscode/stackfizz-theme%40v0.1.1/stackfizz-theme/media/readme/presets.png)
+![Twelve Stackfizz presets showing the same PHP code: Neon Night, Retro Dusk, Volt, Polar, Mallow, Peach, Vivid and High Ink at night; Carbon, Meadow, Punch and Clear Sight by day](https://raw.githubusercontent.com/adeshukla/devstash-vscode/stackfizz-theme%40v0.2.0/stackfizz-theme/media/readme/presets.png)
 
 ## Get started
 1. Pick **Stackfizz Night** or **Stackfizz Day**: **File → Preferences → Theme → Color Theme** (**Ctrl+K Ctrl+T**, **Cmd+K Cmd+T** on macOS).
@@ -12,7 +16,7 @@ A modern Night and Day theme for VS Code: 13 hand-designed presets, a theme made
 
 Everything is in that side panel: a **Night | Day** switch, the presets, **Make it yours**, **Text & fonts** and **More options**. Changes show in the editor straight away; **Cancel** puts everything back.
 
-<img src="https://raw.githubusercontent.com/adeshukla/devstash-vscode/stackfizz-theme%40v0.1.1/stackfizz-theme/media/readme/side-panel.png" alt="The Stackfizz Theme side panel: Night and Day switch, preset families, and Make it yours with a live preview and every syntax colour with bold and italic" width="360">
+<img src="https://raw.githubusercontent.com/adeshukla/devstash-vscode/stackfizz-theme%40v0.2.0/stackfizz-theme/media/readme/side-panel.png" alt="The Stackfizz Theme side panel: Night and Day switch, preset families, and Make it yours with a live preview and every syntax colour with bold and italic" width="360">
 
 ## 13 presets
 Each one has its own Night and Day palette, and every part of the window (activity bar, side bar, tabs, editor, terminal, status bar) is a clearly separate surface.
@@ -27,7 +31,7 @@ Each one has its own Night and Day palette, and every part of the window (activi
 ### From your colour
 Under **Yours**, pick one colour and the whole theme is built from it: surfaces, syntax and highlights, kept readable.
 
-![Themes generated from red, green, yellow and purple, each in Night and Day](https://raw.githubusercontent.com/adeshukla/devstash-vscode/stackfizz-theme%40v0.1.1/stackfizz-theme/media/readme/from-your-colour.png)
+![Themes generated from red, green, yellow and purple, each in Night and Day](https://raw.githubusercontent.com/adeshukla/devstash-vscode/stackfizz-theme%40v0.2.0/stackfizz-theme/media/readme/from-your-colour.png)
 
 ## Make it yours
 Start from any preset and change anything, separately for Night and Day:

@@ -20,15 +20,17 @@ Versions follow the suite rule: **odd minor = pre-release, even minor = release*
 
 **Exit gate:** lint, typecheck and tests pass for the whole repo; contrast tests pass for both themes and every preset × Night/Day × current-line style, plus From your colour with 12 seed colours; unit tests cover scoped write, Reset, Cancel and import validation; VSIX builds and installs; manual check in PHP, TS, CSS and Markdown written in PROGRESS.md.
 
-## v0.2: Release: fonts
+## v0.2: Release: themes, Make it yours and fonts (shipping as 0.2.0)
 
-- [ ] Spike: per-user font install without admin (Windows HKCU fonts, macOS `~/Library/Fonts`, Linux `~/.local/share/fonts` + `fc-cache`)
-- [ ] OFL-only catalog: JetBrains Mono, Fira Code, Cascadia Code, Geist Mono, IBM Plex Mono, Monaspace, with pinned official URLs + SHA-256
-- [ ] Always ask first; ship each font's licence
-- [ ] Controls: editor/terminal font, size, line height, letter spacing, weight, ligatures
-- [ ] Undo restores previous settings
+The v0.1 work above ships here as the first release, together with the fonts below.
 
-**Exit gate:** works on Windows, macOS and Linux without admin rights
+- [x] Spike: per-user font install without admin (Windows HKCU fonts, macOS `~/Library/Fonts`, Linux `~/.local/share/fonts` + `fc-cache`)
+- [x] OFL-only catalog: JetBrains Mono, Fira Code, Cascadia Code, Geist Mono, IBM Plex Mono, Monaspace, with pinned official URLs + SHA-256
+- [x] Always ask first; ship each font's licence
+- [x] Controls: editor/terminal font, size, line height, letter spacing, weight, ligatures
+- [x] Undo restores previous settings
+
+**Exit gate:** works on Windows, macOS and Linux without admin rights. Windows verified by hand (files + HKCU entries, font used after a full restart); macOS and Linux covered by unit tests of the install plan, not yet by hand.
 
 ## v0.3: Pre-release: variants
 
