@@ -16,7 +16,7 @@ const entrySchema = z.strictObject({
   url: z.string(),
   sha256: z.string(),
   sizeBytes: z.int().check(z.gte(0)),
-  archive: z.enum(["zip", "tar.gz"]),
+  archive: z.enum(["zip", "tar.gz", "file"]),
   license: z.string().check(z.minLength(1), z.maxLength(100)),
   licenseUrl: z.string(),
   disabled: z.optional(z.boolean()),
@@ -71,5 +71,12 @@ export function findEntry(manifest: Manifest, spec: RuntimeSpec, platform: Platf
   if (!isAllowedUrl(entry.url, manifest.allowedHosts)) throw new Error(t("{0}: download host isn't allowed.", label));
   if (!/^[0-9a-f]{64}$/.test(entry.sha256)) throw new Error(t("{0}: the manifest has no valid SHA-256.", label));
   if (entry.sizeBytes <= 0 || entry.sizeBytes > MAX_DOWNLOAD_BYTES) throw new Error(t("{0}: the manifest has no valid size.", label));
+  if (entry.archive === "file" && !fileNameOf(entry.url)) throw new Error(t("{0}: download host isn't allowed.", label));
   return entry;
+}
+
+/** For archive "file": the last URL segment, only if it is a plain file name (composer.phar). */
+export function fileNameOf(url: string): string | undefined {
+  const name = new URL(url).pathname.split("/").pop() ?? "";
+  return /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,99}$/.test(name) ? name : undefined;
 }

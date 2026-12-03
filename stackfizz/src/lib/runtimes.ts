@@ -5,7 +5,7 @@ import type { Platform, RuntimeSpec } from "@devstack/api";
 import { downloadVerified, type DownloadOptions } from "./download";
 import { extractArchive } from "./extract";
 import { t } from "./i18n";
-import { findEntry, type Manifest, type ManifestEntry } from "./manifest";
+import { fileNameOf, findEntry, type Manifest, type ManifestEntry } from "./manifest";
 
 const READY = ".stackfizz-ready";
 
@@ -80,7 +80,7 @@ export class RuntimeStore {
       if (opts.onProgress) dl.onProgress = opts.onProgress;
       await (this.options.download ?? downloadVerified)(entry.url, archive, dl);
       await mkdir(join(this.options.root, entry.name), { recursive: true });
-      await extractArchive(archive, entry.archive, folder);
+      await extractArchive(archive, entry.archive, folder, undefined, entry.archive === "file" ? fileNameOf(entry.url) : "");
       await writeFile(join(folder, READY), new Date().toISOString());
     } finally {
       await rm(archive, { force: true });

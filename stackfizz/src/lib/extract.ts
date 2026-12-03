@@ -19,7 +19,8 @@ const gunzipAsync = promisify(gunzip);
  *  - Extracts into a temp folder next to the target, then renames it into place.
  */
 
-export type ArchiveKind = "zip" | "tar.gz";
+/** "file": the download is not an archive but one file (like composer.phar), kept under `fileName`. */
+export type ArchiveKind = "zip" | "tar.gz" | "file";
 
 export interface ArchiveEntry {
   name: string;
@@ -31,10 +32,15 @@ export interface ArchiveEntry {
 /** Default cap on total unpacked bytes (4 GB). */
 export const MAX_UNPACKED_BYTES = 4 * 1024 * 1024 * 1024;
 
-export async function extractArchive(archive: string, kind: ArchiveKind, target: string, maxBytes = MAX_UNPACKED_BYTES): Promise<void> {
+export async function extractArchive(archive: string, kind: ArchiveKind, target: string, maxBytes = MAX_UNPACKED_BYTES, fileName = ""): Promise<void> {
   // ponytail: reads the whole archive into memory; fine for runtimes (< ~200 MB). Stream if that grows.
   const buf = await readFile(archive);
-  const entries = kind === "zip" ? await readZip(buf, maxBytes) : await readTarGz(buf, maxBytes);
+  const entries =
+    kind === "zip"
+      ? await readZip(buf, maxBytes)
+      : kind === "tar.gz"
+        ? await readTarGz(buf, maxBytes)
+        : [{ name: checkName(fileName), dir: false, executable: true, data: buf }];
   const tmp = `${target}.tmp-${randomBytes(4).toString("hex")}`;
   try {
     await mkdir(tmp, { recursive: true });

@@ -68,6 +68,17 @@
       "archive": "zip",
       "license": "Apache-2.0",
       "licenseUrl": "https://github.com/caddyserver/caddy/blob/v2.11.9/LICENSE"
+    },
+    {
+      "name": "composer",
+      "version": "2.11.3",
+      "platform": "win32-x64",
+      "url": "https://getcomposer.org/download/2.11.3/composer.phar",
+      "sha256": "04f8b003da4e3a2459056591fbfebd02b4dc3e5adeb158616b90cf55a65113ec",
+      "sizeBytes": 3820169,
+      "archive": "file",
+      "license": "MIT",
+      "licenseUrl": "https://github.com/composer/composer/blob/2.11.3/LICENSE"
     }
   ]
 }

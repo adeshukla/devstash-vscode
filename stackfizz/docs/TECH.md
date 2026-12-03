@@ -42,7 +42,7 @@ See `../docs/TECH-STACK.md`. Summary: TypeScript 6 (strict), esbuild bundle (`di
 ## Runtimes downloaded on demand
 All downloads go through Core's runtime manager and manifest (HTTPS, host allowlist, SHA-256, license shown first). See `../docs/LEGAL-COMPLIANCE.md` §3.
 
-None shipped by Core itself. Other extensions add entries to `runtimes/manifest.json` (`archive`: `zip` or `tar.gz`, `sizeBytes` exact, `sha256` lowercase hex).
+None shipped by Core itself. Other extensions add entries to `runtimes/manifest.json` (`archive`: `zip`, `tar.gz`, or `file` for a single download such as composer.phar, kept under its URL file name; `sizeBytes` exact, `sha256` lowercase hex).
 
 ## Commands
 | Command ID | Title |
