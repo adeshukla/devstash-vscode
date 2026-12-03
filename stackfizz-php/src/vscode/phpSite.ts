@@ -12,6 +12,7 @@ import { ReloadServer } from "../lib/reloadServer";
 import { SharedCaddy, SiteConflictError } from "../lib/sharedCaddy";
 import { batchKind, siteDefaults } from "../lib/site";
 import { accessLine, Tail } from "../lib/tail";
+import { COMPOSER_VERSION, composerShim } from "../lib/composer";
 import { CADDY_VERSION, DEFAULT_PHP, PHP_VERSIONS, resolvePhp, shortPhp } from "../lib/versions";
 
 const t = vscode.l10n.t;
@@ -23,7 +24,7 @@ export interface SiteHost {
   /** Our globalStorage: shared by every window of this VS Code profile. */
   storage: string;
   /** Called with this site's php and php.ini folders when it starts, undefined when it stops (terminal PATH). */
-  onRuntime(site: PhpSite, php: { dir: string; iniDir: string } | undefined): void;
+  onRuntime(site: PhpSite, php: { dir: string; iniDir: string; binDir?: string } | undefined): void;
   /** Editor link that opens this site's log (fatal-error bar). */
   logUrl(site: PhpSite): string;
   /** Remembers php-cgi PIDs so a crashed window's processes can be found later. */
@@ -227,6 +228,8 @@ export class PhpSite implements ServiceProvider {
       this.running = { siteId, pool, reload, caddy, disposables, php: version, errorLog };
       this.host.trackPids(this, pool.pids);
       this.host.onRuntime(this, { dir: phpDir, iniDir });
+      // Composer (feature 8): only for projects that use it, after the site is up so start stays fast.
+      if (names.includes("composer.json")) void this.addComposer(phpDir, iniDir, version);
       const url = `http://${defaults.domain}${port === 80 ? "" : `:${port}`}/`;
       this.log(t("Running at {0} with PHP {1}, document root {2}.", url, version, realRoot));
       return this.set({ state: "running", port, url, message: t("PHP {0}", shortPhp(version)) });
@@ -255,6 +258,19 @@ export class PhpSite implements ServiceProvider {
   }
 
   /** File changes inside the project, including ones made outside VS Code (git pull). Debounced into one message. */
+  /** Downloads composer.phar (Core asks first) and puts composer.bat on the terminal PATH. Failure only logs. */
+  private async addComposer(phpDir: string, iniDir: string, version: string): Promise<void> {
+    try {
+      const composerDir = await this.host.core.runtimes.ensure({ name: "composer", version: COMPOSER_VERSION });
+      const binDir = join(this.host.storage, "bin", version);
+      await mkdir(binDir, { recursive: true });
+      await writeFile(join(binDir, "composer.bat"), composerShim(join(phpDir, "php.exe"), join(composerDir, "composer.phar")));
+      if (this.running?.php === version) this.host.onRuntime(this, { dir: phpDir, iniDir, binDir });
+    } catch (error) {
+      this.log(`Composer: ${(error as Error).message}`);
+    }
+  }
+
   private watch(): vscode.Disposable {
     const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(this.folder, "**/*.{php,js,mjs,html,htm,twig,css}"));
     const pending = new Set<string>();

@@ -2,11 +2,16 @@
 // Core (../stackfizz) is loaded too: this extension lists it in extensionDependencies. Build Core first.
 import { defineConfig } from "@vscode/test-cli";
 
-export default defineConfig({
-  files: ".tmp/integration/**/*.test.cjs",
+const common = {
   version: "1.105.0", // matches engines.vscode
   extensionDevelopmentPath: [".", "../stackfizz"],
-  workspaceFolder: "./test/fixtures/site",
   launchArgs: ["--disable-extensions", "--disable-workspace-trust"],
   mocha: { ui: "tdd", timeout: 20000 },
-});
+};
+
+export default defineConfig([
+  // No folder open: nothing activates us at startup, so activation time is measured for real.
+  { ...common, label: "activation", files: ".tmp/integration/extension.test.cjs" },
+  // A PHP fixture site, started and fetched over HTTP (site.test.ts; needs STACKFIZZ_TEST_RUNTIMES).
+  { ...common, label: "site", files: ".tmp/integration/site.test.cjs", workspaceFolder: "./test/fixtures/site" },
+]);

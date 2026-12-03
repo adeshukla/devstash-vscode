@@ -154,7 +154,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         if (!php) return;
         const env = context.environmentVariableCollection;
         env.description = t("PHP from Stackfizz PHP Server is first on PATH.");
-        env.prepend("PATH", php.dir + delimiter);
+        env.prepend("PATH", (php.binDir ? php.binDir + delimiter : "") + php.dir + delimiter);
         env.replace("PHPRC", php.iniDir);
       },
       logUrl: (s) => `${vscode.env.uriScheme}://${EXTENSION_ID}/log?site=${encodeURIComponent(s.id)}`,

@@ -10,7 +10,7 @@ import { join } from "node:path";
 import * as vscode from "vscode";
 import WebSocket from "ws";
 
-const RUNTIMES = [["php", "8.4.28"], ["caddy", "2.11.9"]] as const;
+const RUNTIMES = [["php", "8.4.28"], ["caddy", "2.11.9"], ["composer", "2.11.3"]] as const;
 
 interface Status {
   state: string;
@@ -69,6 +69,13 @@ suite("PHP site end to end", function () {
     assert.match(page.body, /<script src="\/__stackfizz\/client\.js"><\/script>/, "live reload client injected");
     assert.equal(page.headers["cache-control"], "no-store");
     assert.equal(page.headers["x-powered-by"], undefined, "expose_php off");
+  });
+
+  test("puts composer.bat next to PHP for a project with composer.json", async () => {
+    const ext = vscode.extensions.getExtension("devstash.stackfizz-php")!;
+    const shim = join(ext.extensionPath, ".vscode-test/user-data/User/globalStorage/devstash.stackfizz-php/bin/8.4.28/composer.bat");
+    for (let i = 0; i < 50 && !existsSync(shim); i++) await new Promise((r) => setTimeout(r, 100));
+    assert.match(await readFile(shim, "utf8"), /php\.exe" ".*composer\.phar" %\*/);
   });
 
   test("blocks hidden files and foreign hosts", async () => {
