@@ -163,7 +163,7 @@
     "typecheck": "tsc -p . --noEmit",
     "test": "vitest run src --passWithNoTests",
     "package": "vsce package --no-dependencies",
-    "test:integration": "node esbuild.mjs && node scripts/build-integration.mjs && vscode-test"
+    "test:integration": "node esbuild.mjs && node scripts/build-integration.mjs && vscode-test && node scripts/check-leftovers.mjs && node scripts/test-restricted.mjs"
   },
   "devDependencies": {
     "@devstack/api": "workspace:*",

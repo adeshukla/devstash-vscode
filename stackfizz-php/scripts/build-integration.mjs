@@ -2,7 +2,7 @@
 import * as esbuild from "esbuild";
 
 await esbuild.build({
-  entryPoints: ["test/integration/extension.test.ts", "test/integration/site.test.ts"],
+  entryPoints: ["test/integration/extension.test.ts", "test/integration/site.test.ts", "test/integration/restricted.test.ts"],
   bundle: true,
   platform: "node",
   format: "cjs",

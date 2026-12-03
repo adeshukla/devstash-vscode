@@ -60,7 +60,7 @@ Not exposed by the API today: PID tracking for more than one PID per service, th
 | `dist/extension.js` | < 500 KB (suite TECH-STACK says < 300 KB for non-Core; we aim for that) | `build:prod` output | 125 KB ✓ |
 | Activation | < 100 ms local, < 500 ms CI | integration test ("activation" config, no folder open) | 26.7 ms ✓ |
 | Startup activation without `.stackfizz.json` | none | `activationEvents` = `workspaceContains:.stackfizz.json` + command activation | ✓ |
-| Site start (runtimes present) | < 3 s | integration test (`site.test.ts`), runtimes already downloaded | 272–281 ms ✓ |
+| Site start (runtimes present) | < 3 s | integration test (`site.test.ts`), runtimes already downloaded | 272–293 ms; 690 ms on the very first start of fresh binaries ✓ |
 | Proxy overhead (if spike d picks a proxy) | < 5 ms/request | spike d: auto_prepend injection chosen, no proxy | +0.05 ms p50 ✓ |
 | Save → browser updated | < 300 ms | integration test: file write → reload message on the site's WebSocket | 193–198 ms ✓ |
 | Idle | no polling loops; watcher scoped to the project and debounced (100 ms) | code review: fs.watch for logs, FileSystemWatcher for files, no timers | ✓ |
@@ -68,5 +68,5 @@ Not exposed by the API today: PID tracking for more than one PID per service, th
 
 ## Testing
 - Unit (Vitest, `src/lib`): config generator incl. injection cases, docroot, php.ini, host check, reload classification, settings validation, i18n completeness.
-- Integration (`@vscode/test-cli`, Core loaded from `../stackfizz`): activation, commands, start/stop a fixture PHP site and fetch it over HTTP.
+- Integration (`@vscode/test-cli`, Core loaded from `../stackfizz`): activation with no folder open; two fixture sites (`test/fixtures/sites.code-workspace`) started, fetched over HTTP, Composer shim, error bar, hidden files, save → reload; then `scripts/check-leftovers.mjs` (no php-cgi/Caddy after VS Code closes) and `scripts/test-restricted.mjs` (Restricted Mode). The site suite needs `STACKFIZZ_TEST_RUNTIMES`; `scripts/fetch-test-runtimes.mjs <dir>` fills it from the manifest (CI does this on Windows).
 - Manual: checklist in PROGRESS.md.

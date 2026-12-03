@@ -69,9 +69,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     } else if (status.state === "error" && status.message) {
       const doctor = t("Run Doctor");
       const logs = t("Show logs");
-      const p = await vscode.window.showWarningMessage(status.message, doctor, logs);
-      if (p === doctor) void vscode.commands.executeCommand("stackfizz.doctor");
-      if (p === logs) void vscode.commands.executeCommand("stackfizz.logs.show");
+      // Not awaited: the command returns now, the notification stays until the user picks.
+      void vscode.window.showWarningMessage(status.message, doctor, logs).then((p) => {
+        if (p === doctor) void vscode.commands.executeCommand("stackfizz.doctor");
+        if (p === logs) void vscode.commands.executeCommand("stackfizz.logs.show");
+      });
     }
   };
 

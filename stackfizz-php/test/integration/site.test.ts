@@ -52,9 +52,8 @@ suite("PHP site end to end", function () {
     await ext.activate();
   });
 
-  suiteTeardown(async () => {
-    for (const id of [SITE, SITE2]) await vscode.commands.executeCommand("devstack.web.stop", id);
-  });
+  // No teardown on purpose: the first site is still running when VS Code closes, and
+  // scripts/check-leftovers.mjs then checks that deactivate() stopped PHP and Caddy.
 
   test("starts within budget and serves PHP", async () => {
     const started = performance.now();

@@ -30,12 +30,14 @@
 - [x] PHP Sites view in the Stackfizz sidebar
 - [x] Orphan php-cgi cleanup (asks first) and dead-window Caddy routes pruned
 - [x] l10n: 81 strings + package.nls in 8 languages; i18n test scans extension.ts and src/vscode
-- [x] CI: stackfizz-php in the integration loop (the site suite skips there: no runtimes in CI yet)
-- [x] Checks (2026-12-03): lint ✓, typecheck ✓, 103 unit tests ✓, Core 116 unit tests ✓, integration 1 + 6 ✓; budgets in TECH.md
+- [x] CI: stackfizz-php in the integration loop; on Windows CI downloads PHP/Caddy/Composer from the manifest (SHA-256 checked, `scripts/fetch-test-runtimes.mjs`) so the site suite runs there too
+- [x] Restricted Mode integration test (`scripts/test-restricted.mjs`: own profile, trust prompt off, fixture outside the repo, since test-cli always disables workspace trust)
+- [x] Leftover check: the site suite leaves a site running, VS Code closes, `scripts/check-leftovers.mjs` finds no php-cgi or Caddy (also checked that it does catch a leftover Caddy)
+- [x] Fix: a start error no longer blocks the Start command until its notification is dismissed (found by the Restricted Mode test)
+- [x] Checks (2026-12-03): lint ✓, typecheck ✓, 103 unit tests ✓, Core 116 unit tests ✓, integration: activation 1 ✓, site 6 ✓, leftovers ✓, Restricted Mode ✓; budgets in TECH.md
 
 ### Not done in v0.1 (open)
-- Integration test for Restricted Mode (P10): code checks `isTrusted`; no automated test yet
-- Site suite in CI: needs CI to download and cache the three runtimes first
+- CI downloads the runtimes (~57 MB) on every Windows run; add actions/cache (pinned SHA) if that gets slow
 - Native-speaker review of the 7 translations
 
 ## Decision log
@@ -128,7 +130,7 @@ Same site, 2 php-cgi, 1500 requests at concurrency 1 and 3000 at 10, after warm-
 - [x] PHP save reloads (integration test)
 - [x] No stale page after edit (integration test)
 - [ ] Two VS Code windows share one Caddy; stopping one site leaves the other running
-- [ ] VS Code closed → no Caddy/php-cgi left running (after the integration run: none left ✓; check a normal window close by hand)
+- [x] VS Code closed → no Caddy/php-cgi left running (integration: `check-leftovers.mjs`)
 - [ ] Site Settings: save each field, wrong values show the error under the field, NVDA reads hint and error
 - [ ] PHP Sites view with keyboard only
 - [ ] New terminal: `php -v` and `composer -V` use the site's PHP
