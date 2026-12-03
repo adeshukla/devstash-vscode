@@ -34,7 +34,28 @@ See PHASES.md.
 | 2026-12-03 | Dropped scaffold placeholders for v0.2+ (listSites API, newProject, Xdebug, HTTPS, server choice) | Backlog in PLAN.md; no speculative code |
 
 ## Spike findings
-_a–e from PHASES.md go here._
+### Runtimes pinned (2026-12-03, checksums verified against the official ones)
+| Runtime | URL | Bytes | SHA-256 |
+| --- | --- | --- | --- |
+| PHP 8.3.37 NTS vs16 x64 | https://downloads.php.net/~windows/releases/archives/php-8.3.37-nts-Win32-vs16-x64.zip | 34185054 | 38808a798485e1c0938dfcce7e942131415fc6c7834f83a5a85a4c4edb5539d6 (releases.json) |
+| PHP 8.4.28 NTS vs17 x64 | https://downloads.php.net/~windows/releases/archives/php-8.4.28-nts-Win32-vs17-x64.zip | 35384096 | c1f9280588b7b6ad7b518969022f0b0175f106fab9d0639ad0e4ce7cd47ac1ed (releases.json + downloaded) |
+| PHP 8.5.13 NTS vs17 x64 | https://downloads.php.net/~windows/releases/archives/php-8.5.13-nts-Win32-vs17-x64.zip | 36399949 | 4ae6c72bc0ca4f6b8f3e9b107874bae0135699f3aabe6c26a1f6103d040eea97 (releases.json) |
+| Caddy 2.11.9 windows_amd64 | https://github.com/caddyserver/caddy/releases/download/v2.11.9/caddy_2.11.9_windows_amd64.zip | 18384117 | ad93112d335ee687100c4c9f11bced16ca590377976b7fe7883882b9e797e472 (official SHA-512 matched, SHA-256 computed) |
+| Composer 2.11.3 | https://getcomposer.org/download/2.11.3/composer.phar | 3820169 | 04f8b003da4e3a2459056591fbfebd02b4dc3e5adeb158616b90cf55a65113ec (official .sha256sum) |
+
+windows.php.net redirects to downloads.php.net, so the manifest uses downloads.php.net directly (archives/ path, stable after newer patches ship) and allowlists that host.
+
+### b. Visual C++ runtime + Smart App Control (2026-12-03, partial)
+- VC++ 2015–2022 x64 runtime is detectable from `HKLM\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\X64` (Installed=1, Version) or from `System32\vcruntime140.dll` + `vcruntime140_1.dll`. Present on this machine (14.50.35719).
+- **Blocker: Smart App Control (Windows 11) blocks php.exe and php-cgi.exe** from windows.php.net ("An Application Control policy has blocked this file"; Code Integrity events 3077/3118). The PHP binaries aren't Authenticode-signed and have no cloud reputation. Caddy (also unsigned) is allowed by reputation. SAC is on by default on clean Windows 11 installs, so real users hit this. Files can't be allowlisted under SAC.
+
+### e. Shared Caddy admin API (2026-12-03, done)
+- Admin on `127.0.0.1:<port>` with `enforce_origin: true`, `origins: ["127.0.0.1:<port>"]`: no Origin → 403; `Origin: http://evil.com` → 403; rebinding `Host: evil.com` → 403; cross-site `POST /load` → 403; our client with the matching Origin → 200. **Chosen.**
+- Unix-socket admin rejected: Node on Windows connects only to named pipes, not AF_UNIX sockets.
+- Lock file in globalStorage (shared by every window of the same VS Code profile): pid + admin port, created with `open(..., "wx")`.
+- Live routes (verified): `PUT /config/apps/http/servers/sf/routes/0` inserts a site route (with `@id`) ahead of the catch-all; `DELETE /id/<id>` removes it; `POST /stop` when the last site goes.
+- **Must set `automatic_https.disable` on the server**: with a host matcher, Caddy otherwise switches the listener to HTTPS and may try to install its local CA. With it off: no PKI/trust activity in the log.
+- **Must keep a catch-all route** (421): with no routes Caddy answers 200 with an empty body. Verified: unknown host → 421, deleted site → 421.
 
 ## Manual checklist (v0.1)
 - [ ] Clean Windows 11 machine, first run
