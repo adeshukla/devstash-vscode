@@ -1,0 +1,13 @@
+{
+  "description": "Visual Studio Code से PHP साइटें http://<folder>.localhost पर चलाएँ: हर प्रोजेक्ट का अपना PHP वर्ज़न, एक साथ कई साइटें, लाइव रीलोड और Composer। पहले Windows पर। Stackfizz ज़रूरी है।",
+  "category": "Stackfizz",
+  "command.start": "PHP साइट शुरू करें",
+  "command.stop": "PHP साइट रोकें",
+  "command.openSite": "साइट ब्राउज़र में खोलें",
+  "command.clearCache": "कैश साफ़ करें (PHP फिर से शुरू करें)",
+  "command.siteSettings": "साइट सेटिंग्स",
+  "config.title": "Stackfizz PHP Server",
+  "config.defaultPhp": "उन प्रोजेक्ट के लिए PHP वर्ज़न जिनकी `.stackfizz.json` में कोई वर्ज़न नहीं है।",
+  "config.port": "पसंदीदा पोर्ट। अगर यह व्यस्त है, तो अगला खाली पोर्ट इस्तेमाल होगा।",
+  "untrusted": "Restricted Mode में कोई PHP साइट शुरू नहीं हो सकती।"
+}

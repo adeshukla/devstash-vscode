@@ -1,0 +1,13 @@
+{
+  "description": "PHP-Websites direkt aus Visual Studio Code unter http://<ordner>.localhost: eine PHP-Version pro Projekt, mehrere Websites gleichzeitig, Live-Reload und Composer. Zuerst für Windows. Benötigt Stackfizz.",
+  "category": "Stackfizz",
+  "command.start": "PHP-Website starten",
+  "command.stop": "PHP-Website stoppen",
+  "command.openSite": "Website im Browser öffnen",
+  "command.clearCache": "Cache leeren (PHP neu starten)",
+  "command.siteSettings": "Website-Einstellungen",
+  "config.title": "Stackfizz PHP Server",
+  "config.defaultPhp": "PHP-Version für Projekte, deren `.stackfizz.json` keine festlegt.",
+  "config.port": "Bevorzugter Port. Ist er belegt, wird der nächste freie Port verwendet.",
+  "untrusted": "Im eingeschränkten Modus kann keine PHP-Website starten."
+}

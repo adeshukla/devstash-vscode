@@ -1,0 +1,13 @@
+{
+  "description": "Lancez des sites PHP depuis Visual Studio Code sur http://<dossier>.localhost : une version de PHP par projet, plusieurs sites à la fois, rechargement en direct et Composer. Windows d'abord. Nécessite Stackfizz.",
+  "category": "Stackfizz",
+  "command.start": "Démarrer le site PHP",
+  "command.stop": "Arrêter le site PHP",
+  "command.openSite": "Ouvrir le site dans le navigateur",
+  "command.clearCache": "Vider le cache (redémarrer PHP)",
+  "command.siteSettings": "Paramètres du site",
+  "config.title": "Stackfizz PHP Server",
+  "config.defaultPhp": "Version de PHP pour les projets dont le `.stackfizz.json` n'en indique pas.",
+  "config.port": "Port préféré. S'il est occupé, le port libre suivant est utilisé.",
+  "untrusted": "En mode restreint, aucun site PHP ne peut démarrer."
+}

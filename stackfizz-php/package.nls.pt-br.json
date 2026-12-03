@@ -1,0 +1,13 @@
+{
+  "description": "Execute sites PHP no Visual Studio Code em http://<pasta>.localhost: uma versão do PHP por projeto, vários sites ao mesmo tempo, recarga ao vivo e Composer. Primeiro no Windows. Requer o Stackfizz.",
+  "category": "Stackfizz",
+  "command.start": "Iniciar site PHP",
+  "command.stop": "Parar site PHP",
+  "command.openSite": "Abrir site no navegador",
+  "command.clearCache": "Limpar cache (reiniciar o PHP)",
+  "command.siteSettings": "Configurações do site",
+  "config.title": "Stackfizz PHP Server",
+  "config.defaultPhp": "Versão do PHP para projetos cujo `.stackfizz.json` não define uma.",
+  "config.port": "Porta preferida. Se estiver ocupada, a próxima porta livre é usada.",
+  "untrusted": "No Modo Restrito nenhum site PHP pode iniciar."
+}

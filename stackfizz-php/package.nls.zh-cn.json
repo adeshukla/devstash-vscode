@@ -1,0 +1,13 @@
+{
+  "description": "在 Visual Studio Code 中通过 http://<文件夹>.localhost 运行 PHP 网站：每个项目独立的 PHP 版本、同时运行多个网站、实时重载和 Composer。首先支持 Windows。需要 Stackfizz。",
+  "category": "Stackfizz",
+  "command.start": "启动 PHP 网站",
+  "command.stop": "停止 PHP 网站",
+  "command.openSite": "在浏览器中打开网站",
+  "command.clearCache": "清除缓存（重启 PHP）",
+  "command.siteSettings": "网站设置",
+  "config.title": "Stackfizz PHP Server",
+  "config.defaultPhp": "`.stackfizz.json` 未指定版本的项目所用的 PHP 版本。",
+  "config.port": "首选端口。若被占用，则使用下一个空闲端口。",
+  "untrusted": "在受限模式下无法启动 PHP 网站。"
+}

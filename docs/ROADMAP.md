@@ -24,7 +24,7 @@ Ship small, publish early, and let installs decide what comes next. Timeline ass
 | Extension | Version | Scope |
 | --- | --- | --- |
 | stackfizz-databases | 0.1 → 0.2 | MariaDB + PostgreSQL, DB viewer, credentials in SecretStorage, `.env` autofill |
-| stackfizz-web-server | 0.1 → 0.2 | PHP version switcher, Caddy web server, PHP live reload, `*.localhost` domains, Composer |
+| stackfizz-php | 0.1 → 0.2 | PHP version switcher, Caddy web server, PHP live reload, `*.localhost` domains, Composer |
 
 - Windows first (week 5–8), then macOS and Linux (week 9–10).
 - **Gate:** a fresh WordPress and Laravel site runs with one click on Windows, macOS and Linux, verified on clean VMs.
@@ -34,7 +34,7 @@ Ship small, publish early, and let installs decide what comes next. Timeline ass
 | --- | --- | --- |
 | stackfizz-mail-share | 0.1 → 0.2 | Mailpit inbox per project, quick public share link with consent and an auto-stop timer |
 | stackfizz-databases | 0.3 | Valkey/Garnet cache service, snapshots |
-| stackfizz-web-server | 0.3 | Local HTTPS with a name-constrained CA, Xdebug toggle |
+| stackfizz-php | 0.3 | Local HTTPS with a name-constrained CA, Xdebug toggle |
 
 - **Gate:** a Laravel app sends email that lands in the inbox, and a share link opens on a phone over mobile data.
 

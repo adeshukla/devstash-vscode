@@ -1,0 +1,13 @@
+{
+  "description": "Visual Studio Code から PHP サイトを http://<フォルダー>.localhost で実行: プロジェクトごとの PHP バージョン、複数サイトの同時実行、ライブリロード、Composer。まずは Windows 対応。Stackfizz が必要です。",
+  "category": "Stackfizz",
+  "command.start": "PHP サイトを開始",
+  "command.stop": "PHP サイトを停止",
+  "command.openSite": "サイトをブラウザーで開く",
+  "command.clearCache": "キャッシュをクリア (PHP を再起動)",
+  "command.siteSettings": "サイトの設定",
+  "config.title": "Stackfizz PHP Server",
+  "config.defaultPhp": "`.stackfizz.json` でバージョンを指定していないプロジェクトの PHP バージョン。",
+  "config.port": "優先ポート。使用中の場合は次の空きポートを使います。",
+  "untrusted": "制限モードでは PHP サイトを開始できません。"
+}

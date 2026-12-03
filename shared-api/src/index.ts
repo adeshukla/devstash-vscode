@@ -12,7 +12,7 @@ export const PUBLISHER = "devstash" as const;
 
 export const EXTENSION_IDS = {
   core: `${PUBLISHER}.stackfizz`,
-  webServer: `${PUBLISHER}.devstack-web-server`,
+  webServer: `${PUBLISHER}.stackfizz-php`,
   databases: `${PUBLISHER}.devstack-databases`,
   mailShare: `${PUBLISHER}.devstack-mail-share`,
   aiAgents: `${PUBLISHER}.devstack-ai-agents`,
