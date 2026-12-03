@@ -57,14 +57,14 @@ Not exposed by the API today: PID tracking for more than one PID per service, th
 ## Performance budgets (measured numbers go in the last column)
 | Budget | Target | How measured | Measured |
 | --- | --- | --- | --- |
-| `dist/extension.js` | < 500 KB (suite TECH-STACK says < 300 KB for non-Core; we aim for that) | build output | – |
-| Activation | < 100 ms local, < 500 ms CI | integration test | 21.8 ms (scaffold) |
+| `dist/extension.js` | < 500 KB (suite TECH-STACK says < 300 KB for non-Core; we aim for that) | `build:prod` output | 125 KB ✓ |
+| Activation | < 100 ms local, < 500 ms CI | integration test ("activation" config, no folder open) | 26.7 ms ✓ |
 | Startup activation without `.stackfizz.json` | none | `activationEvents` = `workspaceContains:.stackfizz.json` + command activation | ✓ |
-| Site start (runtimes present) | < 3 s | timer in provider, logged | – |
-| Proxy overhead (if spike d picks a proxy) | < 5 ms/request | autocannon-style loop, p50 with vs without | – |
-| Save → browser updated | < 300 ms | timestamp in reload message vs page event | – |
-| Idle | no polling loops; watcher scoped to the project and debounced (100 ms) | code review + CPU at idle | – |
-| Memory, 3 idle sites | write it down | Task Manager: Caddy + php-cgi working sets | – |
+| Site start (runtimes present) | < 3 s | integration test (`site.test.ts`), runtimes already downloaded | 272–281 ms ✓ |
+| Proxy overhead (if spike d picks a proxy) | < 5 ms/request | spike d: auto_prepend injection chosen, no proxy | +0.05 ms p50 ✓ |
+| Save → browser updated | < 300 ms | integration test: file write → reload message on the site's WebSocket | 193–198 ms ✓ |
+| Idle | no polling loops; watcher scoped to the project and debounced (100 ms) | code review: fs.watch for logs, FileSystemWatcher for files, no timers | ✓ |
+| Memory, 3 idle sites | write it down | 6 idle php-cgi (pool 2 × 3 sites) + 1 Caddy, Windows 11 | php-cgi 79 MB private / 155 MB working set; Caddy 61 MB private / 35 MB working set: **about 140 MB private in total** |
 
 ## Testing
 - Unit (Vitest, `src/lib`): config generator incl. injection cases, docroot, php.ini, host check, reload classification, settings validation, i18n completeness.

@@ -13,5 +13,5 @@ export default defineConfig([
   // No folder open: nothing activates us at startup, so activation time is measured for real.
   { ...common, label: "activation", files: ".tmp/integration/extension.test.cjs" },
   // A PHP fixture site, started and fetched over HTTP (site.test.ts; needs STACKFIZZ_TEST_RUNTIMES).
-  { ...common, label: "site", files: ".tmp/integration/site.test.cjs", workspaceFolder: "./test/fixtures/site" },
+  { ...common, label: "site", files: ".tmp/integration/site.test.cjs", workspaceFolder: "./test/fixtures/sites.code-workspace" },
 ]);

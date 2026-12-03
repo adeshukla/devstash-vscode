@@ -34,7 +34,8 @@ Source code and `.env` files in the project; the user's machine (we start long-r
 | P17 | Dangerous PHP defaults | `allow_url_include=Off`, `expose_php=Off`, `display_errors` only because it's local-only (P1) | Unit: php.ini generator |
 
 ## Known gaps (v0.1)
-- **Static-file symlinks (P6):** Caddy follows symlinks. Options: accept and document (the repo author already runs code on this machine when the folder is trusted), or route static files through PHP. Decide in spike a.
+- **Static-file symlinks (P6):** Caddy follows symlinks. Decision: accept and document it in the README. Sites start only in trusted folders, and a trusted repo's author can already run code on this machine. PHP is still held inside the project by `open_basedir`.
+- **INI values (P7/P9):** paths passed to PHP as `-d` are double-quoted. `;` (comment / open_basedir separator), `"` and `${` are refused, since INI expands `${...}`. composer.bat refuses `%` and `"`.
 - **Other local users / processes** can reach loopback ports. Same as every local dev server; documented in README.
 
 ## Before every release

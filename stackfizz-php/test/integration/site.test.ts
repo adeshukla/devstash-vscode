@@ -31,7 +31,10 @@ function get(url: string, path: string, headers: Record<string, string> = {}): P
 
 suite("PHP site end to end", function () {
   this.timeout(60000);
+  // Two folders (sites.code-workspace), so site ids are web-server.php.<folder>.
   const folder = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+  const SITE = "web-server.php.site";
+  const SITE2 = "web-server.php.site2";
   let url = "";
 
   suiteSetup(async function () {
@@ -50,12 +53,12 @@ suite("PHP site end to end", function () {
   });
 
   suiteTeardown(async () => {
-    if (url) await vscode.commands.executeCommand("devstack.web.stop");
+    for (const id of [SITE, SITE2]) await vscode.commands.executeCommand("devstack.web.stop", id);
   });
 
   test("starts within budget and serves PHP", async () => {
     const started = performance.now();
-    const status = await vscode.commands.executeCommand<Status>("devstack.web.start");
+    const status = await vscode.commands.executeCommand<Status>("devstack.web.start", SITE);
     const ms = performance.now() - started;
     console.log(`    site start (warm runtimes): ${ms.toFixed(0)} ms`);
     assert.equal(status?.state, "running", status?.message);
@@ -76,6 +79,25 @@ suite("PHP site end to end", function () {
     const shim = join(ext.extensionPath, ".vscode-test/user-data/User/globalStorage/devstash.stackfizz-php/bin/8.4.28/composer.bat");
     for (let i = 0; i < 50 && !existsSync(shim); i++) await new Promise((r) => setTimeout(r, 100));
     assert.match(await readFile(shim, "utf8"), /php\.exe" ".*composer\.phar" %\*/);
+  });
+
+  test("shows the error bar with an Open log link on a fatal error", async () => {
+    const page = await get(url, "/fatal.php");
+    assert.match(page.body, /Open log<\/a>/);
+    assert.match(page.body, /:\/\/devstash\.stackfizz-php\/log\?site=web-server\.php\.site"/);
+  });
+
+  test("runs a second site on the same shared web server; stopping one leaves the other", async () => {
+    const second = await vscode.commands.executeCommand<Status>("devstack.web.start", SITE2);
+    assert.equal(second?.state, "running", second?.message);
+    assert.match(second.url!, /^http:\/\/site2\.localhost:\d+\/?$/);
+    assert.equal(new URL(second.url!).port, new URL(url).port, "one Caddy, one port");
+    assert.match((await get(second.url!, "/")).body, /second site on PHP 8\.4\.28/);
+    assert.match((await get(url, "/")).body, /says hello/);
+
+    await vscode.commands.executeCommand("devstack.web.stop", SITE2);
+    assert.equal((await get(second.url!, "/")).status, 421, "stopped site's host is gone");
+    assert.equal((await get(url, "/")).status, 200, "first site still serves");
   });
 
   test("blocks hidden files and foreign hosts", async () => {

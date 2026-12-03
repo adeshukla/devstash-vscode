@@ -2,9 +2,9 @@
 
 | Field | Value |
 | --- | --- |
-| Status | In progress: plan approved, spikes running |
+| Status | v0.1 built on feat/stackfizz-php; manual checklist open |
 | Current version | 0.0.1 |
-| Working on | v0.1 spikes a–e |
+| Working on | v0.1 manual checklist, then merge |
 | Blocked by | Core must ship the PHP/Caddy/Composer manifest entries before users can run sites |
 | Last updated | 2026-12-03 |
 
@@ -13,8 +13,30 @@
 - [x] Build, Vitest, i18n test, 8 languages, .vscodeignore, integration test (Core loaded from ../stackfizz) copied from stackfizz-utilities
 - [x] Checks: typecheck ✓, 18 unit tests ✓, integration ✓ (VS Code 1.105, activation 21.8 ms)
 
-## v0.1 tasks
-See PHASES.md.
+## v0.1 tasks (build order from PHASES.md)
+- [x] Runtime manifest: PHP 8.3.37 / 8.4.28 / 8.5.13, Caddy 2.11.9, Composer 2.11.3 (Core commit adds archive "file")
+- [x] Caddy JSON config generator, with injection tests (`caddyConfig.ts`)
+- [x] PHP pool manager: 2 php-cgi per site, respawn, 5 fast exits → error (`pool.ts`)
+- [x] ServiceProvider `web-server.php` (`web-server.php.<folder>` in multi-root) registered with Core (`vscode/phpSite.ts`)
+- [x] Single site end to end (integration test: start, fetch, hidden files 404, foreign host 421)
+- [x] Multi-site with one shared Caddy, across windows (`sharedCaddy.ts`; integration test: 2 sites, stop one)
+- [x] Live reload + CSS swap + no stale pages (`inject.ts`, `reloadServer.ts`; integration test: save → reload 191–198 ms)
+- [x] php.ini generation and per-site limits; paths quoted in `-d` args (bug found by the integration test: `;` cut open_basedir)
+- [x] Site Settings form (`vscode/settingsPanel.ts`, zod-validated, writes `.stackfizz.json` + workspace settings)
+- [x] Terminal PATH: php, PHPRC, composer.bat (integration test checks the shim)
+- [x] Errors and logs: fatal-error bar with Open log link (integration test), PHP error log + access log into Stackfizz's log
+- [x] Databases hint, once per workspace, for Laravel and CMS projects
+- [x] Doctor: platform, VC++ runtime, not downloaded, busy port with owner, Smart App Control
+- [x] PHP Sites view in the Stackfizz sidebar
+- [x] Orphan php-cgi cleanup (asks first) and dead-window Caddy routes pruned
+- [x] l10n: 81 strings + package.nls in 8 languages; i18n test scans extension.ts and src/vscode
+- [x] CI: stackfizz-php in the integration loop (the site suite skips there: no runtimes in CI yet)
+- [x] Checks (2026-12-03): lint ✓, typecheck ✓, 103 unit tests ✓, Core 116 unit tests ✓, integration 1 + 6 ✓; budgets in TECH.md
+
+### Not done in v0.1 (open)
+- Integration test for Restricted Mode (P10): code checks `isTrusted`; no automated test yet
+- Site suite in CI: needs CI to download and cache the three runtimes first
+- Native-speaker review of the 7 translations
 
 ## Decision log
 | Date | Decision | Why |
@@ -99,13 +121,18 @@ Same site, 2 php-cgi, 1500 requests at concurrency 1 and 3000 at 10, after warm-
 - **Must keep a catch-all route** (421): with no routes Caddy answers 200 with an empty body. Verified: unknown host → 421, deleted site → 421.
 
 ## Manual checklist (v0.1)
-- [ ] Clean Windows 11 machine, first run
+- [ ] Clean Windows 11 machine, first run (downloads, license prompts, VC++ hint)
+- [ ] Smart App Control on: Doctor names it; check the exit code Node sees (spike b, unverified)
 - [ ] Plain PHP + CMS + Laravel at the same time, each on its own URL
 - [ ] CSS hot-swap without reload
-- [ ] PHP save reloads
-- [ ] No stale page after edit
+- [x] PHP save reloads (integration test)
+- [x] No stale page after edit (integration test)
 - [ ] Two VS Code windows share one Caddy; stopping one site leaves the other running
-- [ ] VS Code closed → no Caddy/php-cgi left running
+- [ ] VS Code closed → no Caddy/php-cgi left running (after the integration run: none left ✓; check a normal window close by hand)
+- [ ] Site Settings: save each field, wrong values show the error under the field, NVDA reads hint and error
+- [ ] PHP Sites view with keyboard only
+- [ ] New terminal: `php -v` and `composer -V` use the site's PHP
+- [ ] VSIX installs in a clean VS Code next to Stackfizz
 
 ## Release history
 | Version | Date | Channel | Notes |
