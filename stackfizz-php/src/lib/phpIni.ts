@@ -35,9 +35,9 @@ export interface IniPaths {
   tmpDir: string;
 }
 
-// php.ini values are quoted; a quote or newline in a path would end the value early.
+// php.ini values are quoted; a quote or newline in a path would end the value early, and ${...} is expanded.
 const safePath = (p: string) => {
-  if (/["\r\n\0]/.test(p)) throw new Error(`Unsafe path for php.ini: ${JSON.stringify(p)}`);
+  if (/["\r\n\0]|\$\{/.test(p)) throw new Error(`Unsafe path for php.ini: ${JSON.stringify(p)}`);
   return `"${p}"`;
 };
 
@@ -77,14 +77,15 @@ export function phpIni(paths: IniPaths): string {
 /** -d arguments for one site: its limits, its error log and the folders PHP may open. */
 export function siteArgs(limits: Limits, errorLog: string, openBasedir: readonly string[]): string[] {
   if (validateLimits(limits).length) throw new Error("Invalid PHP limits");
-  for (const p of [errorLog, ...openBasedir]) if (/[\r\n\0;]/.test(p)) throw new Error(`Unsafe path: ${JSON.stringify(p)}`);
+  // Values are double-quoted INI strings: no quote, no ${...} interpolation, and ';' would split open_basedir.
+  for (const p of [errorLog, ...openBasedir]) if (/[\r\n\0;"]|\$\{/.test(p)) throw new Error(`Unsafe path: ${JSON.stringify(p)}`);
   return [
     "-d", `memory_limit=${limits.memoryLimit}`,
     "-d", `upload_max_filesize=${limits.uploadMaxFilesize}`,
     "-d", `post_max_size=${limits.postMaxSize}`,
     "-d", `max_execution_time=${limits.maxExecutionTime}`,
-    "-d", `error_log=${errorLog}`,
+    "-d", `error_log="${errorLog}"`,
     // Windows separates open_basedir entries with ';', which is why paths can't contain one.
-    "-d", `open_basedir=${openBasedir.join(";")}`,
+    "-d", `open_basedir="${openBasedir.join(";")}"`,
   ];
 }

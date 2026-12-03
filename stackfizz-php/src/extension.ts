@@ -97,7 +97,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   // Commands first, so they answer even when Core is missing.
   const commands: Array<[string, (...args: unknown[]) => unknown]> = [
-    ["devstack.web.start", async (id) => { const s = await pick(id); if (s) await startSite(s); }],
+    // Returns the site's status (state, url) so tasks and tests can use the address.
+    ["devstack.web.start", async (id) => { const s = await pick(id); if (s) await startSite(s); return s?.status(); }],
     ["devstack.web.stop", async (id) => (await pick(id))?.stop()],
     ["devstack.web.openSite", async (id) => { const s = await pick(id); if (s) await openSite(s); }],
     ["devstack.web.clearCache", async (id) => (await pick(id))?.clearCache()],

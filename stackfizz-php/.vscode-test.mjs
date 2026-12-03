@@ -6,6 +6,7 @@ export default defineConfig({
   files: ".tmp/integration/**/*.test.cjs",
   version: "1.105.0", // matches engines.vscode
   extensionDevelopmentPath: [".", "../stackfizz"],
-  launchArgs: ["--disable-extensions"],
+  workspaceFolder: "./test/fixtures/site",
+  launchArgs: ["--disable-extensions", "--disable-workspace-trust"],
   mocha: { ui: "tdd", timeout: 20000 },
 });

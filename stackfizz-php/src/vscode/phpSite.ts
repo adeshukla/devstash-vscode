@@ -194,7 +194,7 @@ export class PhpSite implements ServiceProvider {
       for (let i = 0; i < POOL_SIZE; i++) phpPorts.push(await core.ports.findFree((phpPorts.at(-1) ?? 9099) + 1));
       const pool = new PhpPool({
         phpCgi: join(phpDir, "php-cgi.exe"),
-        args: ["-c", join(iniDir, "php.ini"), ...siteArgs(limits, errorLog, [realFolder, tmp, injectDir]), "-d", `auto_prepend_file=${join(injectDir, "inject.php")}`],
+        args: ["-c", join(iniDir, "php.ini"), ...siteArgs(limits, errorLog, [realFolder, tmp, injectDir]), "-d", `auto_prepend_file="${join(injectDir, "inject.php")}"`],
         ports: phpPorts,
         env: phpEnv(phpDir, tmp, this.host.logUrl(this)),
         log: (line) => this.log(line),

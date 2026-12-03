@@ -45,10 +45,14 @@ describe("limits", () => {
     const args = siteArgs(DEFAULT_LIMITS, "C:\\logs\\site.log", ["C:\\dev\\app", "C:\\tmp"]);
     expect(args).toEqual([
       "-d", "memory_limit=256M", "-d", "upload_max_filesize=64M", "-d", "post_max_size=64M", "-d", "max_execution_time=120",
-      "-d", "error_log=C:\\logs\\site.log", "-d", "open_basedir=C:\\dev\\app;C:\\tmp",
+      "-d", 'error_log="C:\\logs\\site.log"', "-d", 'open_basedir="C:\\dev\\app;C:\\tmp"',
     ]);
   });
-  it("refuses a path that would add another open_basedir entry", () => {
-    expect(() => siteArgs(DEFAULT_LIMITS, "C:\\l.log", ["C:\\dev\\app;C:\\Windows"])).toThrow();
+  it("quotes paths, since ; starts an INI comment and ( & | ! are INI operators", () => {
+    expect(siteArgs(DEFAULT_LIMITS, "C:\\a (b)\\l.log", ["C:\\x & y!"])).toContain('open_basedir="C:\\x & y!"');
+  });
+  it.each(["C:\\dev\\app;C:\\Windows", 'C:\\a"b', "C:\\${PATH}", "C:\\a\nb"])("refuses %j", (p) => {
+    expect(() => siteArgs(DEFAULT_LIMITS, "C:\\l.log", [p])).toThrow();
+    expect(() => siteArgs(DEFAULT_LIMITS, p, ["C:\\ok"])).toThrow();
   });
 });
