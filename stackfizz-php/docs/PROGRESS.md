@@ -56,6 +56,8 @@
 | 2026-12-03 | Q7 PHP 8.3, 8.4, 8.5; default 8.4 | Covers current Laravel and CMS requirements; 8.2 is security-only |
 | 2026-12-03 | Bundle target 300 KB (suite TECH-STACK), not 500 KB | Stricter of the two |
 | 2026-12-03 | Dropped scaffold placeholders for v0.2+ (listSites API, newProject, Xdebug, HTTPS, server choice) | Backlog in PLAN.md; no speculative code |
+| 2026-12-04 | OPcache gets `opcache.cache_id` per PHP folder plus `opcache.file_cache` with `file_cache_fallback = 1` | Found when installing the VSIX in real VS Code: a php-cgi from another PHP folder (a test run, another editor) was running, and ours died with "Opcode handlers are unusable due to ASLR". The start error wrongly blamed Smart App Control; it now shows PHP's own error and keeps the Smart App Control hint for when PHP prints nothing |
+| 2026-12-04 | Core changes go through the Core session ("v0.1 remaining tasks"), not this branch | User's rule. Core 0.0.4 (on branch stackfizz-core-0.0.4) carries the PHP, Caddy and Composer entries; take main's stackfizz/ when merging |
 
 ## Spike findings
 ### Runtimes pinned (2026-12-03, checksums verified against the official ones)

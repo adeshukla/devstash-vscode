@@ -40,6 +40,7 @@
   "PHP for Windows needs the Visual C++ 2015–2022 Redistributable (x64). Install it from Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe), then start the site again.": "Windows पर PHP को Visual C++ 2015–2022 Redistributable (x64) चाहिए। इसे Microsoft से इंस्टॉल करें (aka.ms/vs/17/release/vc_redist.x64.exe), फिर साइट दोबारा शुरू करें।",
   "Download from Microsoft": "Microsoft से डाउनलोड करें",
   "PHP couldn't start. Windows Smart App Control or antivirus software may be blocking php-cgi.exe. Run Doctor for details.": "PHP शुरू नहीं हो सका। हो सकता है Windows का Smart App Control या एंटीवायरस php-cgi.exe को रोक रहा हो। जानकारी के लिए Doctor चलाएँ।",
+  "PHP couldn't start: {0}": "PHP शुरू नहीं हो सका: {0}",
   "Windows blocked PHP": "Windows ने PHP को रोक दिया",
   "Smart App Control (Windows 11) blocks programs without a code signature, and the official PHP builds for Windows aren't signed. Check Windows Security > App & browser control > Smart App Control, or your antivirus quarantine. Stackfizz can't allow single files for you.": "Smart App Control (Windows 11) बिना कोड सिग्नेचर वाले प्रोग्राम रोकता है, और Windows के लिए PHP के आधिकारिक बिल्ड साइन नहीं होते। Windows सुरक्षा > ऐप और ब्राउज़र नियंत्रण > Smart App Control, या अपने एंटीवायरस का क्वारंटीन देखें। Stackfizz आपके लिए अलग-अलग फ़ाइलों को अनुमति नहीं दे सकता।",
   "Open Windows Security": "Windows सुरक्षा खोलें",

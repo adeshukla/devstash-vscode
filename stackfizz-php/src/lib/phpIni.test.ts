@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_LIMITS, EXTENSIONS, phpIni, siteArgs, validateLimits } from "./phpIni";
 
-const ini = phpIni({ extDir: "C:\\rt\\php\\8.4.28\\ext", tmpDir: "C:\\Users\\me\\AppData\\sf tmp" });
+const paths = { extDir: "C:\\rt\\php\\8.4.28\\ext", tmpDir: "C:\\Users\\me\\AppData\\sf tmp", opcacheDir: "C:\\Users\\me\\AppData\\sf opcache" };
+const ini = phpIni(paths);
 
 describe("phpIni", () => {
   it("enables every extension CMS sites and Laravel need", () => {
@@ -15,6 +16,14 @@ describe("phpIni", () => {
     expect(ini).toContain("opcache.validate_timestamps = 1");
     expect(ini).toContain("opcache.revalidate_freq = 0");
   });
+  it("gives each PHP folder its own OPcache and falls back to a file cache (no ASLR crash)", () => {
+    const id = /opcache\.cache_id = ([0-9a-f]{16})\r\n/.exec(ini)?.[1];
+    expect(id).toBeDefined();
+    expect(phpIni({ ...paths, extDir: "C:\\RT\\PHP\\8.4.28\\EXT" })).toContain(`opcache.cache_id = ${id}`);
+    expect(phpIni({ ...paths, extDir: "D:\\other\\php\\8.4.28\\ext" })).not.toContain(`opcache.cache_id = ${id}`);
+    expect(ini).toContain('opcache.file_cache = "C:\\Users\\me\\AppData\\sf opcache"');
+    expect(ini).toContain("opcache.file_cache_fallback = 1");
+  });
   it("uses safe dev defaults (P17)", () => {
     expect(ini).toContain("display_errors = On");
     expect(ini).toContain("allow_url_include = Off");
@@ -22,8 +31,9 @@ describe("phpIni", () => {
   });
   it("quotes paths with spaces", () => expect(ini).toContain('session.save_path = "C:\\Users\\me\\AppData\\sf tmp"'));
   it("rejects paths that would break out of the value", () => {
-    expect(() => phpIni({ extDir: 'C:\\x"\r\nauto_prepend_file=evil', tmpDir: "C:\\t" })).toThrow();
-    expect(() => phpIni({ extDir: "C:\\x", tmpDir: "C:\\t\nx" })).toThrow();
+    expect(() => phpIni({ ...paths, extDir: 'C:\\x"\r\nauto_prepend_file=evil' })).toThrow();
+    expect(() => phpIni({ ...paths, tmpDir: "C:\\t\nx" })).toThrow();
+    expect(() => phpIni({ ...paths, opcacheDir: 'C:\\o"\r\nauto_prepend_file=evil' })).toThrow();
   });
 });
 

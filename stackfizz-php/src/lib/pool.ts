@@ -25,8 +25,14 @@ export class PhpPool {
   private readonly procs = new Map<number, ChildProcess>();
   private fastExits = 0;
   private stopped = true;
+  private lastError: string | undefined;
 
   constructor(private readonly options: PoolOptions) {}
+
+  /** PHP's own last error line (e.g. a fatal startup error) without its timestamp; undefined if PHP printed none. */
+  get error(): string | undefined {
+    return this.lastError;
+  }
 
   get pids(): number[] {
     return [...this.procs.values()].flatMap((p) => (p.pid ? [p.pid] : []));
@@ -35,6 +41,7 @@ export class PhpPool {
   start(): void {
     this.stopped = false;
     this.fastExits = 0;
+    this.lastError = undefined;
     for (const port of this.options.ports) this.startOne(port);
   }
 
@@ -63,13 +70,19 @@ export class PhpPool {
     });
     const startedAt = Date.now();
     this.procs.set(port, child);
-    child.stderr?.setEncoding("utf8").on("data", (text: string) => text.split(/\r?\n/).filter(Boolean).forEach(log));
+    child.stderr?.setEncoding("utf8").on("data", (text: string) => {
+      for (const line of text.split(/\r?\n/).filter(Boolean)) {
+        log(line);
+        // "Fri Dec  4 00:15:56 2026 (55800): Fatal Error ..." -> "Fatal Error ..."
+        this.lastError = line.replace(/^\w{3} \w{3} +\d+ [\d:]+ \d{4} \(\d+\): /, "");
+      }
+    });
     child.on("error", (error) => log(`php-cgi on port ${port}: ${error.message}`));
     child.on("exit", () => {
       if (this.stopped || this.procs.get(port) !== child) return;
       this.fastExits = Date.now() - startedAt < FAST_EXIT_MS ? this.fastExits + 1 : 0;
       if (this.fastExits >= MAX_FAST_EXITS) {
-        void this.stop().then(() => this.options.onFailed("php-cgi exits right after starting"));
+        void this.stop().then(() => this.options.onFailed(this.lastError ?? "php-cgi exits right after starting"));
         return;
       }
       this.startOne(port);

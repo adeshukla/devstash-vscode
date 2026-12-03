@@ -40,6 +40,7 @@
   "PHP for Windows needs the Visual C++ 2015–2022 Redistributable (x64). Install it from Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe), then start the site again.": "Windows 版 PHP には Visual C++ 2015–2022 再頒布可能パッケージ (x64) が必要です。Microsoft からインストールし (aka.ms/vs/17/release/vc_redist.x64.exe)、サイトをもう一度起動してください。",
   "Download from Microsoft": "Microsoft からダウンロード",
   "PHP couldn't start. Windows Smart App Control or antivirus software may be blocking php-cgi.exe. Run Doctor for details.": "PHP を起動できませんでした。Windows のスマート アプリ コントロールまたはウイルス対策ソフトが php-cgi.exe をブロックしている可能性があります。詳しくは診断を実行してください。",
+  "PHP couldn't start: {0}": "PHP を起動できませんでした: {0}",
   "Windows blocked PHP": "Windows が PHP をブロックしました",
   "Smart App Control (Windows 11) blocks programs without a code signature, and the official PHP builds for Windows aren't signed. Check Windows Security > App & browser control > Smart App Control, or your antivirus quarantine. Stackfizz can't allow single files for you.": "スマート アプリ コントロール (Windows 11) はコード署名のないプログラムをブロックします。Windows 向けの公式 PHP ビルドは署名されていません。Windows セキュリティ > アプリとブラウザーのコントロール > スマート アプリ コントロール、またはウイルス対策ソフトの検疫を確認してください。Stackfizz が個別のファイルを許可することはできません。",
   "Open Windows Security": "Windows セキュリティを開く",

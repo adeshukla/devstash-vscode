@@ -15,4 +15,5 @@ First pre-release (0.1), Windows x64.
 - PHP Sites view in the Stackfizz sidebar
 - Suggests Stackfizz Databases for Laravel and CMS projects, once per workspace
 - Offers to stop PHP processes left behind by a VS Code window that crashed
+- PHP no longer fails to start when another copy of PHP is running (another editor or PHP folder); start errors now show PHP's own message
 - In 8 languages: English, German, Spanish, French, Hindi, Japanese, Portuguese (Brazil), Chinese (Simplified)

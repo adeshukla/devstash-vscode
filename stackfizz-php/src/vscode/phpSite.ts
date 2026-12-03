@@ -179,8 +179,9 @@ export class PhpSite implements ServiceProvider {
       const tmp = join(this.host.storage, "tmp");
       const injectDir = join(this.host.storage, "inject");
       const logs = join(this.host.storage, "logs");
-      await Promise.all([iniDir, tmp, injectDir, logs].map((d) => mkdir(d, { recursive: true })));
-      await writeFile(join(iniDir, "php.ini"), phpIni({ extDir: join(phpDir, "ext"), tmpDir: tmp }));
+      const opcache = join(this.host.storage, "opcache", version);
+      await Promise.all([iniDir, tmp, injectDir, logs, opcache].map((d) => mkdir(d, { recursive: true })));
+      await writeFile(join(iniDir, "php.ini"), phpIni({ extDir: join(phpDir, "ext"), tmpDir: tmp, opcacheDir: opcache }));
       await writeFile(join(injectDir, "inject.php"), INJECT_PHP);
 
       const siteId = defaults.domain.replace(/\.(localhost|test)$/, "").replaceAll(".", "-");
@@ -200,14 +201,14 @@ export class PhpSite implements ServiceProvider {
         env: phpEnv(phpDir, tmp, this.host.logUrl(this)),
         log: (line) => this.log(line),
         onFailed: () => {
-          this.set({ state: "error", message: blockedMessage() });
+          this.set({ state: "error", message: startFailedMessage(pool.error) });
           void this.stop();
         },
       });
       pool.start();
       cleanups.push(() => pool.stop());
       if (!(await waitForPort(phpPorts[0]!, 5000))) {
-        return this.set({ state: "error", message: blockedMessage() });
+        return this.set({ state: "error", message: startFailedMessage(pool.error) });
       }
 
       const caddy = new SharedCaddy({
@@ -371,6 +372,11 @@ function vcRuntimeFinding(): DoctorFinding {
     detail: t("PHP for Windows needs the Visual C++ 2015–2022 Redistributable (x64). Install it from Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe), then start the site again."),
     fix: { label: t("Download from Microsoft"), commandId: "devstack.web.openLink", args: ["vcRuntime"] },
   };
+}
+
+/** PHP's own error when it printed one; when Windows blocks php-cgi.exe it prints nothing. */
+function startFailedMessage(phpError: string | undefined): string {
+  return phpError ? t("PHP couldn't start: {0}", phpError) : blockedMessage();
 }
 
 function blockedMessage(): string {
