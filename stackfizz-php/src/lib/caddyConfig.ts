@@ -19,6 +19,8 @@ export interface Site {
   root: string;
   /** php-cgi FastCGI ports on 127.0.0.1. */
   phpPorts: readonly number[];
+  /** The owning window's live-reload server on 127.0.0.1 (serves /__stackfizz/*). */
+  reloadPort: number;
 }
 
 const DOMAIN = /^([a-z0-9-]+\.)*[a-z0-9-]+\.(localhost|test)$/;
@@ -34,6 +36,7 @@ export function validateSite(site: Site): string[] {
   if (!isAbsolute(site.root) || /[\0-\x1f{}]/.test(site.root) || site.root.split(/[\\/]/).includes("..")) {
     errors.push("root must be an absolute path without control characters, braces or ..");
   }
+  if (!isPort(site.reloadPort)) errors.push("reload port must be 1024-65535");
   if (site.phpPorts.length === 0 || site.phpPorts.length > 32 || !site.phpPorts.every(isPort)) errors.push("PHP ports must be 1-32 ports from 1024 to 65535");
   return errors;
 }
@@ -75,6 +78,12 @@ export function siteRoute(site: Site): object {
         routes: [
           { handle: [{ handler: "vars", root: site.root.replaceAll("\\", "/") }] },
           { handle: [{ handler: "headers", response: { set: { "Cache-Control": ["no-store"] } } }] },
+          // Live-reload client and WebSocket, served by the window that owns this site (spike d).
+          {
+            match: [{ path: ["/__stackfizz/*"] }],
+            handle: [{ handler: "reverse_proxy", upstreams: [{ dial: `127.0.0.1:${site.reloadPort}` }] }],
+            terminal: true,
+          },
           // .env, .git, .htaccess ...: 404. RE2 has no look-ahead, so .well-known is excluded with "not".
           {
             match: [{ path_regexp: { pattern: "/\\." }, not: [{ path: ["/.well-known/*"] }] }],
@@ -109,6 +118,8 @@ export function siteRoute(site: Site): object {
               {
                 handler: "reverse_proxy",
                 transport: { protocol: "fastcgi", split_path: [".php"] },
+                // php-cgi exits after 500 requests and is respawned; retry another one meanwhile (spike a).
+                load_balancing: { try_duration: "3s", try_interval: "20ms" },
                 upstreams: site.phpPorts.map((p) => ({ dial: `127.0.0.1:${p}` })),
               },
             ],

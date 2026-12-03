@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { baseConfig, routeId, siteRoute, validateSite, type Site } from "./caddyConfig";
 
-const ok: Site = { id: "myapp", domain: "myapp.localhost", root: "C:\\Users\\me\\My Projects\\myapp\\public", phpPorts: [9001, 9002] };
+const ok: Site = { id: "myapp", domain: "myapp.localhost", root: "C:\\Users\\me\\My Projects\\myapp\\public", phpPorts: [9001, 9002], reloadPort: 9100 };
 const json = (x: unknown) => JSON.stringify(x);
 
 describe("baseConfig", () => {
@@ -46,6 +46,11 @@ describe("siteRoute", () => {
   it("sends PHP only to loopback upstreams and sets no-store", () => {
     expect(route).toContain('"upstreams":[{"dial":"127.0.0.1:9001"},{"dial":"127.0.0.1:9002"}]');
     expect(route).toContain('"Cache-Control":["no-store"]');
+    expect(route).toContain('"try_duration":"3s"');
+  });
+
+  it("sends /__stackfizz/* to the owning window's reload server on loopback", () => {
+    expect(route).toContain('{"match":[{"path":["/__stackfizz/*"]}],"handle":[{"handler":"reverse_proxy","upstreams":[{"dial":"127.0.0.1:9100"}]}],"terminal":true}');
   });
 
   it("blocks hidden files before anything else is tried (P5)", () => {
@@ -69,6 +74,7 @@ describe("siteRoute", () => {
     ["an id with a slash", { id: "../x" }],
     ["no PHP ports", { phpPorts: [] }],
     ["a privileged PHP port", { phpPorts: [80] }],
+    ["a bad reload port", { reloadPort: 0 }],
   ])("rejects %s (P4)", (_label, patch) => {
     expect(validateSite({ ...ok, ...patch })).not.toEqual([]);
     expect(() => siteRoute({ ...ok, ...patch })).toThrow(/Unsafe site config/);

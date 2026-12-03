@@ -49,6 +49,47 @@ windows.php.net redirects to downloads.php.net, so the manifest uses downloads.p
 - VC++ 2015–2022 x64 runtime is detectable from `HKLM\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\X64` (Installed=1, Version) or from `System32\vcruntime140.dll` + `vcruntime140_1.dll`. Present on this machine (14.50.35719).
 - **Blocker: Smart App Control (Windows 11) blocks php.exe and php-cgi.exe** from windows.php.net ("An Application Control policy has blocked this file"; Code Integrity events 3077/3118). The PHP binaries aren't Authenticode-signed and have no cloud reputation. Caddy (also unsigned) is allowed by reputation. SAC is on by default on clean Windows 11 installs, so real users hit this. Files can't be allowlisted under SAC.
 
+- **Update (Smart App Control turned off by the user on the dev machine):** php.exe and php-cgi.exe run. The extension must detect the block on users' machines and explain it (Doctor + Start error); there is no per-file allowlist under SAC.
+
+### a. php-cgi pools behind Caddy (2026-12-03, done)
+3 sites, 10 concurrent clients each, 8 s, PHP 8.4.28 NTS, `PHP_FCGI_MAX_REQUESTS=200` to force recycling, respawn on exit, Caddy `load_balancing.try_duration=3s`:
+
+| Pool per site | req/s (3 sites) | p50 | p95 | p99 | Errors | Respawns | Idle memory: php-cgi total / Caddy |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1879 | 11.6 ms | 23.1 ms | 103 ms | 0 / 15033 | 75 | 79 MB / 50 MB |
+| 2 | 2882 | 7.7 ms | 26.5 ms | 83 ms | 0 / 23058 | 114 | 156 MB / 50 MB |
+| 4 | 3591 | 5.5 ms | 23.8 ms | 63 ms | 0 / 28729 | 138 | 311 MB / 51 MB |
+
+- **Chosen: pool of 2 per site** (one php-cgi ≈ 26 MB). One process can't serve a page that calls itself (CMS loopback, Site Health, AJAX in parallel); 4 doubles memory for throughput a dev doesn't need. 3 idle sites ≈ 156 MB PHP + 50 MB Caddy.
+- `PHP_FCGI_MAX_REQUESTS`: keep PHP's default 500 (leak guard). **Respawn is mandatory**: php-cgi exits after 500 requests. With `try_duration` Caddy retries another upstream while one restarts: 0 failed requests.
+- Stability: no crashes or hangs in ~67,000 requests.
+
+### c. CMS loopback: does PHP resolve `<name>.localhost`? (2026-12-03, done)
+| From inside PHP | Result |
+| --- | --- |
+| `curl` (libcurl 8.23) | **works**: curl resolves `*.localhost` to loopback itself |
+| `gethostbyname()` | fails (returns the name) |
+| `file_get_contents('http://x.localhost/')`, `fsockopen()` | fail: "No such host is known" |
+
+- The CMS HTTP API (loopback checks, cron spawn, Site Health) and Laravel's HTTP client (Guzzle) use curl when the extension is loaded, and it is always loaded (php.ini). So loopback works.
+- Fallback for code that uses streams/sockets: only a hosts-file entry fixes it (needs admin; must be explained, asked and undoable per LEGAL-COMPLIANCE §6). Not in v0.1: README and Doctor say "use curl"; hosts-file opt-in goes to the backlog. To confirm on a real CMS install in the manual checklist (Site Health "loopback request" test).
+
+### d. Reload-script injection (2026-12-03, done)
+Same site, 2 php-cgi, 1500 requests at concurrency 1 and 3000 at 10, after warm-up:
+
+| Path | p50 (c=1) | p95 (c=1) | p50 (c=10) | p95 (c=10) |
+| --- | --- | --- | --- | --- |
+| Caddy → PHP (baseline) | 0.85 ms | 1.10 ms | 2.62 ms | 4.22 ms |
+| + `auto_prepend_file` with an output-buffer callback | 0.90 ms | 1.21 ms | 3.18 ms | 5.50 ms |
+| + Node proxy in front (Core's `injectClient`) | 0.97 ms | 1.21 ms | 2.65 ms | 4.23 ms |
+
+- Both are far under the 5 ms budget (+0.05 ms and +0.12 ms at p50).
+- **Chosen: `auto_prepend_file` + `ob_start` callback** (a `-d` argument on that site's php-cgi only; nothing written into the project). A proxy would need a per-window process in front of a *shared* port and a second hop back through Caddy; the PHP callback needs neither and survives the window that owns another site closing.
+- Correctness (all checked): injected into normal pages, pages that `exit`, and fatal-error pages (so fixing the error reloads the page); **not** injected into JSON, `Content-Disposition: attachment`, redirects, `X-Requested-With` requests, `HEAD`, or responses with their own `Content-Length`.
+- Limit: plain `.html` files served by Caddy directly don't get the script (rare in PHP projects; Core's Live Server covers static sites). Documented in README.
+- The script tag loads `/__stackfizz/client.js`; Caddy routes `/__stackfizz/*` for that site to the owning window's reload server (WebSocket, same-origin check).
+- Importing `stackfizz/src/lib/liveServer.ts` pulls in `ws` (~130 KB bundled). We need `ws` for the reload socket anyway; watch the 300 KB budget.
+
 ### e. Shared Caddy admin API (2026-12-03, done)
 - Admin on `127.0.0.1:<port>` with `enforce_origin: true`, `origins: ["127.0.0.1:<port>"]`: no Origin → 403; `Origin: http://evil.com` → 403; rebinding `Host: evil.com` → 403; cross-site `POST /load` → 403; our client with the matching Origin → 200. **Chosen.**
 - Unix-socket admin rejected: Node on Windows connects only to named pipes, not AF_UNIX sockets.
