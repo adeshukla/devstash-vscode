@@ -9,5 +9,11 @@
   "config.title": "Stackfizz PHP Server",
   "config.defaultPhp": "Versión de PHP para proyectos cuyo `.stackfizz.json` no indica ninguna.",
   "config.port": "Puerto preferido. Si está ocupado, se usa el siguiente libre.",
-  "untrusted": "En el modo restringido no se puede iniciar ningún sitio PHP."
+  "untrusted": "En el modo restringido no se puede iniciar ningún sitio PHP.",
+  "command.openLink": "Abrir enlace de ayuda",
+  "view.sites": "Sitios PHP",
+  "config.memoryLimit": "`memory_limit` de PHP para los sitios de este espacio de trabajo, como 256M o 1G. -1 significa sin límite.",
+  "config.uploadMaxFilesize": "Archivo más grande que PHP acepta al subir (`upload_max_filesize`), como 64M.",
+  "config.postMaxSize": "Envío de formulario más grande que PHP acepta (`post_max_size`), como 64M. Debe ser al menos igual al límite de subida.",
+  "config.maxExecutionTime": "Segundos que puede durar una petición PHP (`max_execution_time`). 0 significa sin límite."
 }

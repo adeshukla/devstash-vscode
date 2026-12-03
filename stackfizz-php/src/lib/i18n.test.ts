@@ -9,14 +9,17 @@ const json = (p: string) => JSON.parse(read(p)) as Record<string, string>;
 const placeholders = (s: string) => [...s.matchAll(/\{\d+\}/g)].map((m) => m[0]).sort();
 const LANGS = ["de", "es", "fr", "hi", "ja", "pt-br", "zh-cn"];
 
+/** Files that show text to users. */
+const SOURCES = ["src/extension.ts", ...readdirSync(join(root, "src/vscode")).filter((n) => n.endsWith(".ts")).map((n) => `src/vscode/${n}`)];
+const source = SOURCES.map(read).join("\n");
 /** Every message passed to vscode.l10n.t() (or its alias t()) as a string literal. */
-const strings = new Set([...read("src/extension.ts").matchAll(/(?:l10n\.t|\bt)\(\s*("(?:[^"\\]|\\.)*")/g)].map((m) => JSON.parse(m[1]!) as string));
+const strings = new Set([...source.matchAll(/(?:l10n\.t|\bt)\(\s*("(?:[^"\\]|\\.)*")/g)].map((m) => JSON.parse(m[1]!) as string));
 /** Every %key% used in package.json. */
 const nlsKeys = new Set([...read("package.json").matchAll(/"%([^%"]+)%"/g)].map((m) => m[1]!));
 
 describe("i18n", () => {
   it("uses only string literals with l10n.t", () => {
-    expect(read("src/extension.ts").match(/(?:l10n\.t|\bt)\(\s*(?!")/g)).toBeNull();
+    expect(source.match(/(?:l10n\.t|\bt)\(\s*(?!")/g)).toBeNull();
   });
 
   it("has English text for every package.json key", () => {

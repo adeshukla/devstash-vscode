@@ -3,9 +3,10 @@ import { baseConfig, routeId, siteRoute, validateSite, type Site } from "./caddy
 
 const ok: Site = { id: "myapp", domain: "myapp.localhost", root: "C:\\Users\\me\\My Projects\\myapp\\public", phpPorts: [9001, 9002], reloadPort: 9100 };
 const json = (x: unknown) => JSON.stringify(x);
+const logs = { caddyLog: "C:\\sf\\caddy.log", accessLog: "C:\\sf\\access.log" };
 
 describe("baseConfig", () => {
-  const cfg = json(baseConfig(20190, [8080, 8080, 8081]));
+  const cfg = json(baseConfig(20190, [8080, 8080, 8081], logs));
 
   it("binds only to 127.0.0.1 (P1)", () => {
     const addresses = [...cfg.matchAll(/"(\d+\.\d+\.\d+\.\d+):\d+"/g)].map((m) => m[1]);
@@ -25,9 +26,11 @@ describe("baseConfig", () => {
   });
 
   it("rejects bad ports", () => {
-    expect(() => baseConfig(80, [8080])).toThrow();
-    expect(() => baseConfig(20190, [])).toThrow();
-    expect(() => baseConfig(20190, [8080.5])).toThrow();
+    expect(() => baseConfig(80, [8080], logs)).toThrow();
+    expect(() => baseConfig(20190, [], logs)).toThrow();
+    expect(() => baseConfig(20190, [8080.5], logs)).toThrow();
+    expect(() => baseConfig(20190, [8080], { ...logs, accessLog: "C:\\{env.X}\\a.log" })).toThrow();
+    expect(() => baseConfig(20190, [8080], { ...logs, caddyLog: "relative.log" })).toThrow();
   });
 });
 

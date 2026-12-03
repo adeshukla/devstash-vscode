@@ -9,5 +9,11 @@
   "config.title": "Stackfizz PHP Server",
   "config.defaultPhp": "PHP-Version für Projekte, deren `.stackfizz.json` keine festlegt.",
   "config.port": "Bevorzugter Port. Ist er belegt, wird der nächste freie Port verwendet.",
-  "untrusted": "Im eingeschränkten Modus kann keine PHP-Website starten."
+  "untrusted": "Im eingeschränkten Modus kann keine PHP-Website starten.",
+  "command.openLink": "Hilfelink öffnen",
+  "view.sites": "PHP-Websites",
+  "config.memoryLimit": "PHP-`memory_limit` für die Websites dieses Arbeitsbereichs, etwa 256M oder 1G. -1 bedeutet kein Limit.",
+  "config.uploadMaxFilesize": "Größte Datei, die PHP beim Hochladen annimmt (`upload_max_filesize`), etwa 64M.",
+  "config.postMaxSize": "Größter Formular-POST, den PHP annimmt (`post_max_size`), etwa 64M. Mindestens so groß wie das Upload-Limit wählen.",
+  "config.maxExecutionTime": "Sekunden, die eine PHP-Anfrage laufen darf (`max_execution_time`). 0 bedeutet kein Limit."
 }

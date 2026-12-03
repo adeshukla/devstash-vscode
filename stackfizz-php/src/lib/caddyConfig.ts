@@ -43,19 +43,35 @@ export function validateSite(site: Site): string[] {
 
 export const routeId = (siteId: string) => `sf-${siteId}`;
 
-/** Shared server: loopback only, no automatic HTTPS (it would switch to TLS and touch the trust store), unknown hosts get 421. */
-export function baseConfig(adminPort: number, listenPorts: readonly number[]): object {
+export const ACCESS_LOGGER = "http.log.access.sf";
+
+/**
+ * Shared server: loopback only, no automatic HTTPS (it would switch to TLS and touch the trust store),
+ * unknown hosts get 421. Caddy's own messages and the access log (JSON lines) go to files the windows read.
+ */
+export function baseConfig(adminPort: number, listenPorts: readonly number[], logs: { caddyLog: string; accessLog: string }): object {
   if (!isPort(adminPort) || listenPorts.length === 0 || !listenPorts.every(isPort)) throw new Error("Unsafe Caddy config: invalid port");
+  for (const f of [logs.caddyLog, logs.accessLog]) {
+    // eslint-disable-next-line no-control-regex -- matching control characters is the point
+    if (!isAbsolute(f) || /[\0-\x1f{}]/.test(f)) throw new Error("Unsafe Caddy config: invalid log path");
+  }
   const admin = `127.0.0.1:${adminPort}`;
   return {
     // persist false: don't write autosave.json into the user's AppData.
     admin: { listen: admin, enforce_origin: true, origins: [admin], config: { persist: false } },
+    logging: {
+      logs: {
+        default: { writer: { output: "file", filename: logs.caddyLog }, level: "WARN", exclude: [ACCESS_LOGGER] },
+        access: { writer: { output: "file", filename: logs.accessLog }, encoder: { format: "json" }, include: [ACCESS_LOGGER] },
+      },
+    },
     apps: {
       http: {
         servers: {
           [SERVER]: {
             listen: [...new Set(listenPorts)].map((p) => `127.0.0.1:${p}`),
             automatic_https: { disable: true },
+            logs: { default_logger_name: "sf" },
             routes: [{ "@id": CATCH_ALL_ID, handle: [{ handler: "static_response", status_code: 421, body: "Unknown site" }] }],
           },
         },
