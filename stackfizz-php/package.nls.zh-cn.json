@@ -1,5 +1,5 @@
 {
-  "description": "在 Visual Studio Code 中通过 http://<文件夹>.localhost 运行 PHP 网站：每个项目独立的 PHP 版本、同时运行多个网站、实时重载和 Composer。首先支持 Windows。需要 Stackfizz。",
+  "description": "一键在 http://<文件夹>.localhost 运行任何 PHP 项目。无需 XAMPP、WAMP 或单独安装 Apache：PHP、Web 服务器和 Composer 只需下载一次，经过校验，在编辑器内运行。保存即实时重载，每个项目独立的 PHP 版本，可同时运行多个网站。目前支持 Windows。免费，无遥测。",
   "category": "Stackfizz",
   "command.start": "启动 PHP 网站",
   "command.stop": "停止 PHP 网站",

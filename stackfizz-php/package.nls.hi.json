@@ -1,5 +1,5 @@
 {
-  "description": "Visual Studio Code से PHP साइटें http://<folder>.localhost पर चलाएँ: हर प्रोजेक्ट का अपना PHP वर्ज़न, एक साथ कई साइटें, लाइव रीलोड और Composer। पहले Windows पर। Stackfizz ज़रूरी है।",
+  "description": "किसी भी PHP प्रोजेक्ट को एक क्लिक में http://<folder>.localhost पर चलाएँ। XAMPP, WAMP या अलग से Apache इंस्टॉल करने की ज़रूरत नहीं: PHP, वेब सर्वर और Composer एक बार डाउनलोड होते हैं, जाँचे जाते हैं और एडिटर के अंदर चलते हैं। सेव करते ही लाइव रीलोड, हर प्रोजेक्ट का अपना PHP वर्ज़न, एक साथ कई साइटें। अभी Windows पर। मुफ़्त, कोई टेलीमेट्री नहीं।",
   "category": "Stackfizz",
   "command.start": "PHP साइट शुरू करें",
   "command.stop": "PHP साइट रोकें",

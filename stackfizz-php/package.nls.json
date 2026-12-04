@@ -1,5 +1,5 @@
 {
-  "description": "Run PHP sites from Visual Studio Code at http://<folder>.localhost: a PHP version per project, several sites at once, live reload and Composer. Windows first. Needs Stackfizz.",
+  "description": "Run any PHP project in one click at http://<folder>.localhost. No need for XAMPP, WAMP or a separate Apache install: PHP, the web server and Composer download once, checked, and run inside the editor. Live reload on save, a PHP version per project, several sites at once. Windows for now. Free, no telemetry.",
   "category": "Stackfizz",
   "command.start": "Start PHP Site",
   "command.stop": "Stop PHP Site",

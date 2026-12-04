@@ -17,4 +17,5 @@ First pre-release (0.1), Windows x64.
 - Offers to stop PHP processes left behind by a VS Code window that crashed
 - PHP no longer fails to start when another copy of PHP is running (another editor or PHP folder); start errors now show PHP's own message
 - With several project folders, each folder's terminals get that site's PHP and Composer, and all sites share one port even when another program has the preferred one
+- Marketplace icon, title and description
 - In 8 languages: English, German, Spanish, French, Hindi, Japanese, Portuguese (Brazil), Chinese (Simplified)

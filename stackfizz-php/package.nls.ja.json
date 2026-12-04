@@ -1,5 +1,5 @@
 {
-  "description": "Visual Studio Code から PHP サイトを http://<フォルダー>.localhost で実行: プロジェクトごとの PHP バージョン、複数サイトの同時実行、ライブリロード、Composer。まずは Windows 対応。Stackfizz が必要です。",
+  "description": "どの PHP プロジェクトもワンクリックで http://<フォルダー>.localhost で実行。XAMPP や WAMP、Apache の個別インストールは不要です。PHP、Web サーバー、Composer は一度だけダウンロード・検証され、エディターの中で動きます。保存でライブリロード、プロジェクトごとの PHP バージョン、複数サイトの同時実行。現在は Windows のみ。無料、テレメトリなし。",
   "category": "Stackfizz",
   "command.start": "PHP サイトを開始",
   "command.stop": "PHP サイトを停止",

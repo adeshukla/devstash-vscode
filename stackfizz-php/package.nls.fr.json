@@ -1,5 +1,5 @@
 {
-  "description": "Lancez des sites PHP depuis Visual Studio Code sur http://<dossier>.localhost : une version de PHP par projet, plusieurs sites à la fois, rechargement en direct et Composer. Windows d'abord. Nécessite Stackfizz.",
+  "description": "Lancez n'importe quel projet PHP en un clic sur http://<dossier>.localhost. Pas besoin de XAMPP, WAMP ni d'installer Apache : PHP, le serveur web et Composer se téléchargent une fois, vérifiés, et tournent dans l'éditeur. Rechargement en direct à l'enregistrement, une version de PHP par projet, plusieurs sites à la fois. Windows pour l'instant. Gratuit, sans télémétrie.",
   "category": "Stackfizz",
   "command.start": "Démarrer le site PHP",
   "command.stop": "Arrêter le site PHP",

@@ -5,6 +5,7 @@
 !package.json
 !package.nls*.json
 !l10n/**
+!media/stackfizz-php-icon.png
 !README.md
 !CHANGELOG.md
 !LICENSE

@@ -1,6 +1,6 @@
 # Stackfizz PHP Server
 
-Run PHP sites straight from VS Code. Open a PHP project, run **Start PHP Site**, and it's live at `http://<folder>.localhost:8080`. You don't need to install a separate server stack, edit the hosts file or have admin rights.
+**Run PHP sites without installing a server.** Open a PHP folder, click **Start**, and it's live at `http://<folder>.localhost:8080`. You don't need XAMPP, WAMP or an Apache setup, and there's no hosts file or PATH to edit and no admin rights needed. PHP, the web server and Composer download once and run inside VS Code.
 
 > **Status: pre-release (0.1), Windows x64 only.** macOS and Linux are planned for 0.2.
 
@@ -55,7 +55,7 @@ Open the Command Palette and type **Stackfizz**. The PHP commands are Start PHP 
 This extension collects no data and sends nothing anywhere. It connects to the network only when you accept a runtime download. Stackfizz downloads the runtimes from php.net, GitHub (Caddy) and getcomposer.org.
 
 ## Disclaimer
-For **local development only**. Don't use it to run production servers. Provided "as is" under the MIT license. PHP, Caddy and Composer are separate projects under their own licenses. This extension isn't affiliated with any of them.
+For **local development only**. Don't use it to run production servers. Provided "as is" under the MIT license. PHP, Caddy and Composer are separate projects under their own licenses. This extension isn't affiliated with any of them. XAMPP, WampServer, Apache and other names are trademarks of their owners, mentioned only to describe what you don't need to install; this extension isn't affiliated with or endorsed by them.
 
 ## License
 MIT

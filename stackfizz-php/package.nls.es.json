@@ -1,5 +1,5 @@
 {
-  "description": "Ejecuta sitios PHP desde Visual Studio Code en http://<carpeta>.localhost: una versión de PHP por proyecto, varios sitios a la vez, recarga en vivo y Composer. Primero en Windows. Necesita Stackfizz.",
+  "description": "Ejecuta cualquier proyecto PHP con un clic en http://<carpeta>.localhost. Sin XAMPP, WAMP ni instalar Apache aparte: PHP, el servidor web y Composer se descargan una vez, verificados, y funcionan dentro del editor. Recarga en vivo al guardar, una versión de PHP por proyecto, varios sitios a la vez. Por ahora en Windows. Gratis, sin telemetría.",
   "category": "Stackfizz",
   "command.start": "Iniciar sitio PHP",
   "command.stop": "Detener sitio PHP",
