@@ -42,7 +42,7 @@ See `../docs/TECH-STACK.md`. Summary: TypeScript 6 (strict), esbuild bundle (`di
 ## Runtimes downloaded on demand
 All downloads go through Core's runtime manager and manifest (HTTPS, host allowlist, SHA-256, license shown first). See `../docs/LEGAL-COMPLIANCE.md` §3.
 
-None shipped by Core itself. Other extensions add entries to `runtimes/manifest.json` (`archive`: `zip`, `tar.gz`, or `file` for a single download such as composer.phar, kept under its URL file name; `sizeBytes` exact, `sha256` lowercase hex).
+Core itself uses cloudflared (Preview from anywhere). Other extensions add entries to `runtimes/manifest.json` (`archive`: `zip`, `tar.gz`, or `file` for a single download such as composer.phar or cloudflared, kept under its URL file name; `sizeBytes` exact, `sha256` lowercase hex). Current entries: PHP 8.3/8.4/8.5 and Caddy 2.11.9 (Windows x64, for PHP Server), Composer 2.11.3, cloudflared 2026.11.2 (Windows and Linux).
 
 ## Commands
 | Command ID | Title |

@@ -13,11 +13,13 @@ import {
 } from "@devstack/api";
 import { CONFIG_FILE, parseConfig } from "./lib/config";
 import { bundleTranslator, isLanguage, setTranslator, t, type Translate } from "./lib/i18n";
-import { tunnelUrl } from "./lib/network";
+import { currentPlatform } from "./lib/manifest";
 import { findOrphans, isAlive, PidStore } from "./lib/pidFiles";
+import { ConsentDeclinedError } from "./lib/runtimes";
+import { CLOUDFLARED } from "./lib/tunnel";
 import { processName } from "./lib/portOwner";
 import { portsApi } from "./lib/ports";
-import { detectFromFiles } from "./lib/project";
+import { detectFromFiles, shouldSuggestPhpServer } from "./lib/project";
 import { ServiceRegistry } from "./lib/registry";
 import { DashboardViewProvider, type DashboardExtras } from "./vscode/dashboard";
 import { runDoctorCommand, type DoctorSummary } from "./vscode/doctorView";
@@ -28,7 +30,7 @@ import { RuntimeManager } from "./vscode/runtimeManager";
 /** Names shown next to "Add" buttons in the dashboard. */
 const EXTENSION_LABELS: Record<ExtensionKey, string> = {
   core: "Core",
-  webServer: "Web Server (PHP)",
+  webServer: "PHP Server",
   databases: "Databases",
   mailShare: "Mail & Share",
   aiAgents: "AI Agents",
@@ -260,8 +262,7 @@ export function activate(context: vscode.ExtensionContext): DevStackApi {
     ["stackfizz.liveServer.toggleLan", () => toggleLan()],
     ["stackfizz.liveServer.shareAnywhere", async () => {
       if (liveServer?.status().state !== "running") await startService("core.live-server");
-      const link = await shareAnywhere();
-      if (link) dashboard.setTunnelUrl(link);
+      await shareAnywhere(context, runtimes);
     }],
     ["stackfizz.doctor", runDoctor],
     ["stackfizz.ports.show", () => showPorts(services)],
@@ -295,6 +296,9 @@ export function activate(context: vscode.ExtensionContext): DevStackApi {
     log,
   };
 
+  // Off the activation path: reads the folder after activate() has returned.
+  setTimeout(() => void suggestPhpServer(context, detectProject), 0);
+
   output.info(`Stackfizz activated (API v${API_VERSION}, id ${EXTENSION_IDS.core}).`);
   return api;
 }
@@ -302,6 +306,32 @@ export function activate(context: vscode.ExtensionContext): DevStackApi {
 /** Stops every service when VS Code closes, so nothing keeps a port open. */
 export async function deactivate(): Promise<void> {
   await Promise.all((registry?.all() ?? []).map((p) => p.stop().catch(() => undefined)));
+}
+
+/**
+ * One-time hint in a PHP, Laravel or CMS project when PHP Server isn't installed: once per workspace,
+ * and never again anywhere after "Don't show again".
+ */
+async function suggestPhpServer(context: vscode.ExtensionContext, detect: (folder: string) => Promise<ProjectInfo>): Promise<void> {
+  const folder = vscode.workspace.workspaceFolders?.[0];
+  if (!folder || !["file", "vscode-remote"].includes(folder.uri.scheme)) return;
+  const shownKey = "phpServerHintShown";
+  const neverKey = "phpServerHintNever";
+  const shownBefore = !!context.workspaceState.get<boolean>(shownKey) || !!context.globalState.get<boolean>(neverKey);
+  if (shownBefore) return;
+  const { type } = await detect(folder.uri.fsPath);
+  const installed = !!vscode.extensions.getExtension(EXTENSION_IDS.webServer);
+  if (!shouldSuggestPhpServer(type, { published: PUBLISHED.has("webServer"), installed, shownBefore })) return;
+  await context.workspaceState.update(shownKey, true);
+  const install = t("Install PHP Server");
+  const never = t("Don't show again");
+  const pick = await vscode.window.showInformationMessage(
+    t("This is a PHP project. Stackfizz PHP Server runs it with one click: no XAMPP, no setup."),
+    install,
+    never,
+  );
+  if (pick === install) void vscode.commands.executeCommand("workbench.extensions.search", EXTENSION_IDS.webServer);
+  if (pick === never) await context.globalState.update(neverKey, true);
 }
 
 /**
@@ -353,34 +383,40 @@ async function toggleLan(): Promise<void> {
 }
 
 /**
- * "Preview from anywhere": hands the port to VS Code's own port forwarding (Ports panel, Microsoft dev tunnels).
- * The link is private: it opens only after signing in with the same GitHub/Microsoft account. Stackfizz itself
- * makes no network call; the server stays on 127.0.0.1. VS Code's command takes no port argument, so we copy it.
+ * "Preview from anywhere": one click opens a Cloudflare Quick Tunnel (no account) to the Live Server,
+ * and the dashboard shows the link and a QR code. The server stays on 127.0.0.1; only people with the
+ * link's secret key get in (SECURITY-PLAN T8). cloudflared comes from the runtime manifest (T3).
  */
-async function shareAnywhere(): Promise<string | undefined> {
-  const port = liveServer?.status().port;
-  if (!port) return undefined;
-  await vscode.env.clipboard.writeText(String(port));
-  void vscode.window.showInformationMessage(
-    t("Type {0} (already copied) and press Enter. Sign in with GitHub if VS Code asks. Then open the Forwarded Address on your phone and sign in with the same account. Stop it any time in the Ports panel.", port),
-  );
-  try {
-    await vscode.commands.executeCommand("remote.tunnel.forwardCommandPalette");
-  } catch {
-    void vscode.window.showWarningMessage(t("This editor has no built-in port forwarding. Use phone preview on the same Wi-Fi instead."));
-    return undefined;
+async function shareAnywhere(context: vscode.ExtensionContext, runtimes: RuntimeManager): Promise<void> {
+  const platform = currentPlatform();
+  if (!liveServer || !platform) return;
+  const consentKey = "anywhereConsent";
+  if (!context.globalState.get<boolean>(consentKey)) {
+    const share = t("Share");
+    const pick = await vscode.window.showInformationMessage(
+      t("Share this site through Cloudflare?"),
+      {
+        modal: true,
+        detail: t(
+          "Stackfizz starts a free Cloudflare Quick Tunnel, without an account. Only people with the link or QR code can open the site. It stops when you click Stop sharing, stop Live Server, or after 60 minutes.",
+        ),
+      },
+      share,
+    );
+    if (pick !== share) return;
+    await context.globalState.update(consentKey, true);
   }
-  // VS Code has no API to read the forwarded address, so the user copies it from the Ports panel.
-  void vscode.commands.executeCommand("~remote.forwardedPorts.focus").then(undefined, () => undefined);
-  const copied = tunnelUrl(await vscode.env.clipboard.readText());
-  const pasted = await vscode.window.showInputBox({
-    ignoreFocusOut: true,
-    value: copied ?? "",
-    placeHolder: "https://…devtunnels.ms",
-    prompt: t("For a QR code: in the Ports panel, right-click port {0}, choose Copy Local Address, and paste it here.", port),
-    validateInput: (text) => (text.trim() === "" || tunnelUrl(text) ? undefined : t("Paste an address that ends in devtunnels.ms.")),
-  });
-  return pasted ? tunnelUrl(pasted) : undefined;
+  try {
+    const program = await runtimes.ensureFile(CLOUDFLARED);
+    const server = liveServer;
+    await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: t("Starting a private link…") }, () =>
+      server.startSharing(program),
+    );
+    await vscode.commands.executeCommand("workbench.view.extension.stackfizz");
+  } catch (error) {
+    if (error instanceof ConsentDeclinedError) return;
+    void vscode.window.showErrorMessage(t("Couldn't start Preview from anywhere: {0}", (error as Error).message));
+  }
 }
 
 async function createConfig(): Promise<void> {

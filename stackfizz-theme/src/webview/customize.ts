@@ -1,8 +1,9 @@
 /**
- * Customize panel UI. Built once from the first state, then only updated, so focus, an open colour
- * picker and a dragged slider survive. Text goes in with textContent; colours only through element.style.
+ * The Stackfizz Theme panel. Built once from the first state, then only updated, so focus, an open
+ * colour picker and a dragged slider survive. Text goes in with textContent; colours only through
+ * element.style.
  */
-import type { Choices, Colours, Effect, Role } from "../lib/palette";
+import type { Choices, Colours, Role, SyntaxRole } from "../lib/palette";
 import type { TextChoices } from "../lib/text";
 import type { PanelState } from "../lib/panelState";
 
@@ -10,6 +11,7 @@ import type { PanelState } from "../lib/panelState";
 interface UiState {
   open: Record<string, boolean>;
   tab?: string;
+  edit?: "syntax" | "window";
 }
 declare function acquireVsCodeApi(): { postMessage(msg: unknown): void; getState(): UiState | undefined; setState(s: UiState): void };
 const vscode = acquireVsCodeApi();
@@ -27,24 +29,17 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
   return e;
 }
 
-/** A collapsible section. `value` shows the current setting in the header, so a closed section still tells you what's chosen. */
-function fold(id: string, title: string | ((s: PanelState) => string), value: ((s: PanelState) => string) | undefined, ...children: Node[]): HTMLDetailsElement {
-  const name = el("span", { className: "fold-title" });
+/** A collapsible section; `value` shows the current setting in the header, so a closed section still says what's chosen. */
+function fold(id: string, title: string, value: ((s: PanelState) => string) | undefined, ...children: Node[]): HTMLDetailsElement {
   const current = el("span", { className: "fold-value" });
-  const d = el("details", { className: "fold", open: ui.open[id] ?? false }, el("summary", {}, name, current), el("div", { className: "fold-body" }, ...children));
+  const d = el("details", { className: "fold", open: ui.open[id] ?? false }, el("summary", {}, el("span", { className: "fold-title", textContent: title }), current), el("div", { className: "fold-body" }, ...children));
   d.addEventListener("toggle", () => {
     ui.open[id] = d.open;
     saveUi();
   });
-  updaters.push((x) => {
-    name.textContent = typeof title === "string" ? title : title(x);
-    current.textContent = value ? value(x) : "";
-  });
+  if (value) updaters.push((x) => (current.textContent = value(x)));
   return d;
 }
-
-/** A small heading inside a section. */
-const sub = (text: string) => el("h4", { className: "sub", textContent: text });
 
 function radios<T extends string>(name: string, options: Array<[T, string]>, current: (s: PanelState) => T, pick: (v: T) => void): HTMLElement {
   const row = el("div", { className: "row" });
@@ -64,6 +59,162 @@ function checkbox(label: string, current: (s: PanelState) => boolean, pick: (v: 
   return el("label", {}, input, label);
 }
 
+/** A row of buttons that act as tabs (one pressed at a time), with arrow-key movement. */
+function tabRow<T extends string>(items: Array<[T, string]>, current: () => T, pick: (v: T) => void, cls = "tab"): HTMLElement {
+  const row = el("div", { className: "tabs" });
+  row.setAttribute("role", "tablist");
+  const buttons = items.map(([id, label], i) => {
+    const b = el("button", { className: cls, textContent: label });
+    b.setAttribute("role", "tab");
+    b.addEventListener("click", () => pick(id));
+    b.addEventListener("keydown", (e) => {
+      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!step) return;
+      const next = items[(i + step + items.length) % items.length]!;
+      pick(next[0]);
+      buttons[(i + step + items.length) % items.length]!.focus();
+    });
+    return b;
+  });
+  const sync = () => buttons.forEach((b, i) => {
+    const on = items[i]![0] === current();
+    b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+  updaters.push(sync);
+  row.append(...buttons);
+  return row;
+}
+
+function thumb(colours: string[]): HTMLElement {
+  const [frame, side, editor, ...syntax] = colours;
+  const t = el("span", { className: "thumb" });
+  t.setAttribute("aria-hidden", "true");
+  const a = el("i"), b = el("i"), e = el("span", { className: "ed" });
+  a.style.background = frame!;
+  b.style.background = side!;
+  e.style.background = editor!;
+  syntax.forEach((c, i) => {
+    const u = el("u");
+    u.style.background = c;
+    u.style.width = `${[44, 70, 36][i]}%`;
+    e.append(u);
+  });
+  t.append(a, b, e);
+  return t;
+}
+
+/* ---------- Presets ---------- */
+function presets(s: PanelState): HTMLElement {
+  const wrap = el("div", { className: "col" });
+  const grid = el("div", { className: "cards" });
+  grid.setAttribute("role", "radiogroup");
+  const start = ui.tab && s.groups.some((g) => g.id === ui.tab) ? ui.tab : (s.groups.find((g) => g.cards.some((c) => c.id === s.look)) ?? s.groups[0]!).id;
+  ui.tab = start;
+  const renderCards = (x: PanelState) => {
+    const g = x.groups.find((y) => y.id === ui.tab) ?? x.groups[0]!;
+    grid.setAttribute("aria-label", g.label);
+    const selected = x.activeSaved ?? x.look;
+    grid.replaceChildren(
+      ...g.cards.map((c) => {
+        const input = el("input", { type: "radio", name: "look", value: c.id, checked: c.id === selected });
+        input.addEventListener("change", () => input.checked && post(c.saved ? { type: "applySaved", id: c.id } : { type: "look", look: c.id }));
+        const card = el("label", { className: "card", title: c.hint }, input, thumb(c.thumb), el("strong", { textContent: c.label }), el("small", { textContent: c.hint }));
+        if (c.saved) {
+          const del = el("button", { className: "small del", textContent: "×", title: x.strings.deleteTheme! });
+          del.setAttribute("aria-label", `${x.strings.deleteTheme!}: ${c.label}`);
+          del.addEventListener("click", (e) => {
+            e.preventDefault();
+            post({ type: "deleteSaved", id: c.id });
+          });
+          card.append(del);
+        }
+        return card;
+      }),
+    );
+  };
+  updaters.push(renderCards);
+  const tabs = tabRow(
+    s.groups.map((g) => [g.id, g.label] as [string, string]),
+    () => ui.tab!,
+    (id) => {
+      ui.tab = id;
+      saveUi();
+      for (const u of updaters) u(state!);
+    },
+  );
+  wrap.append(tabs, grid, seedRow(s));
+  return wrap;
+}
+
+function seedRow(s: PanelState): HTMLElement {
+  const picker = el("input", { type: "color", id: "seed" });
+  picker.addEventListener("input", () => set({ seed: { ...state!.choices.seed, [state!.variant]: picker.value } }));
+  const row = el("div", { className: "field" }, el("label", { htmlFor: "seed", textContent: s.strings.seed! }), picker, el("small", { textContent: s.strings.seedHint! }));
+  updaters.push((x) => {
+    row.hidden = x.look !== "tonal";
+    if (document.activeElement !== picker) picker.value = x.choices.seed[x.variant];
+  });
+  return row;
+}
+
+/* ---------- Make it yours ---------- */
+/** Which part of the mini preview each window role paints. */
+const PREVIEW_PART: Partial<Record<Role, string>> = { editor: ".e", side: ".b", frame: ".a, .t", panel: ".p", status: ".s", border: ".pv", accent: ".acc", sel: ".selp", cursor: ".c", lineHL: ".cur", fg: ".e" };
+
+function preview(): { node: HTMLElement; light: (role: Role | undefined) => void } {
+  const tok = (role: SyntaxRole, text: string) => {
+    const t = el("span", { className: "tok", textContent: text });
+    t.dataset.role = role;
+    return t;
+  };
+  const caret = el("span", { className: "c" });
+  const selp = el("span", { className: "selp" }, tok("str", "'auto'"));
+  const code = el(
+    "div",
+    { className: "code" },
+    tok("kw", "class "), tok("type", "Invoice"), tok("pun", " {"), "\n",
+    "  ", tok("cmt", "// total with tax"), "\n",
+    el("span", { className: "cur" }, "  ", tok("kw", "return "), tok("fn", "round"), tok("pun", "("), tok("var", "$sum"), tok("pun", " * "), tok("num", "1.2"), tok("pun", ")"), caret), "\n",
+    "  ", tok("prop", "$this->mode"), tok("pun", " = "), selp, tok("pun", ";"),
+  );
+  const acc = el("i", { className: "acc" });
+  const e = el("div", { className: "e" }, code);
+  const node = el("div", { className: "pv" }, el("div", { className: "t" }, acc), el("div", { className: "a" }), el("div", { className: "b" }), e, el("div", { className: "p" }), el("div", { className: "s" }));
+  node.setAttribute("aria-hidden", "true");
+  updaters.push((x) => {
+    const c = x.preview;
+    const paint = (sel: string, prop: "background" | "color", v: string) => node.querySelectorAll<HTMLElement>(sel).forEach((n) => (n.style[prop] = v));
+    paint(".t", "background", c.frame);
+    paint(".a", "background", c.frame);
+    paint(".b", "background", c.side);
+    paint(".e", "background", c.editor);
+    paint(".e", "color", c.fg);
+    paint(".p", "background", c.panel);
+    paint(".s", "background", c.status);
+    paint(".cur", "background", c.lineHL);
+    paint(".c", "background", c.cursor);
+    paint(".selp", "background", c.sel);
+    node.style.borderColor = c.border;
+    acc.style.background = c.accent;
+    node.querySelectorAll<HTMLElement>(".tok").forEach((t) => {
+      const role = t.dataset.role as SyntaxRole;
+      const row = x.syntax.find((r) => r.id === role)!;
+      t.style.color = row.colour;
+      t.style.fontWeight = row.b ? "700" : "400";
+      t.style.fontStyle = row.i ? "italic" : "normal";
+    });
+  });
+  const light = (role: Role | undefined) => {
+    node.querySelectorAll(".lit").forEach((n) => n.classList.remove("lit"));
+    if (!role) return;
+    const sel = PREVIEW_PART[role] ?? `.tok[data-role="${role}"]`;
+    if (sel === ".pv") node.classList.add("lit");
+    else node.querySelectorAll(sel).forEach((n) => n.classList.add("lit"));
+  };
+  return { node, light };
+}
+
 /** Your colours for the variant being edited: a new object, so the patch replaces the whole set. */
 function setColour(role: Role, hex: string | undefined): void {
   const s = state!;
@@ -73,141 +224,96 @@ function setColour(role: Role, hex: string | undefined): void {
   set({ colours: { ...s.choices.colours, [s.variant]: mine } });
 }
 
-/** Presets as category tabs: only one category's cards are shown at a time. */
-function presets(s: PanelState): HTMLElement {
-  const tabs = el("div", { className: "tabs" });
-  tabs.setAttribute("role", "tablist");
-  const panels: HTMLElement[] = [];
-  const buttons: HTMLButtonElement[] = [];
-  const show = (id: string) => {
-    ui.tab = id;
-    saveUi();
-    s.groups.forEach((g, i) => {
-      buttons[i]!.setAttribute("aria-selected", String(g.id === id));
-      buttons[i]!.tabIndex = g.id === id ? 0 : -1;
-      panels[i]!.hidden = g.id !== id;
-    });
-  };
-  s.groups.forEach((g, i) => {
-    const tab = el("button", { className: "tab", textContent: g.label, id: `tab-${g.id}` });
-    tab.setAttribute("role", "tab");
-    tab.addEventListener("click", () => show(g.id));
-    tab.addEventListener("keydown", (e) => {
-      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-      if (!step) return;
-      const next = s.groups[(i + step + s.groups.length) % s.groups.length]!;
-      show(next.id);
-      document.getElementById(`tab-${next.id}`)!.focus();
-    });
-    buttons.push(tab);
-    tabs.append(tab);
-    const cards = el("div", { className: "cards" });
-    cards.setAttribute("role", "tabpanel");
-    cards.setAttribute("aria-labelledby", `tab-${g.id}`);
-    for (const look of g.looks) {
-      const input = el("input", { type: "radio", name: "look", value: look.id });
-      input.addEventListener("change", () => input.checked && post({ type: "look", look: look.id }));
-      const strip = el("span", { className: "strip" });
-      strip.setAttribute("aria-hidden", "true");
-      updaters.push((x) => {
-        input.checked = x.choices.look === look.id;
-        const now = x.groups.flatMap((y) => y.looks).find((y) => y.id === look.id)!;
-        strip.replaceChildren(
-          ...now.strip.map((c) => {
-            const i = el("i");
-            i.style.background = c;
-            return i;
-          }),
-        );
-      });
-      cards.append(el("label", { className: "card", title: look.hint }, input, el("strong", { textContent: look.label }), strip, el("small", { textContent: look.hint })));
-    }
-    panels.push(cards);
+function roleRow(id: Role, label: string, example: string | undefined, current: (x: PanelState) => { colour: string; mine: boolean; b?: boolean; i?: boolean }, light: (r: Role | undefined) => void, withStyle: boolean): HTMLElement {
+  const picker = el("input", { type: "color", id: `pick-${id}` });
+  const hex = el("input", { type: "text", spellcheck: false, maxLength: 7 });
+  const undo = el("button", { className: "small", textContent: "↺" });
+  const bi = el("span", { className: "bi" });
+  const name = el("span", {}, el("label", { htmlFor: `pick-${id}`, textContent: label }));
+  if (example) name.append(el("small", { textContent: example }));
+  const row = el("div", { className: "role" }, name, picker, hex, bi);
+  picker.addEventListener("input", () => setColour(id, picker.value));
+  hex.addEventListener("change", () => {
+    const ok = /^#[0-9a-fA-F]{6}$/.test(hex.value);
+    hex.setAttribute("aria-invalid", String(!ok));
+    if (ok) setColour(id, hex.value.toLowerCase());
   });
-  const start = ui.tab && s.groups.some((g) => g.id === ui.tab) ? ui.tab : (s.groups.find((g) => g.looks.some((l) => l.id === s.choices.look)) ?? s.groups[0]!).id;
-  queueMicrotask(() => show(start));
-  return el("div", { className: "col" }, tabs, ...panels);
-}
-
-function accentRow(s: PanelState): HTMLElement {
-  const row = el("div", { className: "row" });
-  const own = el("input", { type: "radio", name: "accent", value: "look" });
-  own.addEventListener("change", () => own.checked && set({ accent: "look" }));
-  updaters.push((x) => (own.checked = x.choices.accent === "look"));
-  row.append(el("label", {}, own, s.strings.presetAccent!));
-  for (const a of s.accents) {
-    const input = el("input", { type: "radio", name: "accent", value: a.id });
-    const sw = el("span", { className: "swatch" });
-    input.addEventListener("change", () => input.checked && set({ accent: a.id }));
-    updaters.push((x) => {
-      input.checked = x.choices.accent === a.id;
-      sw.style.background = x.accents.find((y) => y.id === a.id)!.colour;
-    });
-    row.append(el("label", {}, input, sw, a.label));
+  undo.addEventListener("click", () => setColour(id, undefined));
+  if (withStyle) {
+    const mk = (key: "b" | "i", text: string) => {
+      const b = el("button", { className: "small", textContent: text });
+      b.addEventListener("click", () => {
+        const s = state!, now = current(s);
+        const next = { b: !!now.b, i: !!now.i, [key]: !now[key] };
+        set({ styles: { ...s.choices.styles, [id]: next } });
+      });
+      updaters.push((x) => {
+        const now = current(x);
+        b.setAttribute("aria-pressed", String(!!now[key]));
+        b.title = key === "b" ? x.strings.bold! : x.strings.italic!;
+        b.setAttribute("aria-label", `${label}: ${b.title}`);
+      });
+      return b;
+    };
+    const bold = mk("b", "B");
+    bold.style.fontWeight = "700";
+    const italic = mk("i", "I");
+    italic.style.fontStyle = "italic";
+    bi.append(bold, italic);
   }
+  bi.append(undo);
+  row.addEventListener("mouseenter", () => light(id));
+  row.addEventListener("mouseleave", () => light(undefined));
+  row.addEventListener("focusin", () => light(id));
+  row.addEventListener("focusout", () => light(undefined));
+  updaters.push((x) => {
+    const now = current(x);
+    if (document.activeElement !== picker) picker.value = now.colour.slice(0, 7);
+    if (document.activeElement !== hex) {
+      hex.value = now.colour.slice(0, 7);
+      hex.setAttribute("aria-invalid", "false");
+    }
+    hex.setAttribute("aria-label", x.strings.hexOf!.replace("{0}", label));
+    undo.hidden = !now.mine;
+    undo.title = x.strings.usePreset!;
+    undo.setAttribute("aria-label", `${x.strings.usePreset!}: ${label}`);
+    row.classList.toggle("mine", now.mine);
+  });
   return row;
 }
 
-function colourRows(s: PanelState): HTMLElement {
-  const col = el("div", { className: "col" });
-  for (const r of s.roles) {
-    const picker = el("input", { type: "color", id: `pick-${r.id}` });
-    const hex = el("input", { type: "text", spellcheck: false, maxLength: 7 });
-    const src = el("span", { className: "src" });
-    const undo = el("button", { className: "small", textContent: "↺" });
-    const row = el("div", { className: "colour" }, el("label", { htmlFor: `pick-${r.id}`, textContent: r.label }), picker, hex, undo, src);
-    picker.addEventListener("input", () => setColour(r.id, picker.value));
-    hex.addEventListener("change", () => {
-      const ok = /^#[0-9a-fA-F]{6}$/.test(hex.value);
-      hex.setAttribute("aria-invalid", String(!ok));
-      if (ok) setColour(r.id, hex.value.toLowerCase());
-    });
-    undo.addEventListener("click", () => setColour(r.id, undefined));
-    updaters.push((x) => {
-      const now = x.roles.find((y) => y.id === r.id)!;
-      const value = now.colour.slice(0, 7);
-      if (document.activeElement !== picker) picker.value = value;
-      if (document.activeElement !== hex) {
-        hex.value = value;
-        hex.setAttribute("aria-invalid", "false");
-      }
-      hex.setAttribute("aria-label", x.strings.hexOf!.replace("{0}", now.label));
-      undo.title = x.strings.usePreset!;
-      undo.setAttribute("aria-label", `${x.strings.usePreset!}: ${now.label}`);
-      undo.hidden = !now.mine;
-      row.classList.toggle("mine", now.mine);
-      src.textContent = now.mine ? x.strings.yours! : x.strings.fromPreset!;
-    });
-    col.append(row);
-  }
-  const clear = el("button", { className: "small", textContent: s.strings.clearAll! });
-  clear.addEventListener("click", () => set({ colours: { ...state!.choices.colours, [state!.variant]: {} } }));
-  updaters.push((x) => (clear.hidden = !x.roles.some((r) => r.mine)));
-  col.append(el("div", { className: "row" }, clear));
-  return col;
+function makeItYours(s: PanelState): HTMLElement {
+  const str = s.strings;
+  const pv = preview();
+  ui.edit ??= "syntax";
+  const syntax = el("div", { className: "roles" }, ...s.syntax.map((r) => roleRow(r.id, r.label, r.example, (x) => x.syntax.find((y) => y.id === r.id)!, pv.light, true)));
+  const windowRows = el("div", { className: "roles" }, ...s.window.map((r) => roleRow(r.id, r.label, undefined, (x) => x.window.find((y) => y.id === r.id)!, pv.light, false)));
+  const showPane = () => {
+    syntax.hidden = ui.edit !== "syntax";
+    windowRows.hidden = ui.edit !== "window";
+  };
+  updaters.push(showPane);
+  const tabs = tabRow<"syntax" | "window">([["syntax", str.syntax!], ["window", str.window!]], () => ui.edit!, (v) => {
+    ui.edit = v;
+    saveUi();
+    for (const u of updaters) u(state!);
+  });
+  const back = el("button", { className: "small", textContent: str.clearAll! });
+  back.addEventListener("click", () => set({ colours: { ...state!.choices.colours, [state!.variant]: {} }, styles: {} }));
+  updaters.push((x) => (back.hidden = !x.syntax.some((r) => r.mine) && !x.window.some((r) => r.mine) && Object.keys(x.choices.styles).length === 0));
+  const name = el("input", { type: "text", placeholder: str.saveName!, maxLength: 40 });
+  name.setAttribute("aria-label", str.saveName!);
+  name.style.flex = "1";
+  name.style.minWidth = "0";
+  const saveBtn = el("button", { className: "primary", textContent: str.saveTheme! });
+  saveBtn.addEventListener("click", () => {
+    post({ type: "saveTheme", name: name.value });
+    name.value = "";
+  });
+  return el("div", { className: "col" }, el("p", { className: "note", textContent: str.makeHint! }), pv.node, tabs, syntax, windowRows, el("div", { className: "row" }, back), el("div", { className: "row" }, name, saveBtn));
 }
 
-function sliders(s: PanelState): HTMLElement {
-  const col = el("div", { className: "col" });
-  for (const e of s.effects) {
-    const input = el("input", { type: "range", min: "0", max: "100", step: "5", id: `fx-${e.id}` });
-    const out = el("output", {});
-    input.addEventListener("input", () => {
-      out.value = input.value;
-      set({ effects: { ...state!.choices.effects, [e.id as Effect]: Number(input.value) } });
-    });
-    updaters.push((x) => {
-      if (document.activeElement !== input) input.value = String(x.choices.effects[e.id]);
-      out.value = String(x.choices.effects[e.id]);
-    });
-    col.append(el("div", { className: "slider" }, el("label", { htmlFor: `fx-${e.id}`, textContent: e.label }), input, out, el("small", { textContent: e.hint })));
-  }
-  const back = el("button", { className: "small", textContent: s.strings.presetEffects! });
-  back.addEventListener("click", () => post({ type: "presetEffects" }));
-  col.append(el("div", { className: "row" }, back));
-  return col;
-}
-
+/* ---------- Text & fonts ---------- */
 /** Is a font installed? Compare text widths against generic fallbacks (no permission or network needed). */
 function hasFont(family: string): boolean {
   const ctx = document.createElement("canvas").getContext("2d");
@@ -279,11 +385,7 @@ function textSection(s: PanelState): HTMLElement {
     col.append(el("div", { className: "slider" }, el("label", { htmlFor: `tx-${key}`, textContent: label }), input, out));
   }
 
-  const lig = el("input", { type: "checkbox" });
-  lig.addEventListener("change", () => setText({ ligatures: lig.checked }));
-  updaters.push((x) => (lig.checked = x.choices.text.ligatures ?? false));
-  col.append(el("label", {}, lig, str.ligatures!));
-
+  col.append(checkbox(str.ligatures!, (x) => x.choices.text.ligatures ?? false, (v) => setText({ ligatures: v })));
   const tabs = el("div", { className: "row" });
   for (const n of [2, 4, 8] as const) {
     const b = el("button", { className: "small", textContent: str.spaces!.replace("{0}", String(n)) });
@@ -292,10 +394,7 @@ function textSection(s: PanelState): HTMLElement {
     tabs.append(b);
   }
   col.append(el("div", { className: "field" }, el("span", { textContent: str.tabSize! }), tabs));
-  const fixed = el("input", { type: "checkbox" });
-  fixed.addEventListener("change", () => setText({ fixedTabs: fixed.checked }));
-  updaters.push((x) => (fixed.checked = x.choices.text.fixedTabs ?? false));
-  col.append(el("label", {}, fixed, str.fixedTabs!));
+  col.append(checkbox(str.fixedTabs!, (x) => x.choices.text.fixedTabs ?? false, (v) => setText({ fixedTabs: v })));
 
   const cursors = el("div", { className: "row" });
   for (const [style, label] of [["line", str.line!], ["block", str.block!], ["underline", str.underline!]] as const) {
@@ -306,18 +405,15 @@ function textSection(s: PanelState): HTMLElement {
   }
   const width = el("input", { type: "range", min: "1", max: "5", step: "1", id: "tx-cursorWidth" });
   width.addEventListener("input", () => setText({ cursorWidth: Number(width.value) }));
-  const widthRow = el("div", { className: "slider" }, el("label", { htmlFor: "tx-cursorWidth", textContent: str.cursorWidth! }), width, el("output", {}));
+  const widthOut = el("output", {});
+  const widthRow = el("div", { className: "slider" }, el("label", { htmlFor: "tx-cursorWidth", textContent: str.cursorWidth! }), width, widthOut);
   updaters.push((x) => {
     widthRow.hidden = x.choices.text.cursorStyle !== "line";
     if (document.activeElement !== width) width.value = String(x.choices.text.cursorWidth ?? 2);
-    widthRow.querySelector("output")!.value = `${x.choices.text.cursorWidth ?? 2}px`;
+    widthOut.value = `${x.choices.text.cursorWidth ?? 2}px`;
   });
   col.append(el("div", { className: "field" }, el("span", { textContent: str.cursorStyle! }), cursors), widthRow);
-
-  const term = el("input", { type: "checkbox" });
-  term.addEventListener("change", () => setText({ terminal: term.checked }));
-  updaters.push((x) => (term.checked = x.choices.text.terminal ?? false));
-  col.append(el("label", {}, term, str.terminal!));
+  col.append(checkbox(str.terminal!, (x) => x.choices.text.terminal ?? false, (v) => setText({ terminal: v })));
 
   const mine = el("button", { className: "small", textContent: str.myText! });
   mine.addEventListener("click", () => set({ text: {} }));
@@ -326,17 +422,7 @@ function textSection(s: PanelState): HTMLElement {
   return col;
 }
 
-function seedRow(s: PanelState): HTMLElement {
-  const picker = el("input", { type: "color", id: "seed" });
-  picker.addEventListener("input", () => set({ seed: { ...state!.choices.seed, [state!.variant]: picker.value } }));
-  const row = el("div", { className: "field" }, el("label", { htmlFor: "seed", textContent: s.strings.seed! }), picker, el("small", { textContent: s.strings.seedHint! }));
-  updaters.push((x) => {
-    row.hidden = x.choices.look !== "tonal";
-    if (document.activeElement !== picker) picker.value = x.choices.seed[x.variant];
-  });
-  return row;
-}
-
+/* ---------- Layout ---------- */
 function build(s: PanelState): void {
   const str = s.strings;
   const app = document.getElementById("app")!;
@@ -349,11 +435,20 @@ function build(s: PanelState): void {
   banner.append(el("div", { className: "row" }, useNight, useDay));
   updaters.push((x) => (banner.hidden = x.onStackfizz));
 
-  // Contrast warnings only appear when one of your colours is hard to read, and always near the top.
-  const checkList = el("div", { className: "col" });
-  checkList.setAttribute("aria-live", "polite");
+  // Night / Day: switches your theme; the cards and editor then show that mode.
+  const mode = el("div", { className: "mode" });
+  mode.setAttribute("role", "group");
+  for (const v of ["night", "day"] as const) {
+    const b = el("button", { textContent: v === "night" ? str.night! : str.day! });
+    b.addEventListener("click", () => post({ type: "useTheme", variant: v }));
+    updaters.push((x) => b.setAttribute("aria-pressed", String(x.onStackfizz && x.variant === v)));
+    mode.append(b);
+  }
+
+  const warnings = el("div", { className: "col" });
+  warnings.setAttribute("aria-live", "polite");
   updaters.push((x) =>
-    checkList.replaceChildren(
+    warnings.replaceChildren(
       ...x.warnings.map((w) => {
         const fix = el("button", { className: "small", textContent: x.strings.fix! });
         fix.addEventListener("click", () => post({ type: "fix", role: w.role, variant: w.variant }));
@@ -362,14 +457,12 @@ function build(s: PanelState): void {
     ),
   );
 
-  const lookName = (x: PanelState) => x.groups.flatMap((g) => g.looks).find((l) => l.id === x.choices.look)?.label ?? "";
-  const accentName = (x: PanelState) => (x.choices.accent === "look" ? x.strings.presetAccent! : (x.accents.find((a) => a.id === x.choices.accent)?.label ?? ""));
-  const mineCount = (x: PanelState) => {
-    const n = x.roles.filter((r) => r.mine).length;
-    return n ? x.strings.changed!.replace("{0}", String(n)) : x.strings.fromPreset!;
+  const lookName = (x: PanelState) => x.groups.flatMap((g) => g.cards).find((c) => c.id === (x.activeSaved ?? x.look))?.label ?? "";
+  const changes = (x: PanelState) => {
+    const n = x.syntax.filter((r) => r.mine).length + x.window.filter((r) => r.mine).length + Object.keys(x.choices.styles).length;
+    return n ? x.strings.changed!.replace("{0}", String(n)) : x.strings.noChanges!;
   };
   const fontName = (x: PanelState) => x.fonts.find((f) => f.id === x.choices.text.font)?.family ?? x.strings.myFont!;
-
   const action = (label: string, type: string, primary = false) => {
     const b = el("button", { textContent: label, className: primary ? "primary" : "" });
     b.addEventListener("click", () => post({ type }));
@@ -378,35 +471,18 @@ function build(s: PanelState): void {
 
   app.append(
     banner,
-    checkList,
-    fold("presets", str.presets!, lookName, presets(s), seedRow(s)),
-    fold("accent", str.accent!, accentName, accentRow(s)),
-    fold("colours", (x) => x.strings.colours!, mineCount, el("p", { className: "note", textContent: str.coloursHint! }), colourRows(s)),
-    fold("effects", str.effects!, undefined, sliders(s)),
+    mode,
+    warnings,
+    fold("presets", str.presets!, lookName, presets(s)),
+    fold("make", str.make!, changes, makeItYours(s)),
     fold("text", str.textFonts!, fontName, textSection(s)),
     fold(
       "more",
       str.more!,
       undefined,
-      sub(str.contrast!),
-      radios("contrast", [["soft", str.lower!], ["standard", str.standard!], ["high", str.higher!]], (x) => x.choices.contrast, (v) => set({ contrast: v })),
-      sub(str.currentLine!),
+      el("h4", { className: "sub", textContent: str.currentLine! }),
       radios("line", [["fill", str.fill!], ["border", str.border!], ["both", str.both!], ["off", str.off!]], (x) => x.choices.lineHighlight, (v) => set({ lineHighlight: v })),
-      sub(str.textStyle!),
-      el(
-        "div",
-        { className: "col" },
-        checkbox(str.italicComments!, (x) => x.choices.italicComments, (v) => set({ italicComments: v })),
-        checkbox(str.italicKeywords!, (x) => x.choices.italicKeywords, (v) => set({ italicKeywords: v })),
-        checkbox(str.boldKeywords!, (x) => x.choices.boldKeywords, (v) => set({ boldKeywords: v })),
-      ),
-      sub(str.details!),
-      el(
-        "div",
-        { className: "col" },
-        checkbox(str.bracketPairs!, (x) => x.choices.bracketPairs, (v) => set({ bracketPairs: v })),
-        checkbox(str.followOs!, (x) => x.followOs, (on) => post({ type: "followOs", on })),
-      ),
+      el("div", { className: "col" }, checkbox(str.bracketPairs!, (x) => x.choices.bracketPairs, (v) => set({ bracketPairs: v })), checkbox(str.followOs!, (x) => x.followOs, (on) => post({ type: "followOs", on }))),
     ),
     el("p", { className: "note", textContent: str.intro! }),
     el("div", { className: "row actions" }, action(str.save!, "save", true), action(str.cancel!, "cancel"), el("span", { className: "spacer" }), action(str.reset!, "reset"), action(str.export!, "export"), action(str.import!, "import")),

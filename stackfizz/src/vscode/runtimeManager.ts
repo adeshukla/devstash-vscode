@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { join } from "node:path";
 import { t } from "../lib/i18n";
 import type { RuntimeSpec } from "@devstack/api";
 import { currentPlatform, parseManifest, type ManifestEntry } from "../lib/manifest";
@@ -49,6 +50,14 @@ export class RuntimeManager {
         }
       },
     );
+  }
+
+  /** Full path of a single-file runtime (archive "file"), downloading it first if needed. */
+  async ensureFile(spec: RuntimeSpec): Promise<string> {
+    const folder = await this.ensure(spec);
+    const file = (await this.getStore()).singleFile(spec);
+    if (!file) throw new Error(t("{0} isn't in Stackfizz's runtime list for {1}.", `${spec.name} ${spec.version}`, String(currentPlatform())));
+    return join(folder, file);
   }
 
   async installed(): Promise<RuntimeSpec[]> {

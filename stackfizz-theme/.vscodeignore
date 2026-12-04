@@ -5,7 +5,8 @@
 !dist/THIRD-PARTY-NOTICES.txt
 !dist/webview/customize.js
 !themes/**
-!media/**
+!media/stackfizz-theme-icon.png
+!media/theme-icon.svg
 !package.json
 !package.nls*.json
 !l10n/**

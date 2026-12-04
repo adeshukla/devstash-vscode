@@ -2,6 +2,22 @@
 
 All notable changes to this extension are listed here. Versions with an odd minor number (0.1.x, 0.3.x) are pre-releases.
 
+## [0.0.4] - 2026-12-04
+### Added
+- PHP, Caddy and Composer runtimes; single-file runtime downloads. Stackfizz PHP Server asks Core for PHP 8.3, 8.4 or 8.5, Caddy and Composer (Windows x64), each checked against a pinned SHA-256 before use.
+- A one-time hint to install Stackfizz PHP Server when you open a PHP, Laravel or WordPress project. It appears once Stackfizz PHP Server is on the Marketplace.
+
+### Fixed
+- Port conflicts between projects: a port another program holds on 0.0.0.0, :: or ::1 (XAMPP, Vite, another Live Server with LAN on) now counts as busy, so two projects never end up on the same port and localhost opens the right site. Live Server also moves to the next port if another window takes its port at the same moment.
+
+### Changed
+- Single-file runtimes are kept under their download name. cloudflared is downloaded once more the first time you use Preview from anywhere after updating.
+
+## [0.0.3] - 2026-12-01
+### Changed
+- Preview from anywhere is one click and needs no sign-in: Stackfizz opens a free Cloudflare Quick Tunnel and shows the link and a QR code in the dashboard. Only people with the link can open the site, the page still reloads on save, and sharing stops with **Stop sharing**, when Live Server stops, or after 60 minutes. The first time, Stackfizz downloads cloudflared (about 55 MB on Windows) after asking. Windows and Linux for now.
+- Marketplace name is now **Stackfizz: Live Server & Phone Preview**, with a description and README that explain how phone preview and the Cloudflare link work. The homepage link points to the README.
+
 ## [0.0.2] - 2026-11-28
 ### Added
 - Preview from anywhere shows a QR code: paste the forwarded address from the Ports panel and scan it with your phone.

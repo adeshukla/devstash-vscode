@@ -16,8 +16,10 @@ import {
   isHiddenPath,
   isIgnoredChange,
   mimeFor,
+  TUNNEL_HOST,
+  tunnelAccess,
 } from "./liveServer";
-import { lanAddresses, tunnelUrl } from "./network";
+import { lanAddresses } from "./network";
 
 describe("pure helpers", () => {
   it("injects the client before </body>", () => {
@@ -89,12 +91,22 @@ describe("pure helpers", () => {
     expect(result).toEqual(["192.168.1.23", "203.0.113.9"]);
   });
 
-  it("accepts only VS Code forwarded addresses for the anywhere QR code", () => {
-    expect(tunnelUrl(" https://ab12cd-5510.inc1.devtunnels.ms/index.html\n")).toBe("https://ab12cd-5510.inc1.devtunnels.ms/");
-    expect(tunnelUrl("http://ab12cd-5510.inc1.devtunnels.ms/")).toBeUndefined();
-    expect(tunnelUrl("https://devtunnels.ms.evil.com/")).toBeUndefined();
-    expect(tunnelUrl("https://user:pw@ab12cd-5510.inc1.devtunnels.ms/")).toBeUndefined();
-    expect(tunnelUrl("5510")).toBeUndefined();
+  it("lets tunnel visitors in only with the secret key", () => {
+    const key = "s3cret-KEY_123";
+    expect(tunnelAccess("/", undefined, undefined).kind).toBe("deny");
+    expect(tunnelAccess("/?stackfizz_key=s3cret-KEY_123", undefined, undefined).kind).toBe("deny"); // sharing stopped
+    expect(tunnelAccess("/", undefined, key).kind).toBe("deny");
+    expect(tunnelAccess("/?stackfizz_key=wrong", undefined, key).kind).toBe("deny");
+    expect(tunnelAccess("/css/a.css", "x=1; stackfizz_key=s3cret-KEY_123", key).kind).toBe("allow");
+    expect(tunnelAccess("/", "stackfizz_key=s3cret-KEY_12", key).kind).toBe("deny");
+    expect(tunnelAccess("/docs/?a=1&stackfizz_key=s3cret-KEY_123", undefined, key)).toEqual({
+      kind: "redirect",
+      location: "/docs/?a=1",
+      cookie: "stackfizz_key=s3cret-KEY_123; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=3600",
+    });
+    // A crafted path can't turn the redirect into another site.
+    const r = tunnelAccess("//evil.com/?stackfizz_key=s3cret-KEY_123", undefined, key);
+    expect(r.kind === "redirect" && r.location).toBe("/");
   });
 });
 
@@ -179,5 +191,66 @@ describe("LiveServer (real HTTP + WebSocket)", () => {
 
     expect(messages).toEqual(['{"type":"css"}', '{"type":"reload"}']);
     ws.close();
+  });
+
+  it("gates tunnel traffic with the secret key, pages and reload socket alike", async () => {
+    const socket = (headers: Record<string, string>) =>
+      new Promise<boolean>((resolve) => {
+        const ws = new WebSocket(`ws://127.0.0.1:${port}${RELOAD_PATH}`, { headers: { Host: TUNNEL_HOST, ...headers } });
+        ws.once("open", () => {
+          ws.close();
+          resolve(true);
+        });
+        ws.once("error", () => resolve(false));
+      });
+    const origin = "https://calm-river-1234.trycloudflare.com";
+    expect((await get("/?stackfizz_key=k", TUNNEL_HOST)).status).toBe(403); // not sharing
+    server.setTunnelKey("k3y");
+    try {
+      expect((await get("/", TUNNEL_HOST)).status).toBe(403);
+      const first = await get("/sub/?stackfizz_key=k3y", TUNNEL_HOST);
+      expect(first.status).toBe(302);
+      expect(first.headers.location).toBe("/sub/");
+      expect(String(first.headers["set-cookie"])).toContain("stackfizz_key=k3y");
+      expect(await socket({ Origin: origin })).toBe(false); // no cookie
+      expect(await socket({ Origin: "https://evil.com", Cookie: "stackfizz_key=k3y" })).toBe(false);
+      expect(await socket({ Origin: origin, Cookie: "stackfizz_key=k3y" })).toBe(true);
+      expect((await get("/", `localhost:${port}`)).status).toBe(200); // local use is unchanged
+    } finally {
+      server.setTunnelKey(undefined);
+    }
+  });
+});
+
+describe("several projects at once", () => {
+  it("gives each project its own port, skipping one another app holds on 0.0.0.0, and localhost reaches the right one", async () => {
+    const { createServer } = await import("node:net");
+    const { findFree } = await import("./ports");
+    const base = await findFree(47400);
+    const other = createServer(); // Something else (XAMPP, Vite --host) on the preferred port.
+    await new Promise<void>((r) => other.listen(base, "0.0.0.0", () => r()));
+    const servers: LiveServer[] = [];
+    try {
+      const pages: Array<[number, string]> = [];
+      for (const name of ["alpha", "beta", "gamma"]) {
+        const dir = await mkdtemp(join(tmpdir(), `stackfizz-multi-${name}-`));
+        await writeFile(join(dir, "index.html"), `<p>${name}</p>`);
+        const port = await findFree(base);
+        const server = new LiveServer({ root: dir, port, host: "127.0.0.1" });
+        await server.start();
+        servers.push(server);
+        pages.push([port, name]);
+      }
+      const ports = pages.map(([p]) => p);
+      expect(new Set(ports).size).toBe(3);
+      expect(ports).not.toContain(base);
+      for (const [port, name] of pages) {
+        const body = await (await fetch(`http://localhost:${port}/`)).text();
+        expect(body).toContain(`<p>${name}</p>`);
+      }
+    } finally {
+      await Promise.all(servers.map((s) => s.stop()));
+      await new Promise<void>((r) => other.close(() => r()));
+    }
   });
 });

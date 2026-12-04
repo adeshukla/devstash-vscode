@@ -63,8 +63,6 @@ function projectTypeLabel(type: ProjectType): string {
 export class DashboardViewProvider implements vscode.WebviewViewProvider {
   static readonly viewId = "stackfizz.dashboard";
   private view: vscode.WebviewView | undefined;
-  /** Forwarded address the user pasted for "Preview from anywhere"; forgotten when the Live Server stops. */
-  private tunnelUrl: string | undefined;
 
   constructor(
     private readonly registry: ServiceRegistry,
@@ -77,12 +75,6 @@ export class DashboardViewProvider implements vscode.WebviewViewProvider {
   }
 
   refresh(): void {
-    void this.push();
-  }
-
-  /** Shows the forwarded address and its QR code. Pass only a value checked by tunnelUrl(). */
-  setTunnelUrl(url: string): void {
-    this.tunnelUrl = url;
     void this.push();
   }
 
@@ -121,6 +113,9 @@ export class DashboardViewProvider implements vscode.WebviewViewProvider {
       case "shareAnywhere":
         await vscode.commands.executeCommand("stackfizz.liveServer.shareAnywhere");
         return;
+      case "stopAnywhere":
+        this.live.stopSharing();
+        return;
       case "showLogs":
       case "runDoctor":
       case "createConfig":
@@ -146,9 +141,8 @@ export class DashboardViewProvider implements vscode.WebviewViewProvider {
   }
 
   private async push(): Promise<void> {
-    const status = this.live.status();
-    if (status.state === "stopped" || status.state === "error") this.tunnelUrl = undefined;
     if (!this.view?.visible) return;
+    const status = this.live.status();
     const lanUrl = this.live.lanEnabled ? this.live.lanUrl : undefined;
     const live: DashboardState["live"] = { running: status.state === "running", lanEnabled: this.live.lanEnabled };
     const qr = (text: string) => QRCode.toString(text, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
@@ -157,9 +151,10 @@ export class DashboardViewProvider implements vscode.WebviewViewProvider {
       live.lanUrl = lanUrl;
       live.qrSvg = await qr(lanUrl);
     }
-    if (live.running && this.tunnelUrl) {
-      live.tunnelUrl = this.tunnelUrl;
-      live.tunnelQrSvg = await qr(this.tunnelUrl);
+    const share = this.live.shareLink;
+    if (live.running && share) {
+      live.tunnelUrl = share;
+      live.tunnelQrSvg = await qr(share);
     }
     const state: DashboardState = {
       type: "state",
@@ -188,8 +183,10 @@ export class DashboardViewProvider implements vscode.WebviewViewProvider {
         lanNoAddress: t("No network address found. Connect to Wi-Fi or Ethernet."),
         lanHint: t("Scan with your phone (same Wi-Fi):"),
         anywhere: t("Preview from anywhere (private link)"),
-        anywhereHint: t("Works on mobile data too. Only someone signed in to your GitHub account can open the link."),
-        tunnelHint: t("Scan with your phone (any network). Sign in with the same GitHub account:"),
+        anywhereHint: t("Works on mobile data too. Only people with this link or QR code can open it."),
+        tunnelHint: t("Scan with your phone (any network). The link stops after 60 minutes:"),
+        stopSharing: t("Stop sharing"),
+        getLink: t("Get link and QR code"),
         tools: t("Tools"),
         doctor: t("Run Doctor"),
         ports: t("Show ports in use"),
@@ -260,6 +257,7 @@ export class DashboardViewProvider implements vscode.WebviewViewProvider {
   .qr svg { display: block; width: 100%; height: auto; }
   .row { display: flex; gap: 6px; margin-top: 6px; }
   .row button { flex: 1; }
+  .url { word-break: break-all; user-select: all; font-size: 12px; }
   .meta { color: var(--vscode-descriptionForeground); font-size: 12px; margin: 4px 0 0; }
   h3 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--vscode-descriptionForeground); margin: 16px 0 8px; }
   /* High contrast themes: give the status dot an outline so it isn't colour-only noise. */
@@ -356,9 +354,14 @@ export class DashboardViewProvider implements vscode.WebviewViewProvider {
       live.append(button(t.lanOff, "toggleLan", { cls: "wide", key: "lan" }));
     }
     if (s.live.running) {
-      live.append(button(t.anywhere, "shareAnywhere", { cls: "wide", key: "anywhere" }));
-      live.append(el("div", { class: "hint" }, t.anywhereHint));
-      if (s.live.tunnelUrl) live.append(el("div", { class: "hint" }, t.tunnelHint), qrBox(s.live.tunnelQrSvg, s.live.tunnelUrl), el("div", {}, s.live.tunnelUrl));
+      live.append(el("h3", {}, t.anywhere));
+      if (s.live.tunnelUrl) {
+        live.append(el("div", { class: "hint" }, t.tunnelHint), qrBox(s.live.tunnelQrSvg, s.live.tunnelUrl), el("div", { class: "url" }, s.live.tunnelUrl));
+        live.append(button(t.stopSharing, "stopAnywhere", { cls: "wide", key: "anywhere" }));
+      } else {
+        live.append(button(t.getLink, "shareAnywhere", { cls: "wide", key: "anywhere" }));
+        live.append(el("div", { class: "hint" }, t.anywhereHint));
+      }
     }
 
     const list = $("services");

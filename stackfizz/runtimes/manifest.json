@@ -79,6 +79,50 @@
       "archive": "file",
       "license": "MIT",
       "licenseUrl": "https://github.com/composer/composer/blob/2.11.3/LICENSE"
+    },
+    {
+      "name": "cloudflared",
+      "version": "2026.11.2",
+      "platform": "win32-x64",
+      "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.11.2/cloudflared-windows-amd64.exe",
+      "sha256": "555b46c85582461d189cac30d14ad05480d612613801be9f110b8ce08c5b2113",
+      "sizeBytes": 55470800,
+      "archive": "file",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://github.com/cloudflare/cloudflared/blob/2026.11.2/LICENSE"
+    },
+    {
+      "name": "cloudflared",
+      "version": "2026.11.2",
+      "platform": "win32-arm64",
+      "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.11.2/cloudflared-windows-amd64.exe",
+      "sha256": "555b46c85582461d189cac30d14ad05480d612613801be9f110b8ce08c5b2113",
+      "sizeBytes": 55470800,
+      "archive": "file",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://github.com/cloudflare/cloudflared/blob/2026.11.2/LICENSE"
+    },
+    {
+      "name": "cloudflared",
+      "version": "2026.11.2",
+      "platform": "linux-x64",
+      "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.11.2/cloudflared-linux-amd64",
+      "sha256": "56f13335143ec0e22772963290683a84a04114a35ec64cbc794a4d39ff9bb8cf",
+      "sizeBytes": 40334417,
+      "archive": "file",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://github.com/cloudflare/cloudflared/blob/2026.11.2/LICENSE"
+    },
+    {
+      "name": "cloudflared",
+      "version": "2026.11.2",
+      "platform": "linux-arm64",
+      "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.11.2/cloudflared-linux-arm64",
+      "sha256": "04a7b7f08bce85d56b26ffe1fdbfbb21a074495a363d16f0783c40e25b5c5281",
+      "sizeBytes": 37820665,
+      "archive": "file",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://github.com/cloudflare/cloudflared/blob/2026.11.2/LICENSE"
     }
   ]
 }

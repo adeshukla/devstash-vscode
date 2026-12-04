@@ -11,6 +11,7 @@ export const DASHBOARD_MESSAGE_TYPES = [
   "openLive",
   "toggleLan",
   "shareAnywhere",
+  "stopAnywhere",
   "showLogs",
   "runDoctor",
   "createConfig",

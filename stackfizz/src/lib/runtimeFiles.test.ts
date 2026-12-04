@@ -302,11 +302,12 @@ describe("extractArchive", () => {
       expect((await stat(join(dir, "out", "x", "y.txt"))).size).toBe(1);
       expect(existsSync(join(dir, "out", "sub"))).toBe(false); // target replaced, not merged
 
-      // A single-file download (composer.phar) is kept as-is under its own name.
+      // A single-file download (composer.phar, cloudflared) is kept as-is under its own name.
       const phar = join(dir, ".download-1");
       await writeFile(phar, "PHAR");
       await extractArchive(phar, "file", join(dir, "c"), undefined, "composer.phar");
       expect(await readFile(join(dir, "c", "composer.phar"), "utf8")).toBe("PHAR");
+      expect(await readdir(join(dir, "c"))).toEqual(["composer.phar"]);
       await expect(extractArchive(phar, "file", join(dir, "c2"), undefined, "../x.phar")).rejects.toThrow(/outside/);
       await expect(extractArchive(phar, "file", join(dir, "c3"))).rejects.toThrow();
     } finally {

@@ -1,5 +1,5 @@
 {
-  "description": "Dein lokales Entwicklungs-Dashboard in VS Code. Live Server mit sofortigem Neuladen, Handy-Vorschau per QR-Code und ein Port-Manager. Kostenlos und Open Source.",
+  "description": "Live Server mit sofortigem Neuladen und Vorschau auf dem Handy mit einem Klick: QR-Code im selben WLAN scannen oder einen privaten Link holen, der überall funktioniert, über einen kostenlosen Cloudflare-Tunnel, ohne Anmeldung. Mit Port-Manager und lokalem Entwicklungs-Dashboard. Kostenlos, keine Telemetrie.",
   "untrusted.description": "Im eingeschränkten Modus kannst du das Dashboard ansehen, aber keine Dienste starten.",
   "command.openDashboard": "Dashboard öffnen",
   "command.liveServer.start": "Live Server starten",

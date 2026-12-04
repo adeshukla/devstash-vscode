@@ -33,7 +33,6 @@
   "Formatting is set to use {0}, which isn't installed or is turned off, so Format Document and format on save do nothing. Use Stackfizz instead?": "फ़ॉर्मैटिंग के लिए {0} सेट है, जो इंस्टॉल नहीं है या बंद है, इसलिए 'डॉक्यूमेंट फ़ॉर्मैट करें' और 'सेव पर फ़ॉर्मैट' कुछ नहीं करते। इसकी जगह Stackfizz इस्तेमाल करें?",
   "Not Now": "अभी नहीं",
   "Stackfizz now formats your files ({0} settings changed).": "अब Stackfizz आपकी फ़ाइलें फ़ॉर्मैट करता है ({0} सेटिंग बदलीं)।",
-  "Nothing to minify here. Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG files that aren't already .min files.": "यहाँ मिनिफ़ाई करने के लिए कुछ नहीं है। मिनिफ़ाई JavaScript, TypeScript, CSS, HTML, JSON और SVG फ़ाइलों पर काम करता है जो पहले से .min नहीं हैं।",
   "Replace Originals": "मूल फ़ाइलें बदलें",
   "Replace {0} original file(s) with minified code? Files that aren't open can't be restored with Ctrl+Z, so commit or back up first.": "{0} मूल फ़ाइल(ें) मिनिफ़ाई किए गए कोड से बदलें? जो फ़ाइलें खुली नहीं हैं उन्हें Ctrl+Z से वापस नहीं लाया जा सकता, इसलिए पहले commit या बैकअप कर लें।",
   "Overwrite": "ओवरराइट करें",
@@ -44,7 +43,9 @@
   "Minified {0} file(s): {1} → {2} ({3}% smaller).": "{0} फ़ाइल(ें) मिनिफ़ाई हुईं: {1} → {2} ({3}% छोटी)।",
   "Show Details": "विवरण दिखाएँ",
   "{0} file(s) skipped.": "{0} फ़ाइल(ें) छोड़ी गईं।",
-  "Minify works on JavaScript, TypeScript, CSS, HTML, JSON and SVG. In other files, select text that is valid JSON.": "मिनिफ़ाई JavaScript, TypeScript, CSS, HTML, JSON और SVG पर काम करता है। दूसरी फ़ाइलों में ऐसा टेक्स्ट चुनें जो सही JSON हो।",
   "Pick a tool": "टूल चुनें",
-  "All Stackfizz Minify & Format tools: minify, unminify, clean up, line endings, format on save": "Stackfizz Minify & Format के सभी टूल: मिनिफ़ाई, अनमिनिफ़ाई, सफ़ाई, लाइन एंडिंग, सेव पर फ़ॉर्मैट"
+  "All Stackfizz Minify & Format tools: minify, unminify, clean up, line endings, format on save": "Stackfizz Minify & Format के सभी टूल: मिनिफ़ाई, अनमिनिफ़ाई, सफ़ाई, लाइन एंडिंग, सेव पर फ़ॉर्मैट",
+  "Nothing to minify here. Minify works on JavaScript, TypeScript, CSS, SCSS, Less, HTML, PHP, Blade, JSON and SVG files that aren't already .min files.": "यहाँ मिनिफ़ाई करने के लिए कुछ नहीं है। मिनिफ़ाई JavaScript, TypeScript, CSS, SCSS, Less, HTML, PHP, Blade, JSON और SVG फ़ाइलों पर काम करता है जो पहले से .min नहीं हैं।",
+  "This selection starts inside a PHP block and ends outside it. Select whole PHP blocks, or only code inside one.": "यह चुना हुआ हिस्सा एक PHP ब्लॉक के अंदर शुरू होकर उसके बाहर ख़त्म होता है। पूरे PHP ब्लॉक चुनें, या सिर्फ़ एक ब्लॉक के अंदर का कोड।",
+  "Minify works on JavaScript, TypeScript, CSS, SCSS, Less, HTML, PHP, Blade, JSON and SVG. In other files, select text that is valid JSON.": "मिनिफ़ाई JavaScript, TypeScript, CSS, SCSS, Less, HTML, PHP, Blade, JSON और SVG पर काम करता है। दूसरी फ़ाइलों में ऐसा टेक्स्ट चुनें जो सही JSON हो।"
 }

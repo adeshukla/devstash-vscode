@@ -7,10 +7,10 @@ Versions follow the suite rule: **odd minor = pre-release, even minor = release*
 - [x] Stackfizz Night + Day: original palette, full workbench colours, semantic highlighting, PHP, TS/JS, CSS, HTML, JSON, Markdown, Python
 - [x] Theme files generated from the same code the panel uses (`src/lib/palette.ts`), with a test that they never drift
 - [x] `Stackfizz: Customize Theme` webview (plain TypeScript, CSP with nonce, zod-validated messages, `--vscode-*` styles only)
-  - [x] 18 presets in 5 groups
-  - [x] Your colours (9 roles, colour picker, per Night/Day); effects Depth / Glow / Tint / See-through
-  - [x] Accent presets; contrast lower / standard / higher; current line fill / border / both / off
-  - [x] Italic comments, italic keywords, bold keywords; bracket pair colours
+  - [x] Night | Day switch; 13 presets in four families + From your colour
+  - [x] Make it yours: every syntax colour (bold/italic) and window colour, live preview with highlight, readability check + Fix
+  - [x] Save as my theme (switch back, delete); Export/Import
+  - [x] Current line fill / border / both / off; bracket pair colours
   - [x] Follow the OS (`window.autoDetectColorScheme` + preferred dark/light theme)
 - [x] Live apply through `workbench.colorCustomizations` + `editor.tokenColorCustomizations`, scoped to `[Stackfizz Night]` / `[Stackfizz Day]`, user settings only
 - [x] Cancel restores the snapshot; Reset removes only our keys
@@ -18,17 +18,19 @@ Versions follow the suite rule: **odd minor = pre-release, even minor = release*
 - [x] Export / Import a look as JSON (validated, unknown keys ignored)
 - [x] `Stackfizz: Reset Theme Customizations` command
 
-**Exit gate:** lint, typecheck and tests pass for the whole repo; contrast tests pass for both themes and every preset × contrast × effect extreme; unit tests cover scoped write, Reset, Cancel and import validation; VSIX builds and installs; manual check in PHP, TS, CSS and Markdown written in PROGRESS.md.
+**Exit gate:** lint, typecheck and tests pass for the whole repo; contrast tests pass for both themes and every preset × Night/Day × current-line style, plus From your colour with 12 seed colours; unit tests cover scoped write, Reset, Cancel and import validation; VSIX builds and installs; manual check in PHP, TS, CSS and Markdown written in PROGRESS.md.
 
-## v0.2: Release: fonts
+## v0.2: Release: themes, Make it yours and fonts (shipping as 0.2.0)
 
-- [ ] Spike: per-user font install without admin (Windows HKCU fonts, macOS `~/Library/Fonts`, Linux `~/.local/share/fonts` + `fc-cache`)
-- [ ] OFL-only catalog: JetBrains Mono, Fira Code, Cascadia Code, Geist Mono, IBM Plex Mono, Monaspace, with pinned official URLs + SHA-256
-- [ ] Always ask first; ship each font's licence
-- [ ] Controls: editor/terminal font, size, line height, letter spacing, weight, ligatures
-- [ ] Undo restores previous settings
+The v0.1 work above ships here as the first release, together with the fonts below.
 
-**Exit gate:** works on Windows, macOS and Linux without admin rights
+- [x] Spike: per-user font install without admin (Windows HKCU fonts, macOS `~/Library/Fonts`, Linux `~/.local/share/fonts` + `fc-cache`)
+- [x] OFL-only catalog: JetBrains Mono, Fira Code, Cascadia Code, Geist Mono, IBM Plex Mono, Monaspace, with pinned official URLs + SHA-256
+- [x] Always ask first; ship each font's licence
+- [x] Controls: editor/terminal font, size, line height, letter spacing, weight, ligatures
+- [x] Undo restores previous settings
+
+**Exit gate:** works on Windows, macOS and Linux without admin rights. Windows verified by hand (files + HKCU entries, font used after a full restart); macOS and Linux covered by unit tests of the install plan, not yet by hand.
 
 ## v0.3: Pre-release: variants
 

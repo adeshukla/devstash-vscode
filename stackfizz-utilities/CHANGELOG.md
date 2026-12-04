@@ -17,6 +17,8 @@ First release.
 
 ### Minify and optimize
 - **Minify** JavaScript, TypeScript, JSX, CSS, HTML (with its inline CSS and JS) and JSON; **optimize SVG**. **Unminify** turns them back into readable code.
+- **Minify PHP pages**, including PHP mixed with HTML: the HTML, CSS and JS around the PHP are minified, and so is the PHP itself (comments and extra whitespace out; strings and heredocs untouched). Select code inside one PHP block to minify just that. **Laravel Blade** too.
+- **Minify SCSS and Less** without compiling: variables, mixins and nesting stay.
 - **Minify to .min Copy** (keeps the original) and **Minify and Replace Original Files** (asks first), for files and whole folders from the Explorer, with a size-saved summary.
 
 ### Everything else

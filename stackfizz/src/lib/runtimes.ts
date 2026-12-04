@@ -48,6 +48,12 @@ export class RuntimeStore {
     return job;
   }
 
+  /** For a single-file runtime (archive "file"): its file name inside the folder ensure() returns. */
+  singleFile(spec: RuntimeSpec): string | undefined {
+    const entry = findEntry(this.options.manifest, spec, this.options.platform);
+    return entry.archive === "file" ? fileNameOf(entry.url) : undefined;
+  }
+
   async installed(): Promise<RuntimeSpec[]> {
     const result: RuntimeSpec[] = [];
     for (const name of await dirs(this.options.root)) {
@@ -69,7 +75,9 @@ export class RuntimeStore {
 
   private async install(entry: ManifestEntry, opts: { signal?: AbortSignal; onProgress?: (r: number, t: number) => void }): Promise<string> {
     const folder = join(this.options.root, entry.name, entry.version);
-    if (await exists(join(folder, READY))) return folder;
+    const file = entry.archive === "file" ? (fileNameOf(entry.url) ?? "") : "";
+    // A single file must be there under its name too (0.0.3 kept cloudflared as cloudflared.exe; redo those).
+    if ((await exists(join(folder, READY))) && (!file || (await exists(join(folder, file))))) return folder;
     if (!(await this.options.consent(entry))) throw new ConsentDeclinedError(entry);
 
     await mkdir(this.options.root, { recursive: true });
@@ -80,7 +88,7 @@ export class RuntimeStore {
       if (opts.onProgress) dl.onProgress = opts.onProgress;
       await (this.options.download ?? downloadVerified)(entry.url, archive, dl);
       await mkdir(join(this.options.root, entry.name), { recursive: true });
-      await extractArchive(archive, entry.archive, folder, undefined, entry.archive === "file" ? fileNameOf(entry.url) : "");
+      await extractArchive(archive, entry.archive, folder, undefined, file);
       await writeFile(join(folder, READY), new Date().toISOString());
     } finally {
       await rm(archive, { force: true });

@@ -1,5 +1,5 @@
 {
-  "description": "Formatação com um clique para JavaScript, TypeScript, JSX, CSS, HTML, PHP (com HTML), Blade, Angular, Vue, Svelte, Markdown, YAML, XML, SVG, Python, Go, SQL e mais. Minifique JS, TS, CSS, HTML e JSON, otimize SVG. Sem arquivos de configuração. Funciona offline.",
+  "description": "Formatador e minificador com um clique para mais de 25 linguagens: JavaScript, TypeScript, CSS, SCSS, HTML, PHP (até misturado com HTML), Blade, Angular, Vue, Svelte, Python, Go, SQL e mais. Minifica JS, CSS, HTML, PHP, SCSS, Less e SVG. Sem arquivos de configuração, nada mais para instalar, totalmente offline.",
   "command.minify": "Minificar",
   "command.unminify": "Desminificar (embelezar)",
   "command.cleanWhitespace": "Limpar espaços em branco",

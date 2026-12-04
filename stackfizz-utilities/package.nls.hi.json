@@ -1,5 +1,5 @@
 {
-  "description": "JavaScript, TypeScript, JSX, CSS, HTML, PHP (HTML के साथ), Blade, Angular, Vue, Svelte, Markdown, YAML, XML, SVG, Python, Go, SQL और भी बहुत कुछ के लिए एक क्लिक में फ़ॉर्मैटिंग। JS, TS, CSS, HTML और JSON मिनिफ़ाई करें, SVG ऑप्टिमाइज़ करें। कोई कॉन्फ़िग फ़ाइल नहीं। ऑफ़लाइन काम करता है।",
+  "description": "25 से ज़्यादा भाषाओं के लिए एक क्लिक में फ़ॉर्मैटर और मिनिफ़ायर: JavaScript, TypeScript, CSS, SCSS, HTML, PHP (HTML के साथ मिला हुआ भी), Blade, Angular, Vue, Svelte, Python, Go, SQL और भी। JS, CSS, HTML, PHP, SCSS, Less और SVG मिनिफ़ाई करें। कोई कॉन्फ़िग फ़ाइल नहीं, कुछ और इंस्टॉल नहीं करना, पूरी तरह ऑफ़लाइन।",
   "command.minify": "मिनिफ़ाई करें",
   "command.unminify": "अनमिनिफ़ाई करें (सुंदर बनाएँ)",
   "command.cleanWhitespace": "खाली जगह साफ़ करें",

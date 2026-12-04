@@ -1,8 +1,8 @@
 {
   "name": "stackfizz-theme",
-  "displayName": "Stackfizz Theme",
+  "displayName": "Stackfizz Theme: Neon, Pastel & Custom Colors",
   "description": "%description%",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "devstash",
   "icon": "media/stackfizz-theme-icon.png",
   "author": {
@@ -29,15 +29,15 @@
     "theme",
     "dark theme",
     "light theme",
-    "glassmorphism",
-    "neumorphism",
-    "color blind",
+    "neon",
+    "pastel",
     "high contrast",
-    "customize",
-    "accessibility"
+    "color blind",
+    "theme editor",
+    "customize"
   ],
   "galleryBanner": {
-    "color": "#121826",
+    "color": "#10102b",
     "theme": "dark"
   },
   "main": "./dist/extension.js",

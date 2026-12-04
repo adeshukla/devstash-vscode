@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULTS, lookDefaults } from "./palette";
+import { DEFAULTS, buildTheme, lookDefaults } from "./palette";
 import { AUTO, COLORS, DARK, LIGHT, THEME, TOKENS, applyChoices, followsOs, reset, restore, setFollowOs, takeSnapshot, type Store } from "./settings";
 
 /** User settings in memory. `writes` lists every key written, to prove we leave the others alone. */
@@ -41,7 +41,7 @@ describe("scoped settings write", () => {
 
   it("puts our colours and rules only under [Stackfizz Night] / [Stackfizz Day]", async () => {
     const { store, data, writes } = memoryStore(USER);
-    await applyChoices(store, { ...lookDefaults("clay"), italicKeywords: true });
+    await applyChoices(store, { ...lookDefaults("neon"), styles: { kw: { b: false, i: true } } });
     expect(writes.sort()).toEqual([COLORS, TOKENS].sort());
 
     const colors = data.get(COLORS) as Record<string, Record<string, string>>;
@@ -49,7 +49,7 @@ describe("scoped settings write", () => {
     expect(colors["editor.background"]).toBe("#101010");
     expect(colors["[Other Theme]"]).toEqual(USER[COLORS]["[Other Theme]"]);
     expect(colors["[Stackfizz Night]"]!["myExtension.someColor"]).toBe("#123456");
-    expect(colors["[Stackfizz Night]"]!["editor.background"]).toBe("#241b22");
+    expect(colors["[Stackfizz Night]"]!["editor.background"]).toBe(buildTheme(lookDefaults("neon"), "night").colors["editor.background"]);
 
     const tokens = data.get(TOKENS) as Record<string, { textMateRules: Array<{ name: string }> }>;
     expect(tokens.comments).toBe("#00ff00");
@@ -61,18 +61,18 @@ describe("scoped settings write", () => {
 
   it("replaces our previous values instead of piling them up", async () => {
     const { store, data } = memoryStore();
-    await applyChoices(store, lookDefaults("clay"));
-    await applyChoices(store, lookDefaults("paper"));
+    await applyChoices(store, lookDefaults("neon"));
+    await applyChoices(store, lookDefaults("carbon"));
     const rules = (data.get(TOKENS) as Record<string, { textMateRules: Array<{ name: string }> }>)["[Stackfizz Night]"]!.textMateRules.map((r) => r.name);
     expect(new Set(rules).size).toBe(rules.length);
-    expect((data.get(COLORS) as Record<string, Record<string, string>>)["[Stackfizz Night]"]!["editor.background"]).toBe("#161616");
+    expect((data.get(COLORS) as Record<string, Record<string, string>>)["[Stackfizz Night]"]!["editor.background"]).toBe(buildTheme(lookDefaults("carbon"), "night").colors["editor.background"]);
   });
 });
 
 describe("Reset", () => {
   it("removes only our keys and leaves the user's own settings exactly as they were", async () => {
     const { store, data } = memoryStore(USER);
-    await applyChoices(store, lookDefaults("soft"));
+    await applyChoices(store, lookDefaults("mallow"));
     await reset(store);
     expect(data.get(COLORS)).toEqual(USER[COLORS]);
     expect(data.get(TOKENS)).toEqual(USER[TOKENS]);
@@ -82,7 +82,7 @@ describe("Reset", () => {
 
   it("removes the settings it created when nothing else is left", async () => {
     const { store, data } = memoryStore();
-    await applyChoices(store, lookDefaults("clay"));
+    await applyChoices(store, lookDefaults("neon"));
     await reset(store);
     expect(data.has(COLORS)).toBe(false);
     expect(data.has(TOKENS)).toBe(false);
@@ -94,7 +94,7 @@ describe("Cancel", () => {
   it("restores the snapshot: customizations, theme and OS switching", async () => {
     const { store, data } = memoryStore(USER);
     const snap = takeSnapshot(store);
-    await applyChoices(store, lookDefaults("paper"));
+    await applyChoices(store, lookDefaults("carbon"));
     await store.update(THEME, "Stackfizz Night");
     await setFollowOs(store, true);
     expect(followsOs(store)).toBe(true);

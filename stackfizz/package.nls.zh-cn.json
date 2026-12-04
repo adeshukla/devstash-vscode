@@ -1,5 +1,5 @@
 {
-  "description": "VS Code 中的本地开发仪表板。即时刷新的 Live Server、扫码手机预览和端口管理器。免费且开源。",
+  "description": "即时刷新的 Live Server，一键在手机上预览：在同一 Wi-Fi 下扫二维码，或通过免费的 Cloudflare 隧道获取随处可用的私密链接，无需登录。附带端口管理器和本地开发仪表板。免费，无遥测。",
   "untrusted.description": "在受限模式下可以浏览仪表板，但无法启动服务。",
   "command.openDashboard": "打开仪表板",
   "command.liveServer.start": "启动 Live Server",

@@ -19,7 +19,7 @@ const gunzipAsync = promisify(gunzip);
  *  - Extracts into a temp folder next to the target, then renames it into place.
  */
 
-/** "file": the download is not an archive but one file (like composer.phar), kept under `fileName`. */
+/** "file": the download is not an archive but one file (composer.phar, cloudflared), kept under `fileName`. */
 export type ArchiveKind = "zip" | "tar.gz" | "file";
 
 export interface ArchiveEntry {

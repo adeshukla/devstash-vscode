@@ -1,4 +1,5 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import { timingSafeEqual } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readFile, realpath, stat } from "node:fs/promises";
 import { extname, isAbsolute, join, relative, sep } from "node:path";
@@ -81,11 +82,56 @@ export function isHiddenPath(relativePath: string): boolean {
  */
 export function isAllowedHost(hostHeader: string | undefined, extraHosts: readonly string[] = []): boolean {
   if (!hostHeader) return false;
-  const host = hostHeader.startsWith("[")
-    ? hostHeader.slice(0, hostHeader.indexOf("]") + 1)
-    : hostHeader.replace(/:\d+$/, "");
-  const h = host.toLowerCase();
+  const h = hostName(hostHeader);
   return h === "localhost" || h === "127.0.0.1" || h === "[::1]" || h.endsWith(".localhost") || h.endsWith(".devtunnels.ms") || extraHosts.includes(h);
+}
+
+/** Host header without the port, lower case. */
+function hostName(hostHeader: string): string {
+  const host = hostHeader.startsWith("[") ? hostHeader.slice(0, hostHeader.indexOf("]") + 1) : hostHeader.replace(/:\d+$/, "");
+  return host.toLowerCase();
+}
+
+/**
+ * "Preview from anywhere": cloudflared sends every tunnelled request with this Host header
+ * (--http-host-header), so tunnel traffic is told apart from local traffic without trusting
+ * anything the visitor controls. A web page can't set Host, and DNS rebinding sends the attacker's name.
+ */
+export const TUNNEL_HOST = "stackfizz-tunnel.localhost";
+/** Query parameter in the shared link, and the cookie that replaces it after the first visit. */
+export const TUNNEL_KEY = "stackfizz_key";
+
+export type TunnelAccess = { kind: "allow" } | { kind: "deny" } | { kind: "redirect"; location: string; cookie: string };
+
+/**
+ * Tunnel requests need the secret key: in the cookie, or in the link's query (then we set the
+ * cookie and redirect to the same page without the key, so it doesn't stay in the address bar).
+ */
+export function tunnelAccess(url: string | undefined, cookieHeader: string | undefined, key: string | undefined): TunnelAccess {
+  if (!key) return { kind: "deny" };
+  for (const part of (cookieHeader ?? "").split(";")) {
+    const [name, ...rest] = part.trim().split("=");
+    if (name === TUNNEL_KEY && sameSecret(rest.join("="), key)) return { kind: "allow" };
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(url ?? "/", "http://localhost");
+  } catch {
+    return { kind: "deny" };
+  }
+  if (!sameSecret(parsed.searchParams.get(TUNNEL_KEY) ?? "", key)) return { kind: "deny" };
+  parsed.searchParams.delete(TUNNEL_KEY);
+  return {
+    kind: "redirect",
+    location: "/" + parsed.pathname.replace(/^[/\\]+/, "") + parsed.search,
+    cookie: `${TUNNEL_KEY}=${key}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=3600`,
+  };
+}
+
+function sameSecret(a: string, b: string): boolean {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
 }
 
 /** CSS-only changes can be hot-swapped; anything else needs a full reload. */
@@ -145,9 +191,15 @@ export class LiveServer {
   private realRoot = "";
   private pending: string[] = [];
   private timer: NodeJS.Timeout | undefined;
+  /** Secret for "Preview from anywhere"; tunnel requests are refused while it's unset. */
+  private tunnelKey: string | undefined;
   port = 0;
 
   constructor(private readonly options: LiveServerOptions) {}
+
+  setTunnelKey(key: string | undefined): void {
+    this.tunnelKey = key;
+  }
 
   get clientCount(): number {
     return this.wss?.clients.size ?? 0;
@@ -162,7 +214,11 @@ export class LiveServer {
 
     server.on("upgrade", (req, socket, head) => {
       const path = safePathname(req.url);
-      if (path !== RELOAD_PATH || !isAllowedHost(req.headers.host, this.options.extraHosts) || !isSameOrigin(req.headers.origin, req.headers.host)) {
+      const viaTunnel = hostName(req.headers.host ?? "") === TUNNEL_HOST;
+      const allowed = viaTunnel
+        ? tunnelAccess(req.url, req.headers.cookie, this.tunnelKey).kind === "allow" && isTunnelOrigin(req.headers.origin)
+        : isAllowedHost(req.headers.host, this.options.extraHosts) && isSameOrigin(req.headers.origin, req.headers.host);
+      if (path !== RELOAD_PATH || !allowed) {
         socket.destroy();
         return;
       }
@@ -221,6 +277,18 @@ export class LiveServer {
     if (!isAllowedHost(req.headers.host, this.options.extraHosts)) {
       send(res, 403, "This address isn't allowed. Open the site through localhost.");
       return;
+    }
+    if (hostName(req.headers.host ?? "") === TUNNEL_HOST) {
+      const access = tunnelAccess(req.url, req.headers.cookie, this.tunnelKey);
+      if (access.kind === "deny") {
+        send(res, 403, "This preview link is private or has stopped. Scan the QR code in Stackfizz again.");
+        return;
+      }
+      if (access.kind === "redirect") {
+        res.writeHead(302, { ...SECURITY_HEADERS, Location: access.location, "Set-Cookie": access.cookie });
+        res.end();
+        return;
+      }
     }
     if (req.method !== "GET" && req.method !== "HEAD") {
       res.setHeader("Allow", "GET, HEAD");
@@ -298,6 +366,15 @@ export function isSameOrigin(origin: string | undefined, hostHeader: string | un
     const host = new URL(origin).host.toLowerCase();
     // VS Code's port forwarding may rewrite Host to localhost while the page's origin stays *.devtunnels.ms.
     return host === (hostHeader ?? "").toLowerCase() || host.endsWith(".devtunnels.ms");
+  } catch {
+    return false;
+  }
+}
+
+/** Pages opened through the tunnel have a *.trycloudflare.com origin (only Cloudflare controls that name). */
+function isTunnelOrigin(origin: string | undefined): boolean {
+  try {
+    return origin !== undefined && new URL(origin).protocol === "https:" && new URL(origin).hostname.endsWith(".trycloudflare.com");
   } catch {
     return false;
   }

@@ -15,7 +15,8 @@ src/
   lib/format.ts     all formatting -> dist/format.js (lazy)
   lib/templates.ts  PHP+HTML and Blade: mask template code, format HTML, restore
   lib/svelte.ts     -> dist/svelte.js (lazy, only .svelte)
-  lib/optimize.ts   HTML minify + SVG optimize -> dist/optimize.js (lazy)
+  lib/optimize.ts   HTML, PHP/Blade template, SCSS/Less minify + SVG optimize -> dist/optimize.js (lazy)
+  lib/phpmin.ts     PHP minify: comments/whitespace out, strings and heredocs kept
   lib/i18n.test.ts  every l10n bundle and package.nls file is complete
 test/integration/   real VS Code: every command on a selection and a whole file, then one undo
 ```
@@ -30,6 +31,8 @@ See `../docs/TECH-STACK.md`. Summary: TypeScript 6 (strict), esbuild bundle (`di
 | @prettier/plugin-xml 3.4.2, prettier-plugin-svelte 4.2.0 + svelte 5.59.2 | XML/SVG; Svelte (own bundle, built against prettier/standalone) |
 | @wasm-fmt/ruff_fmt 0.15.20, gofmt 0.7.3, sql_fmt 0.2.2 | Python, Go, SQL. JS glue in format.js, `.wasm` copied to dist and read with `initSync` on first use |
 | html-minifier-terser 7.2.0, svgo 4.1.0 | HTML minify, SVG optimize (dist/optimize.js) |
+| postcss 8.5.34, postcss-scss 4.0.9, postcss-less 8.1.0 | SCSS/Less minify without compiling (dist/optimize.js) |
+| sass, less, php-parser (dev only) | Tests: compile/parse before and after minify and compare |
 | prettier 3.10.1 + @prettier/plugin-php 0.26.0 | One-click Format (v0.2). Bundled into `dist/format.js`, loaded with `createRequire` on the first format. The language map lives in `lib/languages.ts` so the main bundle doesn't pull Prettier in |
 
 Keep `esbuild-wasm` pinned to the same version as the `esbuild` dev dependency, so unit tests match what ships.
