@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <!-- Stackfizz PHP Server Marketplace icon (option A "Open tag", picked 2026-12-04): PHP open tag <? + fizz on cream. Source for stackfizz-php-icon.png -->
+  <rect width="128" height="128" rx="28" fill="#F3E9D2"/>
+  <path d="M50 42 L26 64 L50 86" fill="none" stroke="#0F5C55" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M64 50 a15 15 0 1 1 21 14 q-7 3 -7 11 v3" fill="none" stroke="#0F5C55" stroke-width="13" stroke-linecap="round"/>
+  <circle cx="78" cy="96" r="7.5" fill="#0F5C55"/>
+  <circle cx="100" cy="40" r="7" fill="#F2A541"/>
+  <circle cx="110" cy="24" r="5" fill="#F2A541"/>
+  <circle cx="94" cy="18" r="3.5" fill="#F2A541"/>
+</svg>

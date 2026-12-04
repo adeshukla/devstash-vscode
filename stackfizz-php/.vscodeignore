@@ -1,0 +1,11 @@
+# Allowlist: only these files go into the VSIX (keeps secrets, sources and tests out).
+**
+!dist/*.js
+!dist/*.LEGAL.txt
+!package.json
+!package.nls*.json
+!l10n/**
+!media/stackfizz-php-icon.png
+!README.md
+!CHANGELOG.md
+!LICENSE

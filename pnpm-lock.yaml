@@ -277,6 +277,49 @@ importers:
         specifier: ^5.1.1
         version: 5.1.1(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(less@4.9.1(supports-color@8.1.1))(sass@1.108.2)(terser@5.51.4))
 
+  stackfizz-php:
+    dependencies:
+      ws:
+        specifier: ^8.23.0
+        version: 8.23.0
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@devstack/api':
+        specifier: workspace:*
+        version: link:../shared-api
+      '@types/mocha':
+        specifier: ^10.0.10
+        version: 10.0.10
+      '@types/node':
+        specifier: ^22.20.0
+        version: 22.20.5
+      '@types/vscode':
+        specifier: 1.105.0
+        version: 1.105.0
+      '@types/ws':
+        specifier: ^8.18.2
+        version: 8.18.2
+      '@vscode/test-cli':
+        specifier: ^0.0.15
+        version: 0.0.15
+      '@vscode/test-electron':
+        specifier: ^3.1.0
+        version: 3.1.0(supports-color@10.2.2)
+      '@vscode/vsce':
+        specifier: ^4.1.1
+        version: 4.1.1(supports-color@10.2.2)
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.1(@types/node@22.20.5)(vite@8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(less@4.9.1(supports-color@10.2.2))(sass@1.108.2)(terser@5.51.4))
+
   stackfizz-theme:
     dependencies:
       zod:

@@ -1,0 +1,19 @@
+{
+  "description": "一键在 http://<文件夹>.localhost 运行任何 PHP 项目。无需 XAMPP、WAMP 或单独安装 Apache：PHP、Web 服务器和 Composer 只需下载一次，经过校验，在编辑器内运行。保存即实时重载，每个项目独立的 PHP 版本，可同时运行多个网站。目前支持 Windows。免费，无遥测。",
+  "category": "Stackfizz",
+  "command.start": "启动 PHP 网站",
+  "command.stop": "停止 PHP 网站",
+  "command.openSite": "在浏览器中打开网站",
+  "command.clearCache": "清除缓存（重启 PHP）",
+  "command.siteSettings": "网站设置",
+  "config.title": "Stackfizz PHP Server",
+  "config.defaultPhp": "`.stackfizz.json` 未指定版本的项目所用的 PHP 版本。",
+  "config.port": "首选端口。若被占用，则使用下一个空闲端口。",
+  "untrusted": "在受限模式下无法启动 PHP 网站。",
+  "command.openLink": "打开帮助链接",
+  "view.sites": "PHP 站点",
+  "config.memoryLimit": "此工作区站点的 PHP `memory_limit`，如 256M 或 1G。-1 表示不限制。",
+  "config.uploadMaxFilesize": "PHP 上传时接受的最大文件（`upload_max_filesize`），如 64M。",
+  "config.postMaxSize": "PHP 接受的最大表单提交（`post_max_size`），如 64M。应不小于上传限制。",
+  "config.maxExecutionTime": "单个 PHP 请求可运行的秒数（`max_execution_time`）。0 表示不限制。"
+}
