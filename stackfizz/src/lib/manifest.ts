@@ -54,11 +54,6 @@ export function isAllowedUrl(url: string, allowedHosts: readonly string[]): bool
   return u.protocol === "https:" && u.port === "" && u.username === "" && u.password === "" && allowedHosts.includes(u.hostname);
 }
 
-/** Where a runtime's program is inside its folder: <name>.exe on Windows, <name> elsewhere. */
-export function programFile(name: string, platform: Platform): string {
-  return platform.startsWith("win32") ? `${name}.exe` : name;
-}
-
 export function currentPlatform(platform: NodeJS.Platform = process.platform, arch: string = process.arch): Platform | undefined {
   const p = `${platform}-${arch}`;
   return (PLATFORMS as readonly string[]).includes(p) ? (p as Platform) : undefined;
@@ -76,5 +71,12 @@ export function findEntry(manifest: Manifest, spec: RuntimeSpec, platform: Platf
   if (!isAllowedUrl(entry.url, manifest.allowedHosts)) throw new Error(t("{0}: download host isn't allowed.", label));
   if (!/^[0-9a-f]{64}$/.test(entry.sha256)) throw new Error(t("{0}: the manifest has no valid SHA-256.", label));
   if (entry.sizeBytes <= 0 || entry.sizeBytes > MAX_DOWNLOAD_BYTES) throw new Error(t("{0}: the manifest has no valid size.", label));
+  if (entry.archive === "file" && !fileNameOf(entry.url)) throw new Error(t("{0}: download host isn't allowed.", label));
   return entry;
+}
+
+/** For archive "file": the last URL segment, only if it is a plain file name (composer.phar). */
+export function fileNameOf(url: string): string | undefined {
+  const name = new URL(url).pathname.split("/").pop() ?? "";
+  return /^[A-Za-z0-9_-][A-Za-z0-9._-]{0,99}$/.test(name) ? name : undefined;
 }

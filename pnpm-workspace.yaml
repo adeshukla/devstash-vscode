@@ -2,6 +2,7 @@ packages:
   - "shared-api"
   - "stackfizz"
   - "stackfizz-*"
+  - "!stackfizz-php-server"
 
 # Supply-chain protection: don't install package versions published less than 1 day ago.
 minimumReleaseAge: 1440

@@ -27,3 +27,8 @@ export function detectFromFiles(names: readonly string[]): { type: ProjectType; 
   }
   return { type: "unknown", suggested: [] };
 }
+
+/** Whether to show the one-time "Install PHP Server" hint for a workspace. */
+export function shouldSuggestPhpServer(type: ProjectType, s: { published: boolean; installed: boolean; shownBefore: boolean }): boolean {
+  return (type === "php" || type === "laravel" || type === "cms") && s.published && !s.installed && !s.shownBefore;
+}

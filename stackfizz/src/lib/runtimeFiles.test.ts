@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { deflateRawSync, gzipSync } from "node:zlib";
 import { downloadVerified } from "./download";
 import { extractArchive, readTarGz, readZip } from "./extract";
-import { currentPlatform, findEntry, isAllowedUrl, parseManifest, type Manifest } from "./manifest";
+import { currentPlatform, fileNameOf, findEntry, isAllowedUrl, parseManifest, type Manifest } from "./manifest";
 
 // ---------------------------------------------------------------------------
 // Test archive builders
@@ -142,6 +142,11 @@ describe("manifest", () => {
     expect(() => findEntry(manifest, { name: "tool", version: "2" }, "linux-x64")).toThrow(/isn't in/);
     expect(() => findEntry(manifest, { name: "evil", version: "1.0.0" }, "linux-x64")).toThrow(/host/);
     expect(() => findEntry(manifest, { name: "tool", version: "1.0.0" }, undefined)).toThrow(/isn't available/);
+  });
+
+  it("takes a single-file download's name from a plain last URL segment only", () => {
+    expect(fileNameOf("https://getcomposer.org/download/2.11.3/composer.phar")).toBe("composer.phar");
+    for (const url of ["https://h/", "https://h/a/..", "https://h/%2e%2e", "https://h/.hidden", "https://h/a%5Cb.phar"]) expect(fileNameOf(url), url).toBeUndefined();
   });
 
   it("maps the current platform", () => {
@@ -297,10 +302,14 @@ describe("extractArchive", () => {
       expect((await stat(join(dir, "out", "x", "y.txt"))).size).toBe(1);
       expect(existsSync(join(dir, "out", "sub"))).toBe(false); // target replaced, not merged
 
-      const bin = join(dir, "tool.bin");
-      await writeFile(bin, "MZ");
-      await extractArchive(bin, "file", join(dir, "single"), undefined, "cloudflared.exe");
-      expect(await readdir(join(dir, "single"))).toEqual(["cloudflared.exe"]);
+      // A single-file download (composer.phar, cloudflared) is kept as-is under its own name.
+      const phar = join(dir, ".download-1");
+      await writeFile(phar, "PHAR");
+      await extractArchive(phar, "file", join(dir, "c"), undefined, "composer.phar");
+      expect(await readFile(join(dir, "c", "composer.phar"), "utf8")).toBe("PHAR");
+      expect(await readdir(join(dir, "c"))).toEqual(["composer.phar"]);
+      await expect(extractArchive(phar, "file", join(dir, "c2"), undefined, "../x.phar")).rejects.toThrow(/outside/);
+      await expect(extractArchive(phar, "file", join(dir, "c3"))).rejects.toThrow();
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

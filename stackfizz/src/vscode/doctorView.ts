@@ -60,7 +60,7 @@ async function collect(deps: DoctorDeps): Promise<DoctorFinding[]> {
           wanted.push({ port: live, usage: t("Live Server") });
           return checkPorts(
             wanted.filter((p) => !ours.has(p.port)),
-            { isFree: async (port) => (await isFree(port)) && (await isFree(port, "0.0.0.0")), whoUses },
+            { isFree: (port) => isFree(port), whoUses },
           );
         },
       },

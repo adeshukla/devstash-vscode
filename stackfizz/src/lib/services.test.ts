@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deflateRawSync } from "node:zlib";
@@ -110,6 +110,37 @@ describe("RuntimeStore", () => {
     await expect(store.ensure({ name: "tool", version: "1.0.0" })).rejects.toThrow(/checksum/);
     expect(await store.installed()).toEqual([]);
     expect(await store.totalSize()).toBe(0);
+  });
+
+  it("keeps a single-file runtime under its URL name and redoes a 0.0.3 install that used another name", async () => {
+    const root = join(await tempDir(), "runtimes");
+    const single = parseManifest({
+      manifestVersion: 1,
+      allowedHosts: ["github.com"],
+      runtimes: [{ ...manifest.runtimes[0]!, name: "cloudflared", url: "https://github.com/o/r/cloudflared-linux-amd64", archive: "file" }],
+    });
+    // What Core 0.0.3 left behind: the right folder and ready marker, but the program as "cloudflared".
+    const folder = join(root, "cloudflared", "1.0.0");
+    await mkdir(folder, { recursive: true });
+    await writeFile(join(folder, "cloudflared"), "old");
+    await writeFile(join(folder, ".stackfizz-ready"), "x");
+    let downloads = 0;
+    const store = new RuntimeStore({
+      root,
+      manifest: single,
+      platform: "linux-x64",
+      consent: async () => true,
+      download: async (_url, dest) => {
+        downloads++;
+        await writeFile(dest, "new");
+      },
+    });
+    const spec = { name: "cloudflared", version: "1.0.0" };
+    expect(store.singleFile(spec)).toBe("cloudflared-linux-amd64");
+    expect(await store.ensure(spec)).toBe(folder);
+    expect(await readFile(join(folder, "cloudflared-linux-amd64"), "utf8")).toBe("new");
+    await store.ensure(spec);
+    expect(downloads).toBe(1);
   });
 
   it("formats sizes", () => {
