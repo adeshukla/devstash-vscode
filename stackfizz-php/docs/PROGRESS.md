@@ -60,6 +60,7 @@
 | 2026-12-04 | Core changes go through the Core session ("v0.1 remaining tasks"), not this branch | User's rule. Core 0.0.4 (on branch stackfizz-core-0.0.4) carries the PHP, Caddy and Composer entries; take main's stackfizz/ when merging |
 | 2026-12-04 | Terminal PATH is scoped per workspace folder when there are several folders (`environmentVariableCollection.getScoped`) | Found by the installed-VSIX run: a second site (no composer.json) overwrote the first site's PATH, so `composer` vanished; with two PHP versions the last site started would have won for every folder |
 | 2026-12-04 | If another program has the preferred port, a site joins the port the shared Caddy already uses | Found on the real machine (8080 held by another window's site): each site opened a new port (8081, 8082, …) |
+| 2026-12-04 | After starting php-cgi, check (one `netstat -ano -p tcp`, parsed with Core's parseNetstatPid) that each pool port is held by our own process; otherwise retry on new ports, up to 3 times | Measured: on Windows a php-cgi whose port is taken keeps running without it and prints nothing, while the port answers from the other process. Two windows starting at once could otherwise route a site to the other window's PHP. Core's whoUses also runs tasklist (start went 290 → 936 ms), so we parse netstat once |
 
 ## Spike findings
 ### Runtimes pinned (2026-12-03, checksums verified against the official ones)

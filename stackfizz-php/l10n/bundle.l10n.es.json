@@ -41,6 +41,8 @@
   "Download from Microsoft": "Descargar de Microsoft",
   "PHP couldn't start. Windows Smart App Control or antivirus software may be blocking php-cgi.exe. Run Doctor for details.": "PHP no pudo iniciarse. Puede que el Control inteligente de aplicaciones de Windows o un antivirus estén bloqueando php-cgi.exe. Ejecuta el diagnóstico para ver detalles.",
   "PHP couldn't start: {0}": "PHP no pudo iniciarse: {0}",
+  "PHP ports {0} were taken by another program; trying other ports.": "Otro programa ocupó los puertos de PHP {0}; se probarán otros puertos.",
+  "Other programs kept taking the ports PHP needs. Start the site again.": "Otros programas siguieron ocupando los puertos que necesita PHP. Inicia el sitio de nuevo.",
   "Windows blocked PHP": "Windows bloqueó PHP",
   "Smart App Control (Windows 11) blocks programs without a code signature, and the official PHP builds for Windows aren't signed. Check Windows Security > App & browser control > Smart App Control, or your antivirus quarantine. Stackfizz can't allow single files for you.": "El Control inteligente de aplicaciones (Windows 11) bloquea programas sin firma de código, y las versiones oficiales de PHP para Windows no están firmadas. Revisa Seguridad de Windows > Control de aplicaciones y navegador > Control inteligente de aplicaciones, o la cuarentena de tu antivirus. Stackfizz no puede permitir archivos sueltos por ti.",
   "Open Windows Security": "Abrir Seguridad de Windows",
