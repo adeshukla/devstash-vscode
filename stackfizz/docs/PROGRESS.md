@@ -61,6 +61,8 @@
 - [x] Preview from anywhere: VS Code port forwarding, private by default; Host guard allows `*.devtunnels.ms` (unit-tested)
 - [x] Preview from anywhere v2: one click, no sign-in (Cloudflare Quick Tunnel + secret key, 60-minute auto-stop; unit-tested with a fake cloudflared)
 - [ ] Try Preview from anywhere on a real phone over mobile data, including reload on save
+- [x] One-time "Install PHP Server" hint in PHP, Laravel and CMS projects (`shouldSuggestPhpServer`, unit-tested); dashboard label is now "PHP Server"
+- [ ] Add "webServer" to `PUBLISHED` in the Core release that ships with PHP Server's first Marketplace release (the hint and the dashboard "Add" stay hidden until then)
 - [ ] macOS cloudflared: add once Cloudflare's published checksums match the .tgz files (2026.11.2 didn't; GitHub's own digest did)
 - [x] Extension icon: option A "Stack + fizz" (teal #0F5C55, cream #F3E9D2, amber #F2A541). Source `media/stackfizz-icon.svg`, rendered to `media/stackfizz-icon.png` (256×256). Other options were B "Soda S" and C "Reload loop + phone" (looked like a power button)
 
@@ -119,3 +121,4 @@
 | 0.0.1 | 2026-11-28 | Marketplace (stable) | First public release, uploaded by hand |
 | 0.0.2 | 2026-11-28 | Marketplace (stable) | QR code for Preview from anywhere |
 | 0.0.3 | 2026-12-01 | Marketplace (stable) | One-click Preview from anywhere, no sign-in |
+| 0.0.4 | 2026-12-04 | not published yet | PHP, Caddy, Composer runtimes for PHP Server; single-file downloads by URL name; PHP Server hint (hidden until PHP Server is published). Ship with the Databases extension's MariaDB entries if they're ready |

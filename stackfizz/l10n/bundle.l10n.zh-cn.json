@@ -146,5 +146,8 @@
   "Works on mobile data too. Only people with this link or QR code can open it.": "移动数据也能用。只有拿到此链接或二维码的人才能打开。",
   "Scan with your phone (any network). The link stops after 60 minutes:": "用手机扫描（任意网络）。链接会在 60 分钟后停止：",
   "Stop sharing": "停止共享",
-  "Get link and QR code": "获取链接和二维码"
+  "Get link and QR code": "获取链接和二维码",
+  "Install PHP Server": "安装 PHP Server",
+  "Don't show again": "不再显示",
+  "This is a PHP project. Stackfizz PHP Server runs it with one click: no XAMPP, no setup.": "这是一个 PHP 项目。Stackfizz PHP Server 一键运行它：无需 XAMPP，无需设置。"
 }

@@ -98,9 +98,19 @@ export class LiveServerService implements ServiceProvider {
     this.set({ state: "starting" });
 
     try {
-      const port = await findFree(preferred, host);
-      const server = new LiveServer({ root, port, host, extraHosts: lan });
-      await server.start();
+      // Another window can take the port between the check and the bind: move on to the next one.
+      let port = await findFree(preferred, host);
+      let server = new LiveServer({ root, port, host, extraHosts: lan });
+      for (let tries = 1; ; tries++) {
+        try {
+          await server.start();
+          break;
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== "EADDRINUSE" || tries >= 5) throw error;
+          port = await findFree(port + 1, host);
+          server = new LiveServer({ root, port, host, extraHosts: lan });
+        }
+      }
       this.server = server;
 
       this.watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(vscode.Uri.file(root), "**/*"));

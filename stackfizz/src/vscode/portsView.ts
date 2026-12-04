@@ -34,7 +34,7 @@ export async function showPorts(registry: ServiceRegistry): Promise<void> {
         [...ports.entries()]
           .sort(([a], [b]) => a - b)
           .map(async ([port, usage]): Promise<vscode.QuickPickItem> => {
-            const free = (await isFree(port)) && (await isFree(port, "0.0.0.0"));
+            const free = await isFree(port);
             if (free) return { label: `$(circle-outline) ${port}`, description: t("free"), detail: usage };
             const owner = await whoUses(port);
             const who = owner ? `${owner.processName ?? t("unknown program")} (PID ${owner.pid})` : t("in use");

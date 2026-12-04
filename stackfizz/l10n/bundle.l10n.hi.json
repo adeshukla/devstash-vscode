@@ -146,5 +146,8 @@
   "Works on mobile data too. Only people with this link or QR code can open it.": "मोबाइल डेटा पर भी चलता है। इसे सिर्फ़ वही खोल सकते हैं जिनके पास यह लिंक या QR कोड है।",
   "Scan with your phone (any network). The link stops after 60 minutes:": "फ़ोन से स्कैन करें (कोई भी नेटवर्क)। लिंक 60 मिनट बाद बंद हो जाता है:",
   "Stop sharing": "शेयर करना बंद करें",
-  "Get link and QR code": "लिंक और QR कोड पाएँ"
+  "Get link and QR code": "लिंक और QR कोड पाएँ",
+  "Install PHP Server": "PHP Server इंस्टॉल करें",
+  "Don't show again": "फिर न दिखाएँ",
+  "This is a PHP project. Stackfizz PHP Server runs it with one click: no XAMPP, no setup.": "यह एक PHP प्रोजेक्ट है। Stackfizz PHP Server इसे एक क्लिक में चलाता है: न XAMPP, न सेटअप।"
 }

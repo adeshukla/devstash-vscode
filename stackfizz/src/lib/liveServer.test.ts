@@ -221,3 +221,36 @@ describe("LiveServer (real HTTP + WebSocket)", () => {
     }
   });
 });
+
+describe("several projects at once", () => {
+  it("gives each project its own port, skipping one another app holds on 0.0.0.0, and localhost reaches the right one", async () => {
+    const { createServer } = await import("node:net");
+    const { findFree } = await import("./ports");
+    const base = await findFree(47400);
+    const other = createServer(); // Something else (XAMPP, Vite --host) on the preferred port.
+    await new Promise<void>((r) => other.listen(base, "0.0.0.0", () => r()));
+    const servers: LiveServer[] = [];
+    try {
+      const pages: Array<[number, string]> = [];
+      for (const name of ["alpha", "beta", "gamma"]) {
+        const dir = await mkdtemp(join(tmpdir(), `stackfizz-multi-${name}-`));
+        await writeFile(join(dir, "index.html"), `<p>${name}</p>`);
+        const port = await findFree(base);
+        const server = new LiveServer({ root: dir, port, host: "127.0.0.1" });
+        await server.start();
+        servers.push(server);
+        pages.push([port, name]);
+      }
+      const ports = pages.map(([p]) => p);
+      expect(new Set(ports).size).toBe(3);
+      expect(ports).not.toContain(base);
+      for (const [port, name] of pages) {
+        const body = await (await fetch(`http://localhost:${port}/`)).text();
+        expect(body).toContain(`<p>${name}</p>`);
+      }
+    } finally {
+      await Promise.all(servers.map((s) => s.stop()));
+      await new Promise<void>((r) => other.close(() => r()));
+    }
+  });
+});

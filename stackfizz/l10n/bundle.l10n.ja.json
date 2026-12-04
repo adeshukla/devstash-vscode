@@ -146,5 +146,8 @@
   "Works on mobile data too. Only people with this link or QR code can open it.": "モバイル データでも使えます。このリンクまたは QR コードを持つ人だけが開けます。",
   "Scan with your phone (any network). The link stops after 60 minutes:": "スマートフォンでスキャン（どのネットワークでも可）。リンクは 60 分で停止します：",
   "Stop sharing": "共有を停止",
-  "Get link and QR code": "リンクと QR コードを取得"
+  "Get link and QR code": "リンクと QR コードを取得",
+  "Install PHP Server": "PHP Server をインストール",
+  "Don't show again": "今後表示しない",
+  "This is a PHP project. Stackfizz PHP Server runs it with one click: no XAMPP, no setup.": "これは PHP プロジェクトです。Stackfizz PHP Server ならワンクリックで実行できます。XAMPP も設定も不要です。"
 }

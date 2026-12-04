@@ -13,13 +13,13 @@ import {
 } from "@devstack/api";
 import { CONFIG_FILE, parseConfig } from "./lib/config";
 import { bundleTranslator, isLanguage, setTranslator, t, type Translate } from "./lib/i18n";
-import { currentPlatform, programFile } from "./lib/manifest";
+import { currentPlatform } from "./lib/manifest";
 import { findOrphans, isAlive, PidStore } from "./lib/pidFiles";
 import { ConsentDeclinedError } from "./lib/runtimes";
 import { CLOUDFLARED } from "./lib/tunnel";
 import { processName } from "./lib/portOwner";
 import { portsApi } from "./lib/ports";
-import { detectFromFiles } from "./lib/project";
+import { detectFromFiles, shouldSuggestPhpServer } from "./lib/project";
 import { ServiceRegistry } from "./lib/registry";
 import { DashboardViewProvider, type DashboardExtras } from "./vscode/dashboard";
 import { runDoctorCommand, type DoctorSummary } from "./vscode/doctorView";
@@ -30,7 +30,7 @@ import { RuntimeManager } from "./vscode/runtimeManager";
 /** Names shown next to "Add" buttons in the dashboard. */
 const EXTENSION_LABELS: Record<ExtensionKey, string> = {
   core: "Core",
-  webServer: "Web Server (PHP)",
+  webServer: "PHP Server",
   databases: "Databases",
   mailShare: "Mail & Share",
   aiAgents: "AI Agents",
@@ -296,6 +296,9 @@ export function activate(context: vscode.ExtensionContext): DevStackApi {
     log,
   };
 
+  // Off the activation path: reads the folder after activate() has returned.
+  setTimeout(() => void suggestPhpServer(context, detectProject), 0);
+
   output.info(`Stackfizz activated (API v${API_VERSION}, id ${EXTENSION_IDS.core}).`);
   return api;
 }
@@ -303,6 +306,32 @@ export function activate(context: vscode.ExtensionContext): DevStackApi {
 /** Stops every service when VS Code closes, so nothing keeps a port open. */
 export async function deactivate(): Promise<void> {
   await Promise.all((registry?.all() ?? []).map((p) => p.stop().catch(() => undefined)));
+}
+
+/**
+ * One-time hint in a PHP, Laravel or CMS project when PHP Server isn't installed: once per workspace,
+ * and never again anywhere after "Don't show again".
+ */
+async function suggestPhpServer(context: vscode.ExtensionContext, detect: (folder: string) => Promise<ProjectInfo>): Promise<void> {
+  const folder = vscode.workspace.workspaceFolders?.[0];
+  if (!folder || !["file", "vscode-remote"].includes(folder.uri.scheme)) return;
+  const shownKey = "phpServerHintShown";
+  const neverKey = "phpServerHintNever";
+  const shownBefore = !!context.workspaceState.get<boolean>(shownKey) || !!context.globalState.get<boolean>(neverKey);
+  if (shownBefore) return;
+  const { type } = await detect(folder.uri.fsPath);
+  const installed = !!vscode.extensions.getExtension(EXTENSION_IDS.webServer);
+  if (!shouldSuggestPhpServer(type, { published: PUBLISHED.has("webServer"), installed, shownBefore })) return;
+  await context.workspaceState.update(shownKey, true);
+  const install = t("Install PHP Server");
+  const never = t("Don't show again");
+  const pick = await vscode.window.showInformationMessage(
+    t("This is a PHP project. Stackfizz PHP Server runs it with one click: no XAMPP, no setup."),
+    install,
+    never,
+  );
+  if (pick === install) void vscode.commands.executeCommand("workbench.extensions.search", EXTENSION_IDS.webServer);
+  if (pick === never) await context.globalState.update(neverKey, true);
 }
 
 /**
@@ -378,10 +407,10 @@ async function shareAnywhere(context: vscode.ExtensionContext, runtimes: Runtime
     await context.globalState.update(consentKey, true);
   }
   try {
-    const folder = await runtimes.ensure(CLOUDFLARED);
+    const program = await runtimes.ensureFile(CLOUDFLARED);
     const server = liveServer;
     await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: t("Starting a private link…") }, () =>
-      server.startSharing(join(folder, programFile(CLOUDFLARED.name, platform))),
+      server.startSharing(program),
     );
     await vscode.commands.executeCommand("workbench.view.extension.stackfizz");
   } catch (error) {
