@@ -244,11 +244,15 @@ export class PhpSite implements ServiceProvider {
     }
   }
 
-  /** The port from .stackfizz.json or settings if it's free or already ours (shared Caddy), else the next free one. */
+  /**
+   * The port from .stackfizz.json or settings if it's free or already ours (shared Caddy). If another program
+   * has it, join a port the shared Caddy already uses, so all sites share one port; else the next free one.
+   */
   private async listenPort(caddy: SharedCaddy): Promise<number> {
     const preferred = await this.preferredPort();
-    if ((await caddy.listens(preferred)) || (await this.host.core.ports.isFree(preferred))) return preferred;
-    const next = await this.host.core.ports.findFree(preferred + 1);
+    const ours = await caddy.ports();
+    if (ours.includes(preferred) || (await this.host.core.ports.isFree(preferred))) return preferred;
+    const next = ours[0] ?? (await this.host.core.ports.findFree(preferred + 1));
     this.log(t("Port {0} is busy, so the site uses {1}.", preferred, next));
     return next;
   }

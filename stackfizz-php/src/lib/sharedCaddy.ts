@@ -71,12 +71,15 @@ export class SharedCaddy {
     });
   }
 
-  /** True when the shared Caddy already listens on `port` (then the port is ours, not busy). */
-  async listens(port: number): Promise<boolean> {
+  /** Ports the shared Caddy already listens on (those are ours, not busy); empty when it isn't running. */
+  async ports(): Promise<number[]> {
     const lock = await this.liveLock();
-    if (!lock) return false;
+    if (!lock) return [];
     const listen = await this.admin<string[]>(lock, "GET", `/config/apps/http/servers/${SERVER}/listen`).catch(() => undefined);
-    return listen?.includes(`127.0.0.1:${port}`) ?? false;
+    return (listen ?? []).flatMap((a) => {
+      const m = /^127\.0\.0\.1:(\d+)$/.exec(a);
+      return m ? [Number(m[1])] : [];
+    });
   }
 
   /** On activation: drop routes of crashed windows, and stop a Caddy that serves nothing (all windows crashed). */

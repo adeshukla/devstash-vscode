@@ -3,9 +3,10 @@
 // PHP and Caddy are copied from STACKFIZZ_TEST_RUNTIMES (<dir>/php/8.4.28, <dir>/caddy/2.11.9) into the
 // test profile, so no download or consent prompt runs. Without it the suite is skipped.
 import * as assert from "node:assert/strict";
-import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { request } from "node:http";
+import { createServer, request } from "node:http";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as vscode from "vscode";
 import WebSocket from "ws";
@@ -80,6 +81,33 @@ suite("PHP site end to end", function () {
     assert.match(await readFile(shim, "utf8"), /php\.exe" ".*composer\.phar" %\*/);
   });
 
+  test("a new terminal in the site's folder gets its php and composer, also with a second site running", async () => {
+    const second = await vscode.commands.executeCommand<Status>("devstack.web.start", SITE2); // has no composer.json
+    assert.equal(second?.state, "running", second?.message);
+    const out = join(tmpdir(), `stackfizz-php-terminal-${process.pid}.txt`);
+    const script = join(tmpdir(), `stackfizz-php-terminal-${process.pid}.ps1`);
+    await rm(out, { force: true });
+    await writeFile(script, [
+      `$o = '${out}'`,
+      `try { (php -v)[0] | Out-File -Encoding utf8 $o } catch { "php missing" | Out-File -Encoding utf8 $o }`,
+      `try { (composer -V 2>&1 | Select-Object -First 1) | Out-File -Append -Encoding utf8 $o } catch { "composer missing" | Out-File -Append -Encoding utf8 $o }`,
+      `"END" | Out-File -Append -Encoding utf8 $o`,
+    ].join("\r\n"));
+    const term = vscode.window.createTerminal({ name: "php check", cwd: vscode.workspace.workspaceFolders![0]!.uri, shellPath: "powershell.exe", shellArgs: ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script] });
+    term.show(); // the shell starts once the terminal has a size
+    try {
+      for (let i = 0; i < 150 && !(existsSync(out) && (await readFile(out, "utf8")).includes("END")); i++) await new Promise((r) => setTimeout(r, 200));
+      const text = await readFile(out, "utf8");
+      assert.match(text, /PHP 8\.4\.28 \(cli\)/);
+      assert.match(text, /Composer version 2\.11\.3/);
+    } finally {
+      term.dispose();
+      await vscode.commands.executeCommand("devstack.web.stop", SITE2);
+      await rm(out, { force: true });
+      await rm(script, { force: true });
+    }
+  });
+
   test("shows the error bar with an Open log link on a fatal error", async () => {
     const page = await get(url, "/fatal.php");
     assert.match(page.body, /Open log<\/a>/);
@@ -125,6 +153,27 @@ suite("PHP site end to end", function () {
     } finally {
       ws.close();
       await writeFile(file, text);
+    }
+  });
+
+  test("when another program has the port, both sites still share one port", async () => {
+    await vscode.commands.executeCommand("devstack.web.stop", SITE);
+    const port = Number(new URL(url).port);
+    const other = createServer().listen(port, "127.0.0.1");
+    await new Promise((resolve, reject) => other.once("listening", resolve).once("error", reject));
+    try {
+      const first = await vscode.commands.executeCommand<Status>("devstack.web.start", SITE);
+      const second = await vscode.commands.executeCommand<Status>("devstack.web.start", SITE2);
+      assert.equal(first?.state, "running", first?.message);
+      assert.equal(second?.state, "running", second?.message);
+      const p1 = new URL(first.url!).port;
+      assert.notEqual(Number(p1), port, "busy port not used");
+      assert.equal(new URL(second.url!).port, p1, "second site joins the shared port");
+      assert.equal((await get(second.url!, "/")).status, 200);
+      url = first.url!;
+      await vscode.commands.executeCommand("devstack.web.stop", SITE2);
+    } finally {
+      other.close();
     }
   });
 });

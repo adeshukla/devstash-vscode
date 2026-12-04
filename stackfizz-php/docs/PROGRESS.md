@@ -58,6 +58,8 @@
 | 2026-12-03 | Dropped scaffold placeholders for v0.2+ (listSites API, newProject, Xdebug, HTTPS, server choice) | Backlog in PLAN.md; no speculative code |
 | 2026-12-04 | OPcache gets `opcache.cache_id` per PHP folder plus `opcache.file_cache` with `file_cache_fallback = 1` | Found when installing the VSIX in real VS Code: a php-cgi from another PHP folder (a test run, another editor) was running, and ours died with "Opcode handlers are unusable due to ASLR". The start error wrongly blamed Smart App Control; it now shows PHP's own error and keeps the Smart App Control hint for when PHP prints nothing |
 | 2026-12-04 | Core changes go through the Core session ("v0.1 remaining tasks"), not this branch | User's rule. Core 0.0.4 (on branch stackfizz-core-0.0.4) carries the PHP, Caddy and Composer entries; take main's stackfizz/ when merging |
+| 2026-12-04 | Terminal PATH is scoped per workspace folder when there are several folders (`environmentVariableCollection.getScoped`) | Found by the installed-VSIX run: a second site (no composer.json) overwrote the first site's PATH, so `composer` vanished; with two PHP versions the last site started would have won for every folder |
+| 2026-12-04 | If another program has the preferred port, a site joins the port the shared Caddy already uses | Found on the real machine (8080 held by another window's site): each site opened a new port (8081, 8082, …) |
 
 ## Spike findings
 ### Runtimes pinned (2026-12-03, checksums verified against the official ones)

@@ -151,10 +151,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       core: api,
       ownerExtensionId: EXTENSION_ID,
       storage,
-      onRuntime: (_s, php) => {
-        // New terminals in this workspace get this PHP first on PATH, with our php.ini (feature 7).
+      onRuntime: (s, php) => {
+        // New terminals get this site's PHP first on PATH, with our php.ini (feature 7). With several
+        // folders each folder's terminals get their own site's PHP, so sites can't overwrite each other.
         if (!php) return;
-        const env = context.environmentVariableCollection;
+        const many = (vscode.workspace.workspaceFolders?.length ?? 1) > 1;
+        const env = many ? context.environmentVariableCollection.getScoped({ workspaceFolder: s.folder }) : context.environmentVariableCollection;
         env.description = t("PHP from Stackfizz PHP Server is first on PATH.");
         env.prepend("PATH", (php.binDir ? php.binDir + delimiter : "") + php.dir + delimiter);
         env.replace("PHPRC", php.iniDir);
