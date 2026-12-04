@@ -131,7 +131,7 @@ Same site, 2 php-cgi, 1500 requests at concurrency 1 and 3000 at 10, after warm-
 
 ## Manual checklist (v0.1)
 - [ ] Clean Windows 11 machine, first run (downloads, license prompts, VC++ hint)
-- [ ] Smart App Control on: Doctor names it; check the exit code Node sees (spike b, unverified)
+- [x] Smart App Control on: Node's spawn throws `UNKNOWN`; the site shows the "blocked" message and Doctor's finding (checked 2026-12-04 with it on)
 - [ ] Plain PHP + CMS + Laravel at the same time, each on its own URL
 - [ ] CSS hot-swap without reload
 - [x] PHP save reloads (integration test)
@@ -140,7 +140,7 @@ Same site, 2 php-cgi, 1500 requests at concurrency 1 and 3000 at 10, after warm-
 - [x] VS Code closed → no Caddy/php-cgi left running (integration: `check-leftovers.mjs`)
 - [ ] Site Settings: save each field, wrong values show the error under the field, NVDA reads hint and error
 - [ ] PHP Sites view with keyboard only
-- [ ] New terminal: `php -v` and `composer -V` use the site's PHP
+- [x] New terminal: `php -v` and `composer -V` use the site's PHP (integration test, also with two folders)
 - [ ] VSIX installs in a clean VS Code next to Stackfizz
 
 ## Release history
