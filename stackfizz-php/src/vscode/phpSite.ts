@@ -259,6 +259,9 @@ export class PhpSite implements ServiceProvider {
       if (error instanceof SiteConflictError) {
         return this.set({ state: "error", message: t("{0} is already running in another VS Code window. Choose a different domain in Site Settings.", error.domain) });
       }
+      // Windows refusing to run php-cgi.exe (Smart App Control, antivirus): Node throws "spawn UNKNOWN".
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === "UNKNOWN" || code === "EPERM" || code === "EACCES") return this.set({ state: "error", message: blockedMessage() });
       const message = (error as Error).message;
       return this.set({ state: (error as Error).name === "ConsentDeclinedError" ? "stopped" : "error", message });
     }

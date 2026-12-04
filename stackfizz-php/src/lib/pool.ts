@@ -42,7 +42,13 @@ export class PhpPool {
     this.stopped = false;
     this.fastExits = 0;
     this.lastError = undefined;
-    for (const port of this.options.ports) this.startOne(port);
+    try {
+      for (const port of this.options.ports) this.startOne(port);
+    } catch (error) {
+      // Windows refused to run php-cgi.exe (Smart App Control: spawn throws UNKNOWN). Don't leave the others running.
+      void this.stop();
+      throw error;
+    }
   }
 
   /** Clear cache: fresh processes, fresh OPcache. */
@@ -85,7 +91,13 @@ export class PhpPool {
         void this.stop().then(() => this.options.onFailed(this.lastError ?? "php-cgi exits right after starting"));
         return;
       }
-      this.startOne(port);
+      try {
+        this.startOne(port);
+      } catch (error) {
+        // Blocked since the site started (e.g. Smart App Control turned on): give up instead of throwing in an event handler.
+        log(`php-cgi on port ${port}: ${(error as Error).message}`);
+        void this.stop().then(() => this.options.onFailed(this.lastError ?? (error as Error).message));
+      }
     });
   }
 }
