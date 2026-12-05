@@ -1,4 +1,6 @@
-# CLAUDE.md (stackfizz-php: Stackfizz PHP Server)
+# CLAUDE.md (stackfizz-php-server: Stackfizz PHP Server)
+
+Folder `stackfizz-php-server`; the package name and extension ID stay `stackfizz-php` / `devstash.stackfizz-php` (Core API `EXTENSION_IDS.webServer`), so `--filter stackfizz-php` is right.
 
 Run PHP sites from VS Code: switch PHP versions per project, *.localhost domains, live reload and Composer. No separate server app needed.
 
