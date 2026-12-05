@@ -43,12 +43,17 @@ suite("PHP site end to end", function () {
     if (process.platform !== "win32" || !folder || !source) return this.skip();
     const ext = vscode.extensions.getExtension("devstash.stackfizz-php")!;
     const root = join(ext.extensionPath, ".vscode-test/user-data/User/globalStorage/devstash.stackfizz/runtimes");
+    // Core counts a runtime as installed when its ready marker holds the manifest's sha256.
+    const core = vscode.extensions.getExtension("devstash.stackfizz")!;
+    const manifest = JSON.parse(await readFile(join(core.extensionPath, "runtimes/manifest.json"), "utf8")) as { runtimes: { name: string; version: string; platform: string; sha256: string }[] };
     for (const [name, version] of RUNTIMES) {
+      const sha = manifest.runtimes.find((r) => r.name === name && r.version === version && r.platform === "win32-x64")?.sha256;
+      assert.ok(sha, `${name} ${version} is not in Core's manifest`);
       const dest = join(root, name, version);
-      if (existsSync(join(dest, ".stackfizz-ready"))) continue;
+      if (existsSync(join(dest, ".stackfizz-ready")) && (await readFile(join(dest, ".stackfizz-ready"), "utf8")).trim() === sha) continue;
       await mkdir(dest, { recursive: true });
       await cp(join(source, name, version), dest, { recursive: true });
-      await writeFile(join(dest, ".stackfizz-ready"), "");
+      await writeFile(join(dest, ".stackfizz-ready"), sha);
     }
     await ext.activate();
   });
