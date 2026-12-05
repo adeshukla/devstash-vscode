@@ -9,8 +9,8 @@
     "php": {
       "type": "string",
       "pattern": "^\\d+(\\.\\d+){0,2}$",
-      "description": "PHP version for this project, for example \"8.4\".",
-      "examples": ["8.4", "8.3", "8.2"]
+      "description": "PHP version for this project, for example \"8.5\". Stackfizz PHP Server runs 8.5.",
+      "examples": ["8.5"]
     },
     "web": {
       "type": "object",

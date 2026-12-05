@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Platform, RuntimeSpec } from "@devstack/api";
 import { downloadVerified, type DownloadOptions } from "./download";
@@ -29,7 +29,8 @@ export class ConsentDeclinedError extends Error {
 
 /**
  * Downloads, verifies and unpacks runtimes from the manifest. A runtime counts as installed only
- * when its ready marker exists; the marker is written last, so a half-finished install is redone.
+ * when its ready marker holds the manifest's sha256; the marker is written last, so a half-finished
+ * install is redone, and so is one whose manifest entry changed (PHP 8.x NTS -> TS in 0.0.4).
  */
 export class RuntimeStore {
   private readonly inFlight = new Map<string, Promise<string>>();
@@ -77,7 +78,8 @@ export class RuntimeStore {
     const folder = join(this.options.root, entry.name, entry.version);
     const file = entry.archive === "file" ? (fileNameOf(entry.url) ?? "") : "";
     // A single file must be there under its name too (0.0.3 kept cloudflared as cloudflared.exe; redo those).
-    if ((await exists(join(folder, READY))) && (!file || (await exists(join(folder, file))))) return folder;
+    const marker = await readFile(join(folder, READY), "utf8").catch(() => "");
+    if (marker.trim() === entry.sha256 && (!file || (await exists(join(folder, file))))) return folder;
     if (!(await this.options.consent(entry))) throw new ConsentDeclinedError(entry);
 
     await mkdir(this.options.root, { recursive: true });
@@ -89,7 +91,7 @@ export class RuntimeStore {
       await (this.options.download ?? downloadVerified)(entry.url, archive, dl);
       await mkdir(join(this.options.root, entry.name), { recursive: true });
       await extractArchive(archive, entry.archive, folder, undefined, file);
-      await writeFile(join(folder, READY), new Date().toISOString());
+      await writeFile(join(folder, READY), entry.sha256);
     } finally {
       await rm(archive, { force: true });
     }

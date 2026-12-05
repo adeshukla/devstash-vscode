@@ -71,7 +71,7 @@ One file at the project root, committed to git so the whole team gets the same s
 ```json
 {
   "$schema": "https://stackfizz.devstash.me/schema/v1.json",
-  "php": "8.4",
+  "php": "8.5",
   "web": { "server": "caddy", "root": "public", "domain": "myapp.localhost" },
   "databases": [{ "engine": "mariadb", "version": "11.4", "name": "myapp" }],
   "cache": { "engine": "valkey" },
