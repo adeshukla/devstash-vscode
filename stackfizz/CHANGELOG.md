@@ -2,6 +2,13 @@
 
 All notable changes to this extension are listed here. Versions with an odd minor number (0.1.x, 0.3.x) are pre-releases.
 
+## [0.0.6] - 2026-12-06
+### Changed
+- Large runtimes unpack with little memory. Each file in a zip is written to disk as it is unpacked, instead of the whole archive being held in memory first. A runtime can also leave out files it doesn't need, such as debug symbols, so less disk space is used.
+
+### Added
+- `.stackfizz.json` accepts `"mysql"` as a database engine. Core's API version is now 2.
+
 ## [0.0.5] - 2026-12-05
 ### Fixed
 - PHP now runs when Windows 11 Smart App Control is on. Core downloads only the official thread-safe (TS) PHP 8.5.13 build, the one Smart App Control lets run. 0.0.4 listed the non-thread-safe 8.3, 8.4 and 8.5 builds, and Smart App Control blocks those.

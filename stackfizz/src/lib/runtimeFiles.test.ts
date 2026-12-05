@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, open, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deflateRawSync, gzipSync } from "node:zlib";
 import { downloadVerified } from "./download";
-import { extractArchive, readTarGz, readZip } from "./extract";
+import { extractArchive, listZip, readTarGz, skipMatcher } from "./extract";
 import { currentPlatform, fileNameOf, findEntry, isAllowedUrl, parseManifest, type Manifest } from "./manifest";
 
 // ---------------------------------------------------------------------------
@@ -125,6 +125,12 @@ describe("manifest", () => {
     ).toThrow();
   });
 
+  it("accepts an optional skip list of non-empty globs", () => {
+    const entry = { ...manifest.runtimes[0], skip: ["**/*.pdb"] };
+    expect(parseManifest({ manifestVersion: 1, allowedHosts: [], runtimes: [entry] }).runtimes[0]!.skip).toEqual(["**/*.pdb"]);
+    expect(() => parseManifest({ manifestVersion: 1, allowedHosts: [], runtimes: [{ ...entry, skip: [""] }] })).toThrow();
+  });
+
   it("allows only HTTPS on listed hosts", () => {
     const hosts = ["github.com"];
     expect(isAllowedUrl("https://github.com/a", hosts)).toBe(true);
@@ -228,28 +234,103 @@ describe("downloadVerified", () => {
   });
 });
 
+/** Writes `zip` to a temp file and lists it through a real file handle, as extractArchive does. */
+async function listZipBuffer(zip: Buffer, maxBytes?: number, skip: string[] = []) {
+  const dir = await mkdtemp(join(tmpdir(), "stackfizz-z-"));
+  const file = join(dir, "a.zip");
+  await writeFile(file, zip);
+  const fh = await open(file, "r");
+  try {
+    return await listZip(fh, maxBytes, skipMatcher(skip));
+  } finally {
+    await fh.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 describe("zip reader", () => {
-  it("reads stored and deflated files, folders and exec bits", async () => {
-    const entries = await readZip(
-      makeZip([
-        { name: "bin/", unixMode: 0o040755 },
-        { name: "bin/tool", data: "run", unixMode: 0o100755 },
-        { name: "README.txt", data: "hello ".repeat(100), deflate: true },
-      ]),
-    );
+  it("lists stored and deflated files, folders and exec bits, and streams them to disk", async () => {
+    const zip = makeZip([
+      { name: "bin/", unixMode: 0o040755 },
+      { name: "bin/tool", data: "run", unixMode: 0o100755 },
+      { name: "README.txt", data: "hello ".repeat(100), deflate: true },
+      { name: "empty.txt" },
+    ]);
+    const entries = await listZipBuffer(zip);
     expect(entries.map((e) => [e.name, e.dir, e.executable])).toEqual([
       ["bin/", true, false],
       ["bin/tool", false, true],
       ["README.txt", false, false],
+      ["empty.txt", false, false],
     ]);
-    expect(entries[2]!.data.toString()).toBe("hello ".repeat(100));
+    const dir = await mkdtemp(join(tmpdir(), "stackfizz-x-"));
+    try {
+      await writeFile(join(dir, "a.zip"), zip);
+      await extractArchive(join(dir, "a.zip"), "zip", join(dir, "out"));
+      expect(await readFile(join(dir, "out", "README.txt"), "utf8")).toBe("hello ".repeat(100));
+      expect(await readFile(join(dir, "out", "bin", "tool"), "utf8")).toBe("run");
+      expect(await readFile(join(dir, "out", "empty.txt"), "utf8")).toBe("");
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it("refuses symlinks, encrypted entries and zip bombs", async () => {
-    await expect(readZip(makeZip([{ name: "link", data: "/etc/passwd", unixMode: 0o120777 }]))).rejects.toThrow(/link/);
-    await expect(readZip(makeZip([{ name: "secret", data: "x", encrypted: true }]))).rejects.toThrow(/encrypted/);
-    await expect(readZip(makeZip([{ name: "big", data: "x".repeat(100), deflate: true }]), 50)).rejects.toThrow(/size limit/);
-    await expect(readZip(Buffer.from("not a zip at all, definitely not"))).rejects.toThrow(/damaged/);
+    await expect(listZipBuffer(makeZip([{ name: "link", data: "/etc/passwd", unixMode: 0o120777 }]))).rejects.toThrow(/link/);
+    await expect(listZipBuffer(makeZip([{ name: "secret", data: "x", encrypted: true }]))).rejects.toThrow(/encrypted/);
+    await expect(listZipBuffer(makeZip([{ name: "big", data: "x".repeat(100), deflate: true }]), 50)).rejects.toThrow(/size limit/);
+    await expect(listZipBuffer(Buffer.from("not a zip at all, definitely not"))).rejects.toThrow(/damaged/);
+    // Skipped files don't count toward the limit.
+    await expect(listZipBuffer(makeZip([{ name: "x.pdb", data: "x".repeat(100) }]), 50, ["**/*.pdb"])).resolves.toEqual([]);
+  });
+
+  it("refuses an entry that inflates past its declared size, and leaves nothing behind", async () => {
+    // Declare 10 bytes in both headers, but the deflated body holds 10 000.
+    const zip = makeZip([{ name: "bomb.bin", data: "x".repeat(10_000), deflate: true }]);
+    const cd = zip.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]));
+    zip.writeUInt32LE(10, 22);
+    zip.writeUInt32LE(10, cd + 24);
+    const dir = await mkdtemp(join(tmpdir(), "stackfizz-x-"));
+    try {
+      await writeFile(join(dir, "b.zip"), zip);
+      await expect(extractArchive(join(dir, "b.zip"), "zip", join(dir, "out"))).rejects.toThrow(/damaged/);
+      expect(await readdir(dir)).toEqual(["b.zip"]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("skips files matching the manifest's skip globs", async () => {
+    const zip = makeZip([
+      { name: "mysql/bin/mysqld.exe", data: "M" },
+      { name: "mysql/bin/mysqld.pdb", data: "D" },
+      { name: "mysql/lib/plugin/x-debug.dll", data: "D" },
+      { name: "mysql/lib/plugin/x.dll", data: "P" },
+      { name: "mysql/lib/mysqlclient.lib", data: "L" },
+    ]);
+    const dir = await mkdtemp(join(tmpdir(), "stackfizz-x-"));
+    try {
+      await writeFile(join(dir, "m.zip"), zip);
+      await extractArchive(join(dir, "m.zip"), "zip", join(dir, "out"), { skip: ["**/*.pdb", "**/*-debug.dll", "*/lib/*.lib"] });
+      expect((await readdir(join(dir, "out", "mysql", "bin"))).sort()).toEqual(["mysqld.exe"]);
+      expect(await readdir(join(dir, "out", "mysql", "lib", "plugin"))).toEqual(["x.dll"]);
+      expect(existsSync(join(dir, "out", "mysql", "lib", "mysqlclient.lib"))).toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("matches globs per path segment", () => {
+    const m = skipMatcher(["**/*.pdb", "lib/*.lib", "a?.txt"]);
+    expect(m("x.pdb")).toBe(true);
+    expect(m("a/b/c.pdb")).toBe(true);
+    expect(m("a/b/c.pdbx")).toBe(false);
+    expect(m("lib/x.lib")).toBe(true);
+    expect(m("top/lib/x.lib")).toBe(false);
+    expect(m("lib/sub/x.lib")).toBe(false);
+    expect(m("ab.txt")).toBe(true);
+    expect(m("a/.txt")).toBe(false);
+    expect(skipMatcher([])("anything")).toBe(false);
   });
 });
 
@@ -305,10 +386,10 @@ describe("extractArchive", () => {
       // A single-file download (composer.phar, cloudflared) is kept as-is under its own name.
       const phar = join(dir, ".download-1");
       await writeFile(phar, "PHAR");
-      await extractArchive(phar, "file", join(dir, "c"), undefined, "composer.phar");
+      await extractArchive(phar, "file", join(dir, "c"), { fileName: "composer.phar" });
       expect(await readFile(join(dir, "c", "composer.phar"), "utf8")).toBe("PHAR");
       expect(await readdir(join(dir, "c"))).toEqual(["composer.phar"]);
-      await expect(extractArchive(phar, "file", join(dir, "c2"), undefined, "../x.phar")).rejects.toThrow(/outside/);
+      await expect(extractArchive(phar, "file", join(dir, "c2"), { fileName: "../x.phar" })).rejects.toThrow(/outside/);
       await expect(extractArchive(phar, "file", join(dir, "c3"))).rejects.toThrow();
     } finally {
       await rm(dir, { recursive: true, force: true });

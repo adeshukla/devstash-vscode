@@ -53,6 +53,11 @@ describe("parseConfig (.stackfizz.json)", () => {
     expect(r.ok).toBe(true);
   });
 
+  it("accepts the mysql engine (API v2)", () => {
+    expect(parseConfig(JSON.stringify({ databases: [{ engine: "mysql", version: "8.4", name: "shop" }] })).ok).toBe(true);
+    expect(parseConfig(JSON.stringify({ databases: [{ engine: "oracle", name: "shop" }] })).ok).toBe(false);
+  });
+
   it.each([
     ["unknown keys", { command: "rm -rf /" }],
     ["non-local domain", { web: { domain: "evil.com" } }],
