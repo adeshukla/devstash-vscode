@@ -122,4 +122,5 @@
 | 0.0.1 | 2026-11-28 | Marketplace (stable) | First public release, uploaded by hand |
 | 0.0.2 | 2026-11-28 | Marketplace (stable) | QR code for Preview from anywhere |
 | 0.0.3 | 2026-12-01 | Marketplace (stable) | One-click Preview from anywhere, no sign-in |
-| 0.0.4 | 2026-12-04 | not published yet | PHP, Caddy, Composer runtimes for PHP Server; single-file downloads by URL name; PHP Server hint (hidden until PHP Server is published). Ship with the Databases extension's MariaDB entries if they're ready |
+| 0.0.4 | 2026-12-04 | Marketplace (stable), uploaded 2026-12-05 | PHP, Caddy, Composer runtimes for PHP Server; single-file downloads by URL name; PHP Server hint (hidden until PHP Server is published). Uploaded from an older build that still listed the PHP NTS zips, which Smart App Control blocks |
+| 0.0.5 | 2026-12-05 | not published yet | Same code as main after 0.0.4: PHP 8.5.13 TS only, and the sha256 ready marker, so a PHP that 0.0.4 installed is downloaded again |

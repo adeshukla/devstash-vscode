@@ -2,9 +2,16 @@
 
 All notable changes to this extension are listed here. Versions with an odd minor number (0.1.x, 0.3.x) are pre-releases.
 
+## [0.0.5] - 2026-12-05
+### Fixed
+- PHP now runs when Windows 11 Smart App Control is on. Core downloads only the official thread-safe (TS) PHP 8.5.13 build, the one Smart App Control lets run. 0.0.4 listed the non-thread-safe 8.3, 8.4 and 8.5 builds, and Smart App Control blocks those.
+
+### Changed
+- A runtime is downloaded again when its pinned SHA-256 changes, even if the version number stays the same. A PHP that 0.0.4 installed is replaced with the TS build the next time Stackfizz PHP Server needs it, after asking.
+
 ## [0.0.4] - 2026-12-04
 ### Added
-- PHP, Caddy and Composer runtimes; single-file runtime downloads. Stackfizz PHP Server asks Core for PHP 8.5, Caddy and Composer (Windows x64), each checked against a pinned SHA-256 before use. PHP is the official thread-safe (TS) 8.5 build, the one Windows 11 Smart App Control lets run; 8.3 and 8.4 are left out because Smart App Control blocks them.
+- PHP, Caddy and Composer runtimes; single-file runtime downloads. Stackfizz PHP Server asks Core for PHP, Caddy and Composer (Windows x64), each checked against a pinned SHA-256 before use.
 - A one-time hint to install Stackfizz PHP Server when you open a PHP, Laravel or WordPress project. It appears once Stackfizz PHP Server is on the Marketplace.
 
 ### Fixed
@@ -12,7 +19,6 @@ All notable changes to this extension are listed here. Versions with an odd mino
 
 ### Changed
 - Single-file runtimes are kept under their download name. cloudflared is downloaded once more the first time you use Preview from anywhere after updating.
-- A runtime is downloaded again when its pinned SHA-256 changes, even if the version number stays the same.
 
 ## [0.0.3] - 2026-12-01
 ### Changed
