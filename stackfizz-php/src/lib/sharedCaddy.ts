@@ -150,7 +150,7 @@ export class SharedCaddy {
     );
   }
 
-  /** Routes whose window is gone (crash, kill) point at dead php-cgi ports: remove them. */
+  /** Routes whose window is gone (crash, kill) point at dead PHP ports: remove them. */
   private async pruneDeadOwners(lock: Lock): Promise<void> {
     const routes = (await this.admin<Array<{ "@id"?: string }>>(lock, "GET", `/config/apps/http/servers/${SERVER}/routes`)) ?? [];
     for (const r of routes) {

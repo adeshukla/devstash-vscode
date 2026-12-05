@@ -23,7 +23,7 @@ Stackfizz (Core), API v1. Optional: Stackfizz Databases (hint only in v0.1).
 | 3 | **Several sites at once** | One port, routed by domain. Per-site PHP version. One shared Caddy for all VS Code windows, changed live through its admin API (no restarts). Stopping one site never stops another; Caddy exits with the last site |
 | 4 | **Live reload** | `.css` hot-swaps without reload; `.php .js .html .twig .blade.php` reload; batch saves (git pull) debounced into one reload; `vendor/`, `node_modules/`, `.git` ignored |
 | 5 | **No stale pages** | `Cache-Control: no-store`; OPcache on with `validate_timestamps=1`, `revalidate_freq=0`; **Clear cache** restarts that site's PHP |
-| 6 | **php.ini with dev defaults** | `display_errors` on; mysqli, pdo_mysql, mbstring, intl, gd, curl, zip, openssl, fileinfo, exif enabled; the four limits above from the form |
+| 6 | **php.ini with dev defaults** | `display_errors` on; mysqli, pdo_mysql, mbstring, intl, curl, zip, openssl, fileinfo, exif enabled (gd left out since 2026-12-05: Smart App Control blocks it); the four limits above from the form |
 | 7 | **Terminal integration** | New terminals in the workspace get the project's `php` and `composer` first on PATH (`environmentVariableCollection`), so `php artisan` matches the site |
 | 8 | **Composer** | Downloaded and verified by Core's runtime manager. Composer scripts never run without asking |
 | 9 | **Errors and logs** | PHP error log and Caddy access log in Core's Logs; a fatal error shows a readable page with **Open log** |

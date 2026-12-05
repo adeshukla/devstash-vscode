@@ -3,14 +3,14 @@
 ## Shape
 ```
 Browser ──http://app.localhost:8080──▶ Caddy (shared, one per user, 127.0.0.1)
-                                         ├─ route host=app.localhost  → php_fastcgi → php-cgi pool (PHP 8.4)
-                                         ├─ route host=shop.localhost → php_fastcgi → php-cgi pool (PHP 8.3)
+                                         ├─ route host=app.localhost  → reverse_proxy → php.exe -S pool (PHP 8.5)
+                                         ├─ route host=shop.localhost → reverse_proxy → php.exe -S pool (PHP 8.5)
                                          └─ catch-all → 421
 VS Code window A ──admin API (loopback/pipe)──▶ adds/removes its routes
 VS Code window B ──────────────┘          lock file in globalStorage: who started Caddy, admin address
 ```
 - **Caddy config is JSON**, built by a pure function and pushed with the admin API (`POST /config/...`, `DELETE /id/<site>`), so adding or removing a site never restarts Caddy. No Caddyfile text is generated (removes the injection class; `src/lib/caddyfile.ts` from the scaffold is replaced).
-- **php-cgi on Windows serves one request per process** (no `PHP_FCGI_CHILDREN` on Windows), so a pool is N processes on N loopback ports, listed as upstreams in `php_fastcgi`. Each exits after `PHP_FCGI_MAX_REQUESTS` and is respawned. Pool size and limit come from spike a.
+- **PHP runs as its built-in web server, `php.exe -S 127.0.0.1:<port> router.php`** (decided 2026-12-05). With Windows Smart App Control on, the official TS `php.exe` and its extensions run (Microsoft's cloud knows these exact files from XAMPP), while `php-cgi.exe` (TS or NTS) and NTS `php.exe` are blocked. One process serves one request at a time, so a pool is N processes on N loopback ports, listed as Caddy `reverse_proxy` upstreams. Caddy serves existing non-PHP files itself; everything else goes to PHP with the original URL, and `router.php` (`ROUTER_PHP` in `inject.ts`) applies the same rules `php_fastcgi` did: `try_files {path} {path}/index.php index.php`, split at `.php`. Any `.php` or `:` in a path never goes to a static file handler (Windows opens `index.php` for `index.php.` and `index.php::$DATA`).
 - **Service registration:** one `ServiceProvider` per workspace folder (`web-server.php` for a single folder), so Core's Start/Stop All, Doctor and Logs work unchanged.
 
 ## File layout
@@ -25,7 +25,7 @@ src/
     hostCheck.ts      our-domain check (reuses Core's isAllowedHost rules)
     reload.ts         file change → css | reload | ignore (vendor/, node_modules/, .git)
     settings.ts       form values ↔ .stackfizz.json validation
-    pool.ts           php-cgi pool (spawn, respawn, stop), process API injected for tests
+    pool.ts           php.exe -S pool (spawn, respawn, stop), process API injected for tests
     caddyLock.ts      shared-Caddy lock file + admin client
 ```
 
@@ -36,7 +36,7 @@ Not exposed by the API today: PID tracking for more than one PID per service, th
 ## Runtimes (through Core's manifest)
 | Runtime | License | Source |
 | --- | --- | --- |
-| PHP 8.x NTS x64 (VS17) | PHP License 3.01 | windows.php.net |
+| PHP 8.5.13 TS x64 (VS17), same files as XAMPP | PHP License 3.01 | windows.php.net |
 | Caddy 2.x windows_amd64 | Apache-2.0 | github.com/caddyserver/caddy releases |
 | Composer 2.x (phar) | MIT | getcomposer.org |
 
@@ -51,7 +51,7 @@ Not exposed by the API today: PID tracking for more than one PID per service, th
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `devstack.web.defaultPhp` | `8.4` | PHP version when `.stackfizz.json` sets none |
+| `devstack.web.defaultPhp` | `8.5` | PHP version when `.stackfizz.json` sets none |
 | `devstack.web.port` | `8080` | Preferred port; the next free one is used if taken |
 
 ## Performance budgets (measured numbers go in the last column)

@@ -7,7 +7,7 @@ import type { DevStackApi, DoctorFinding, Event, ServiceProvider, ServiceStatus 
 import { Emitter } from "../../../stackfizz/src/lib/emitter";
 import { parseNetstatPid } from "../../../stackfizz/src/lib/portOwner";
 import { resolveInside } from "../../../stackfizz/src/lib/safePath";
-import { INJECT_PHP } from "../lib/inject";
+import { INJECT_PHP, ROUTER_PHP } from "../lib/inject";
 import { DEFAULT_LIMITS, phpIni, siteArgs, validateLimits, type Limits } from "../lib/phpIni";
 import { PhpPool } from "../lib/pool";
 import { ReloadServer } from "../lib/reloadServer";
@@ -29,7 +29,7 @@ export interface SiteHost {
   onRuntime(site: PhpSite, php: { dir: string; iniDir: string; binDir?: string } | undefined): void;
   /** Editor link that opens this site's log (fatal-error bar). */
   logUrl(site: PhpSite): string;
-  /** Remembers php-cgi PIDs so a crashed window's processes can be found later. */
+  /** Remembers PHP PIDs so a crashed window's processes can be found later. */
   trackPids(site: PhpSite, pids: number[]): void;
 }
 
@@ -160,6 +160,9 @@ export class PhpSite implements ServiceProvider {
       const wanted = config?.php ?? defaultPhp(this.folder);
       const version = resolvePhp(wanted);
       if (!version) return this.set({ state: "error", message: t("PHP {0} isn't available. Choose one of: {1}.", wanted, Object.keys(PHP_VERSIONS).join(", ")) });
+      if (wanted !== version && wanted !== shortPhp(version)) {
+        this.log(t("This project asks for PHP {0}. Stackfizz PHP Server runs PHP {1}, the latest with all security fixes. Older code may need small updates.", wanted, version));
+      }
       if (!(await hasVcRuntime())) return this.set({ state: "error", message: vcRuntimeFinding().detail });
 
       const [phpDir, caddyDir] = await Promise.all([core.runtimes.ensure({ name: "php", version }), core.runtimes.ensure({ name: "caddy", version: CADDY_VERSION })]);
@@ -183,8 +186,10 @@ export class PhpSite implements ServiceProvider {
       const logs = join(this.host.storage, "logs");
       const opcache = join(this.host.storage, "opcache", version);
       await Promise.all([iniDir, tmp, injectDir, logs, opcache].map((d) => mkdir(d, { recursive: true })));
-      await writeFile(join(iniDir, "php.ini"), phpIni({ extDir: join(phpDir, "ext"), tmpDir: tmp, opcacheDir: opcache }));
+      const opcacheBuiltIn = !(await exists(join(phpDir, "ext", "php_opcache.dll")));
+      await writeFile(join(iniDir, "php.ini"), phpIni({ extDir: join(phpDir, "ext"), tmpDir: tmp, opcacheDir: opcache, opcacheBuiltIn }));
       await writeFile(join(injectDir, "inject.php"), INJECT_PHP);
+      await writeFile(join(injectDir, "router.php"), ROUTER_PHP);
 
       const siteId = defaults.domain.replace(/\.(localhost|test)$/, "").replaceAll(".", "-");
       const errorLog = join(logs, `${siteId}.log`);
@@ -194,17 +199,24 @@ export class PhpSite implements ServiceProvider {
       const reloadPort = await reload.start();
       cleanups.push(() => reload.stop());
 
-      // On Windows a php-cgi whose port is already taken keeps running without it and prints nothing, while the
-      // port answers from the other process. If another window takes a port between findFree and bind (both
-      // starting at once), this site would reach that window's PHP. So: check the listener is ours, else new ports.
+      // If another window takes a port between findFree and bind (both starting at once), this site would reach
+      // that window's PHP. So: check the listener is ours, else new ports.
       let phpPorts: number[] = [];
       let pool: PhpPool | undefined;
       for (let attempt = 0; attempt < 3 && !pool; attempt++) {
         const ports: number[] = [];
         for (let i = 0; i < POOL_SIZE; i++) ports.push(await core.ports.findFree((ports.at(-1) ?? phpPorts.at(-1) ?? 9099) + 1));
         const candidate: PhpPool = new PhpPool({
-          phpCgi: join(phpDir, "php-cgi.exe"),
-          args: ["-c", join(iniDir, "php.ini"), ...siteArgs(limits, errorLog, [realFolder, tmp, injectDir]), "-d", `auto_prepend_file="${join(injectDir, "inject.php")}"`],
+          php: join(phpDir, "php.exe"),
+          args: [
+            "-c", join(iniDir, "php.ini"),
+            ...siteArgs(limits, errorLog, [realFolder, tmp, injectDir]),
+            "-d", `auto_prepend_file="${join(injectDir, "inject.php")}"`,
+            // The built-in server counts as CLI for OPcache; php.ini keeps it off for the terminal.
+            "-d", "opcache.enable_cli=1",
+            "-t", realRoot,
+          ],
+          router: join(injectDir, "router.php"),
           ports,
           env: phpEnv(phpDir, tmp, this.host.logUrl(this)),
           log: (line) => this.log(line),
@@ -215,7 +227,8 @@ export class PhpSite implements ServiceProvider {
         });
         candidate.start();
         phpPorts = ports;
-        const up = await Promise.all(ports.map((p) => waitForPort(p, 5000)));
+        // 15 s: with Smart App Control on, Windows checks PHP's files online the first time (2–5 s measured).
+        const up = await Promise.all(ports.map((p) => waitForPort(p, 15000)));
         if (!up.every(Boolean)) {
           await candidate.stop();
           return this.set({ state: "error", message: startFailedMessage(candidate.error) });
@@ -259,7 +272,7 @@ export class PhpSite implements ServiceProvider {
       if (error instanceof SiteConflictError) {
         return this.set({ state: "error", message: t("{0} is already running in another VS Code window. Choose a different domain in Site Settings.", error.domain) });
       }
-      // Windows refusing to run php-cgi.exe (Smart App Control, antivirus): Node throws "spawn UNKNOWN".
+      // Windows refusing to run php.exe (Smart App Control, antivirus): Node throws "spawn UNKNOWN".
       const code = (error as NodeJS.ErrnoException).code;
       if (code === "UNKNOWN" || code === "EPERM" || code === "EACCES") return this.set({ state: "error", message: blockedMessage() });
       const message = (error as Error).message;
@@ -401,13 +414,13 @@ function vcRuntimeFinding(): DoctorFinding {
   };
 }
 
-/** PHP's own error when it printed one; when Windows blocks php-cgi.exe it prints nothing. */
+/** PHP's own error when it printed one; when Windows blocks php.exe it prints nothing. */
 function startFailedMessage(phpError: string | undefined): string {
   return phpError ? t("PHP couldn't start: {0}", phpError) : blockedMessage();
 }
 
 function blockedMessage(): string {
-  return t("PHP couldn't start. Windows Smart App Control or antivirus software may be blocking php-cgi.exe. Run Doctor for details.");
+  return t("PHP couldn't start. Windows Smart App Control or antivirus software may be blocking php.exe. Run Doctor for details.");
 }
 
 function blockedFinding(): DoctorFinding {
@@ -415,7 +428,7 @@ function blockedFinding(): DoctorFinding {
     id: "php.blocked",
     severity: "error",
     title: t("Windows blocked PHP"),
-    detail: t("Smart App Control (Windows 11) blocks programs without a code signature, and the official PHP builds for Windows aren't signed. Check Windows Security > App & browser control > Smart App Control, or your antivirus quarantine. Stackfizz can't allow single files for you."),
+    detail: t("Smart App Control (Windows 11) only runs programs Windows recognises. Stackfizz uses the PHP 8.5 build Windows knows, so this is rare: check your antivirus quarantine first. If Smart App Control still blocks PHP, turn it off in Windows Security > App & browser control > Smart App Control. Your antivirus keeps protecting you either way."),
     fix: { label: t("Open Windows Security"), commandId: "devstack.web.openLink", args: ["windowsSecurity"] },
   };
 }

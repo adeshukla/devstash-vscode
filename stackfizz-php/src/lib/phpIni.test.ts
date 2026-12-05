@@ -1,15 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_LIMITS, EXTENSIONS, phpIni, siteArgs, validateLimits } from "./phpIni";
 
-const paths = { extDir: "C:\\rt\\php\\8.4.28\\ext", tmpDir: "C:\\Users\\me\\AppData\\sf tmp", opcacheDir: "C:\\Users\\me\\AppData\\sf opcache" };
+const paths = { extDir: "C:\\rt\\php\\8.4.28\\ext", tmpDir: "C:\\Users\\me\\AppData\\sf tmp", opcacheDir: "C:\\Users\\me\\AppData\\sf opcache", opcacheBuiltIn: false };
 const ini = phpIni(paths);
 
 describe("phpIni", () => {
+  it("loads the OPcache DLL only when PHP doesn't have it built in (8.5+ warns on every run otherwise)", () => {
+    expect(ini).toContain("zend_extension = opcache\r\n");
+    expect(phpIni({ ...paths, opcacheBuiltIn: true })).not.toContain("zend_extension");
+  });
   it("enables every extension CMS sites and Laravel need", () => {
-    for (const e of ["mysqli", "pdo_mysql", "mbstring", "intl", "gd", "curl", "zip", "openssl", "fileinfo", "exif"]) {
+    for (const e of ["mysqli", "pdo_mysql", "mbstring", "intl", "curl", "zip", "openssl", "fileinfo", "exif"]) {
       expect(EXTENSIONS).toContain(e);
       expect(ini).toContain(`extension = ${e}\r\n`);
     }
+  });
+  it("leaves out gd: Smart App Control blocks php_gd.dll and PHP would warn on every run", () => {
+    expect(EXTENSIONS).not.toContain("gd");
+    expect(ini).not.toContain("extension = gd");
   });
   it("never serves stale code (OPcache checks every request)", () => {
     expect(ini).toContain("opcache.enable = 1");

@@ -39,12 +39,12 @@
   "The Microsoft Visual C++ runtime is missing": "Microsoft Visual C++ रनटाइम नहीं मिला",
   "PHP for Windows needs the Visual C++ 2015–2022 Redistributable (x64). Install it from Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe), then start the site again.": "Windows पर PHP को Visual C++ 2015–2022 Redistributable (x64) चाहिए। इसे Microsoft से इंस्टॉल करें (aka.ms/vs/17/release/vc_redist.x64.exe), फिर साइट दोबारा शुरू करें।",
   "Download from Microsoft": "Microsoft से डाउनलोड करें",
-  "PHP couldn't start. Windows Smart App Control or antivirus software may be blocking php-cgi.exe. Run Doctor for details.": "PHP शुरू नहीं हो सका। हो सकता है Windows का Smart App Control या एंटीवायरस php-cgi.exe को रोक रहा हो। जानकारी के लिए Doctor चलाएँ।",
+  "PHP couldn't start. Windows Smart App Control or antivirus software may be blocking php.exe. Run Doctor for details.": "PHP शुरू नहीं हो सका। हो सकता है Windows का Smart App Control या एंटीवायरस php.exe को रोक रहा हो। जानकारी के लिए Doctor चलाएँ।",
   "PHP couldn't start: {0}": "PHP शुरू नहीं हो सका: {0}",
   "PHP ports {0} were taken by another program; trying other ports.": "PHP पोर्ट {0} किसी दूसरे प्रोग्राम ने ले लिए; दूसरे पोर्ट आज़माए जा रहे हैं।",
   "Other programs kept taking the ports PHP needs. Start the site again.": "दूसरे प्रोग्राम PHP के ज़रूरी पोर्ट लेते रहे। साइट फिर से शुरू करें।",
   "Windows blocked PHP": "Windows ने PHP को रोक दिया",
-  "Smart App Control (Windows 11) blocks programs without a code signature, and the official PHP builds for Windows aren't signed. Check Windows Security > App & browser control > Smart App Control, or your antivirus quarantine. Stackfizz can't allow single files for you.": "Smart App Control (Windows 11) बिना कोड सिग्नेचर वाले प्रोग्राम रोकता है, और Windows के लिए PHP के आधिकारिक बिल्ड साइन नहीं होते। Windows सुरक्षा > ऐप और ब्राउज़र नियंत्रण > Smart App Control, या अपने एंटीवायरस का क्वारंटीन देखें। Stackfizz आपके लिए अलग-अलग फ़ाइलों को अनुमति नहीं दे सकता।",
+  "Smart App Control (Windows 11) only runs programs Windows recognises. Stackfizz uses the PHP 8.5 build Windows knows, so this is rare: check your antivirus quarantine first. If Smart App Control still blocks PHP, turn it off in Windows Security > App & browser control > Smart App Control. Your antivirus keeps protecting you either way.": "Smart App Control (Windows 11) सिर्फ़ वे प्रोग्राम चलाता है जिन्हें Windows पहचानता है। Stackfizz PHP 8.5 का वही वर्ज़न इस्तेमाल करता है जिसे Windows पहचानता है, इसलिए ऐसा कम ही होता है: पहले अपने एंटीवायरस का क्वारंटीन देखें। अगर Smart App Control फिर भी PHP को ब्लॉक करे, तो Windows Security > App & browser control > Smart App Control में इसे बंद करें। दोनों ही हालात में आपका एंटीवायरस आपको सुरक्षित रखता है।",
   "Open Windows Security": "Windows सुरक्षा खोलें",
   "Site Settings: {0}": "साइट सेटिंग: {0}",
   "Leave a field empty to use the default shown in it. Saved to {0} (share it with your team) and this workspace's settings.": "डिफ़ॉल्ट इस्तेमाल करने के लिए फ़ील्ड खाली छोड़ें। {0} में सेव होता है (इसे अपनी टीम के साथ साझा करें) और इस वर्कस्पेस की सेटिंग में।",
@@ -82,5 +82,6 @@
   "Stop": "रोकें",
   "Clear cache": "कैश साफ़ करें",
   "Settings": "सेटिंग",
-  "Open {0} in the browser": "{0} को ब्राउज़र में खोलें"
+  "Open {0} in the browser": "{0} को ब्राउज़र में खोलें",
+  "This project asks for PHP {0}. Stackfizz PHP Server runs PHP {1}, the latest with all security fixes. Older code may need small updates.": "यह प्रोजेक्ट PHP {0} माँगता है। Stackfizz PHP Server PHP {1} चलाता है, जो सभी सुरक्षा सुधारों वाला नवीनतम वर्ज़न है। पुराने कोड में छोटे बदलाव करने पड़ सकते हैं।"
 }

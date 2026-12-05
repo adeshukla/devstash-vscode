@@ -39,12 +39,12 @@
   "The Microsoft Visual C++ runtime is missing": "缺少 Microsoft Visual C++ 运行库",
   "PHP for Windows needs the Visual C++ 2015–2022 Redistributable (x64). Install it from Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe), then start the site again.": "Windows 版 PHP 需要 Visual C++ 2015–2022 Redistributable (x64)。请从 Microsoft 安装 (aka.ms/vs/17/release/vc_redist.x64.exe)，然后重新启动站点。",
   "Download from Microsoft": "从 Microsoft 下载",
-  "PHP couldn't start. Windows Smart App Control or antivirus software may be blocking php-cgi.exe. Run Doctor for details.": "PHP 无法启动。可能是 Windows 智能应用控制或杀毒软件拦截了 php-cgi.exe。请运行诊断查看详情。",
+  "PHP couldn't start. Windows Smart App Control or antivirus software may be blocking php.exe. Run Doctor for details.": "PHP 无法启动。可能是 Windows 智能应用控制或杀毒软件拦截了 php.exe。请运行诊断查看详情。",
   "PHP couldn't start: {0}": "PHP 无法启动：{0}",
   "PHP ports {0} were taken by another program; trying other ports.": "PHP 端口 {0} 已被其他程序占用；正在尝试其他端口。",
   "Other programs kept taking the ports PHP needs. Start the site again.": "其他程序一直占用 PHP 需要的端口。请重新启动站点。",
   "Windows blocked PHP": "Windows 拦截了 PHP",
-  "Smart App Control (Windows 11) blocks programs without a code signature, and the official PHP builds for Windows aren't signed. Check Windows Security > App & browser control > Smart App Control, or your antivirus quarantine. Stackfizz can't allow single files for you.": "智能应用控制 (Windows 11) 会拦截没有代码签名的程序，而官方 Windows 版 PHP 没有签名。请检查 Windows 安全中心 > 应用和浏览器控制 > 智能应用控制，或杀毒软件的隔离区。Stackfizz 无法替你放行单个文件。",
+  "Smart App Control (Windows 11) only runs programs Windows recognises. Stackfizz uses the PHP 8.5 build Windows knows, so this is rare: check your antivirus quarantine first. If Smart App Control still blocks PHP, turn it off in Windows Security > App & browser control > Smart App Control. Your antivirus keeps protecting you either way.": "智能应用控制 (Windows 11) 只运行 Windows 认识的程序。Stackfizz 使用 Windows 认识的 PHP 8.5 版本，所以这种情况很少见：请先检查杀毒软件的隔离区。如果智能应用控制仍然阻止 PHP，请在 Windows 安全中心 > 应用和浏览器控制 > 智能应用控制 中将其关闭。两种情况下杀毒软件都会继续保护你。",
   "Open Windows Security": "打开 Windows 安全中心",
   "Site Settings: {0}": "站点设置: {0}",
   "Leave a field empty to use the default shown in it. Saved to {0} (share it with your team) and this workspace's settings.": "留空则使用框中显示的默认值。保存到 {0} (可与团队共享) 和此工作区的设置。",
@@ -82,5 +82,6 @@
   "Stop": "停止",
   "Clear cache": "清除缓存",
   "Settings": "设置",
-  "Open {0} in the browser": "在浏览器中打开 {0}"
+  "Open {0} in the browser": "在浏览器中打开 {0}",
+  "This project asks for PHP {0}. Stackfizz PHP Server runs PHP {1}, the latest with all security fixes. Older code may need small updates.": "此项目要求 PHP {0}。Stackfizz PHP Server 运行 PHP {1}，这是包含全部安全修复的最新版本。旧代码可能需要少量修改。"
 }

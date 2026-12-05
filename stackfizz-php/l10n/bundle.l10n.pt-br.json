@@ -39,12 +39,12 @@
   "The Microsoft Visual C++ runtime is missing": "O runtime do Microsoft Visual C++ não está instalado",
   "PHP for Windows needs the Visual C++ 2015–2022 Redistributable (x64). Install it from Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe), then start the site again.": "O PHP para Windows precisa do Visual C++ 2015–2022 Redistributable (x64). Instale-o pela Microsoft (aka.ms/vs/17/release/vc_redist.x64.exe) e inicie o site de novo.",
   "Download from Microsoft": "Baixar da Microsoft",
-  "PHP couldn't start. Windows Smart App Control or antivirus software may be blocking php-cgi.exe. Run Doctor for details.": "O PHP não conseguiu iniciar. O Controle Inteligente de Aplicativos do Windows ou um antivírus pode estar bloqueando o php-cgi.exe. Execute o diagnóstico para ver detalhes.",
+  "PHP couldn't start. Windows Smart App Control or antivirus software may be blocking php.exe. Run Doctor for details.": "O PHP não conseguiu iniciar. O Controle Inteligente de Aplicativos do Windows ou um antivírus pode estar bloqueando o php.exe. Execute o diagnóstico para ver detalhes.",
   "PHP couldn't start: {0}": "O PHP não conseguiu iniciar: {0}",
   "PHP ports {0} were taken by another program; trying other ports.": "As portas do PHP {0} foram ocupadas por outro programa; tentando outras portas.",
   "Other programs kept taking the ports PHP needs. Start the site again.": "Outros programas continuaram ocupando as portas de que o PHP precisa. Inicie o site novamente.",
   "Windows blocked PHP": "O Windows bloqueou o PHP",
-  "Smart App Control (Windows 11) blocks programs without a code signature, and the official PHP builds for Windows aren't signed. Check Windows Security > App & browser control > Smart App Control, or your antivirus quarantine. Stackfizz can't allow single files for you.": "O Controle Inteligente de Aplicativos (Windows 11) bloqueia programas sem assinatura de código, e as versões oficiais do PHP para Windows não são assinadas. Verifique Segurança do Windows > Controle de aplicativos e do navegador > Controle Inteligente de Aplicativos, ou a quarentena do seu antivírus. O Stackfizz não pode liberar arquivos individuais por você.",
+  "Smart App Control (Windows 11) only runs programs Windows recognises. Stackfizz uses the PHP 8.5 build Windows knows, so this is rare: check your antivirus quarantine first. If Smart App Control still blocks PHP, turn it off in Windows Security > App & browser control > Smart App Control. Your antivirus keeps protecting you either way.": "O Controle Inteligente de Aplicativos (Windows 11) só executa programas que o Windows reconhece. O Stackfizz usa a versão do PHP 8.5 que o Windows conhece, então isso é raro: verifique primeiro a quarentena do seu antivírus. Se o recurso ainda bloquear o PHP, desligue-o em Segurança do Windows > Controle de aplicativos e do navegador > Controle Inteligente de Aplicativos. Seu antivírus continua protegendo você nos dois casos.",
   "Open Windows Security": "Abrir Segurança do Windows",
   "Site Settings: {0}": "Configurações do site: {0}",
   "Leave a field empty to use the default shown in it. Saved to {0} (share it with your team) and this workspace's settings.": "Deixe um campo vazio para usar o padrão mostrado nele. Salvo em {0} (compartilhe com sua equipe) e nas configurações deste workspace.",
@@ -82,5 +82,6 @@
   "Stop": "Parar",
   "Clear cache": "Limpar cache",
   "Settings": "Configurações",
-  "Open {0} in the browser": "Abrir {0} no navegador"
+  "Open {0} in the browser": "Abrir {0} no navegador",
+  "This project asks for PHP {0}. Stackfizz PHP Server runs PHP {1}, the latest with all security fixes. Older code may need small updates.": "Este projeto pede o PHP {0}. O Stackfizz PHP Server usa o PHP {1}, a versão mais recente com todas as correções de segurança. Códigos antigos podem precisar de pequenos ajustes."
 }

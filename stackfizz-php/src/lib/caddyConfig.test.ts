@@ -57,8 +57,20 @@ describe("siteRoute", () => {
   });
 
   it("blocks hidden files before anything else is tried (P5)", () => {
-    expect(route.indexOf('"pattern":"/\\\\."')).toBeLessThan(route.indexOf('"handler":"rewrite"'));
+    expect(route.indexOf('"pattern":"/\\\\."')).toBeLessThan(route.indexOf('"handler":"file_server"'));
     expect(route).toContain('"not":[{"path":["/.well-known/*"]}]');
+  });
+
+  it("never serves PHP files as static files, also via Windows aliases (index.php., index.php::$DATA)", () => {
+    const routes = (JSON.parse(route) as { handle: [{ routes: Array<{ match?: Array<Record<string, unknown>>; handle: Array<{ handler: string }> }> }] }).handle[0].routes;
+    const statics = routes.find((r) => r.handle[0]?.handler === "file_server");
+    expect(statics?.match?.[0]?.not).toEqual([{ path: ["*/"] }, { path_regexp: { pattern: "(?i)\\.php|:" } }]);
+    const re = new RegExp("\\.php|:", "i");
+    for (const p of ["/index.php", "/INDEX.PHP", "/index.php.", "/index.php::$DATA", "/a.PhP/x"]) expect(re.test(p)).toBe(true);
+    // PHP gets everything else, with the original URL (no rewrite, no FastCGI).
+    expect(routes.at(-1)?.handle[0]?.handler).toBe("reverse_proxy");
+    expect(route).not.toContain('"handler":"rewrite"');
+    expect(route).not.toContain("fastcgi");
   });
 
   it.each<[string, Partial<Site>]>([

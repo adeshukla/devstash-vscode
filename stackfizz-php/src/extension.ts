@@ -189,7 +189,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   );
   view.refresh();
 
-  // Leftovers from a crashed window: php-cgi processes and Caddy routes. Off the activation path.
+  // Leftovers from a crashed window: PHP processes and Caddy routes. Off the activation path.
   setTimeout(() => {
     void cleanUpOrphans(join(storage, "pids"), api);
     void new SharedCaddy({ dir: join(storage, "caddy"), caddyExe: "", findFreePort: async (p) => p, log: (l) => api.log("php", l) }).cleanUp().catch(() => undefined);
@@ -216,8 +216,8 @@ async function suggestDatabases(context: vscode.ExtensionContext, site: PhpSite)
 }
 
 /**
- * php-cgi processes recorded by windows that are gone (crash, kill). Only processes that are still
- * alive *and* still named php-cgi.exe are offered, and only stopped after the user says so (as Core does).
+ * PHP processes recorded by windows that are gone (crash, kill). Only processes that are still
+ * alive *and* still named php.exe are offered, and only stopped after the user says so (as Core does).
  */
 async function cleanUpOrphans(dir: string, core: DevStackApi): Promise<void> {
   const orphans: number[] = [];
@@ -229,7 +229,7 @@ async function cleanUpOrphans(dir: string, core: DevStackApi): Promise<void> {
     try {
       for (const pids of Object.values(JSON.parse(text) as Record<string, unknown>)) {
         if (!Array.isArray(pids)) continue;
-        for (const pid of pids) if (Number.isInteger(pid) && isAlive(pid) && (await processName(pid))?.toLowerCase() === "php-cgi.exe") orphans.push(pid);
+        for (const pid of pids) if (Number.isInteger(pid) && isAlive(pid) && (await processName(pid))?.toLowerCase() === "php.exe") orphans.push(pid);
       }
     } catch {
       // Malformed file: nothing to clean.

@@ -1,5 +1,5 @@
 {
-  "description": "Jedes PHP-Projekt mit einem Klick unter http://<ordner>.localhost starten. Kein XAMPP, WAMP oder eigenes Apache nötig: PHP, Webserver und Composer werden einmal geladen, geprüft und laufen im Editor. Live-Reload beim Speichern, eine PHP-Version pro Projekt, mehrere Websites gleichzeitig. Vorerst für Windows. Kostenlos, keine Telemetrie.",
+  "description": "Jedes PHP-Projekt mit einem Klick unter http://<ordner>.localhost starten. Kein XAMPP, WAMP oder eigenes Apache nötig: PHP, Webserver und Composer werden einmal geladen, geprüft und laufen im Editor. Live-Reload beim Speichern, PHP 8.5 mit den neuesten Sicherheitskorrekturen, mehrere Websites gleichzeitig. Vorerst für Windows. Kostenlos, keine Telemetrie.",
   "category": "Stackfizz",
   "command.start": "PHP-Website starten",
   "command.stop": "PHP-Website stoppen",

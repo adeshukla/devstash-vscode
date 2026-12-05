@@ -1,5 +1,5 @@
 {
-  "description": "Execute qualquer projeto PHP com um clique em http://<pasta>.localhost. Sem XAMPP, WAMP ou instalar o Apache à parte: PHP, o servidor web e o Composer são baixados uma vez, verificados, e rodam dentro do editor. Recarga ao vivo ao salvar, uma versão do PHP por projeto, vários sites ao mesmo tempo. Por enquanto no Windows. Grátis, sem telemetria.",
+  "description": "Execute qualquer projeto PHP com um clique em http://<pasta>.localhost. Sem XAMPP, WAMP ou instalar o Apache à parte: PHP, o servidor web e o Composer são baixados uma vez, verificados, e rodam dentro do editor. Recarga ao vivo ao salvar, PHP 8.5 com as correções de segurança mais recentes, vários sites ao mesmo tempo. Por enquanto no Windows. Grátis, sem telemetria.",
   "category": "Stackfizz",
   "command.start": "Iniciar site PHP",
   "command.stop": "Parar site PHP",

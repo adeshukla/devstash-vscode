@@ -10,7 +10,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { URL } from "node:url";
 
-const WANTED = [["php", "8.4.28"], ["caddy", "2.11.9"], ["composer", "2.11.3"]];
+const WANTED = [["php", "8.5.13"], ["caddy", "2.11.9"], ["composer", "2.11.3"]];
 const out = resolve(process.argv[2] ?? "");
 if (!process.argv[2]) throw new Error("Usage: node scripts/fetch-test-runtimes.mjs <out>");
 const manifest = JSON.parse(readFileSync(new URL("../../stackfizz/runtimes/manifest.json", import.meta.url), "utf8"));

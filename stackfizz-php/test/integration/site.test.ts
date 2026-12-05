@@ -1,6 +1,6 @@
 /// <reference types="mocha" />
 // End to end: a real PHP + Caddy site in VS Code (Windows x64 only).
-// PHP and Caddy are copied from STACKFIZZ_TEST_RUNTIMES (<dir>/php/8.4.28, <dir>/caddy/2.11.9) into the
+// PHP and Caddy are copied from STACKFIZZ_TEST_RUNTIMES (<dir>/php/8.5.13, <dir>/caddy/2.11.9) into the
 // test profile, so no download or consent prompt runs. Without it the suite is skipped.
 import * as assert from "node:assert/strict";
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -11,7 +11,7 @@ import { join } from "node:path";
 import * as vscode from "vscode";
 import WebSocket from "ws";
 
-const RUNTIMES = [["php", "8.4.28"], ["caddy", "2.11.9"], ["composer", "2.11.3"]] as const;
+const RUNTIMES = [["php", "8.5.13"], ["caddy", "2.11.9"], ["composer", "2.11.3"]] as const;
 
 interface Status {
   state: string;
@@ -68,15 +68,16 @@ suite("PHP site end to end", function () {
 
     const page = await get(url, "/");
     assert.equal(page.status, 200);
-    assert.match(page.body, /PHP 8\.4\.28 says hello/);
+    assert.match(page.body, /PHP 8\.5\.13 says hello/);
     assert.match(page.body, /<script src="\/__stackfizz\/client\.js"><\/script>/, "live reload client injected");
+    assert.doesNotMatch(page.body, /Deprecated/, "deprecation notices go to the log, not the page");
     assert.equal(page.headers["cache-control"], "no-store");
     assert.equal(page.headers["x-powered-by"], undefined, "expose_php off");
   });
 
   test("puts composer.bat next to PHP for a project with composer.json", async () => {
     const ext = vscode.extensions.getExtension("devstash.stackfizz-php")!;
-    const shim = join(ext.extensionPath, ".vscode-test/user-data/User/globalStorage/devstash.stackfizz-php/bin/8.4.28/composer.bat");
+    const shim = join(ext.extensionPath, ".vscode-test/user-data/User/globalStorage/devstash.stackfizz-php/bin/8.5.13/composer.bat");
     for (let i = 0; i < 50 && !existsSync(shim); i++) await new Promise((r) => setTimeout(r, 100));
     assert.match(await readFile(shim, "utf8"), /php\.exe" ".*composer\.phar" %\*/);
   });
@@ -98,7 +99,7 @@ suite("PHP site end to end", function () {
     try {
       for (let i = 0; i < 150 && !(existsSync(out) && (await readFile(out, "utf8")).includes("END")); i++) await new Promise((r) => setTimeout(r, 200));
       const text = await readFile(out, "utf8");
-      assert.match(text, /PHP 8\.4\.28 \(cli\)/);
+      assert.match(text, /PHP 8\.5\.13 \(cli\)/);
       assert.match(text, /Composer version 2\.11\.3/);
     } finally {
       term.dispose();
@@ -119,7 +120,7 @@ suite("PHP site end to end", function () {
     assert.equal(second?.state, "running", second?.message);
     assert.match(second.url!, /^http:\/\/site2\.localhost:\d+\/?$/);
     assert.equal(new URL(second.url!).port, new URL(url).port, "one Caddy, one port");
-    assert.match((await get(second.url!, "/")).body, /second site on PHP 8\.4\.28/);
+    assert.match((await get(second.url!, "/")).body, /second site on PHP 8\.5\.13/);
     assert.match((await get(url, "/")).body, /says hello/);
 
     await vscode.commands.executeCommand("devstack.web.stop", SITE2);
@@ -132,6 +133,23 @@ suite("PHP site end to end", function () {
     assert.equal((await get(url, "/.stackfizz.json")).status, 404);
     assert.equal((await get(url, "/%2eprivate.txt")).status, 404);
     assert.equal((await get(url, "/", { Host: "evil.example" })).status, 421);
+  });
+
+  test("routes like a PHP host (pretty URLs, PATH_INFO, static files) and never serves PHP source", async () => {
+    for (const path of ["/blog/hello-world?x=1", "/wp-json/wp/v2/posts", "/index.php/foo/bar", "/INDEX.PHP"]) {
+      const r = await get(url, path);
+      assert.equal(r.status, 200, path);
+      assert.match(r.body, /says hello/, `${path} runs index.php`);
+    }
+    const css = await get(url, "/style.css");
+    assert.equal(css.status, 200);
+    assert.doesNotMatch(css.body, /__stackfizz/, "static files are sent as they are");
+    // Windows opens index.php for these names: they must never return the file as text.
+    for (const path of ["/index.php.", "/index.php%2e", "/index.php::$DATA", "/index.php%3a%3a$DATA", "/fatal.php%20", "/Index.Php%2e%2e"]) {
+      const r = await get(url, path);
+      assert.doesNotMatch(r.body, /<\?(php|=)/, `${path} leaked PHP source`);
+      assert.notEqual(r.status, 200, path);
+    }
   });
 
   test("saving a PHP file reloads the page within budget", async () => {

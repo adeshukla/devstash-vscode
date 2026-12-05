@@ -1,14 +1,17 @@
 import { spawn, type ChildProcess } from "node:child_process";
 
 /**
- * A pool of php-cgi processes for one site, each on its own 127.0.0.1 port (spike a: php-cgi on
- * Windows serves one request at a time). php-cgi exits after PHP_FCGI_MAX_REQUESTS (500); it is
- * started again at once, and Caddy retries another process meanwhile.
+ * A pool of PHP built-in web servers (php.exe -S) for one site, each on its own 127.0.0.1 port: one
+ * serves one request at a time. php.exe, not php-cgi.exe: with Windows Smart App Control on, the
+ * official TS php.exe is allowed (Microsoft knows the file) while php-cgi.exe is blocked. A process
+ * that exits is started again at once, and Caddy retries another one meanwhile.
  */
 export interface PoolOptions {
-  phpCgi: string;
-  /** Arguments before -b, e.g. ["-c", ini, "-d", ...]. */
+  php: string;
+  /** Arguments before -S, e.g. ["-c", ini, "-d", ..., "-t", root]. */
   args: readonly string[];
+  /** Router script, the last argument. */
+  router: string;
   ports: readonly number[];
   env: NodeJS.ProcessEnv;
   log(line: string): void;
@@ -17,7 +20,7 @@ export interface PoolOptions {
   spawn?: typeof spawn;
 }
 
-/** Processes that die within 2 s of starting, this many times in a row: PHP can't run (not recycling). */
+/** Processes that die within 2 s of starting, this many times in a row: PHP can't run. */
 const FAST_EXIT_MS = 2000;
 const MAX_FAST_EXITS = 5;
 
@@ -45,7 +48,7 @@ export class PhpPool {
     try {
       for (const port of this.options.ports) this.startOne(port);
     } catch (error) {
-      // Windows refused to run php-cgi.exe (Smart App Control: spawn throws UNKNOWN). Don't leave the others running.
+      // Windows refused to run php.exe (Smart App Control: spawn throws UNKNOWN). Don't leave the others running.
       void this.stop();
       throw error;
     }
@@ -67,11 +70,12 @@ export class PhpPool {
   }
 
   private startOne(port: number): void {
-    const { phpCgi, args, env, log } = this.options;
-    const child = (this.options.spawn ?? spawn)(phpCgi, [...args, "-b", `127.0.0.1:${port}`], {
+    const { php, args, router, env, log } = this.options;
+    // -q: no line per request on stderr; only PHP's own messages.
+    const child = (this.options.spawn ?? spawn)(php, [...args, "-q", "-S", `127.0.0.1:${port}`, router], {
       shell: false,
       windowsHide: true,
-      env: { ...env, PHP_FCGI_MAX_REQUESTS: "500" },
+      env,
       stdio: ["ignore", "ignore", "pipe"],
     });
     const startedAt = Date.now();
@@ -79,23 +83,24 @@ export class PhpPool {
     child.stderr?.setEncoding("utf8").on("data", (text: string) => {
       for (const line of text.split(/\r?\n/).filter(Boolean)) {
         log(line);
-        // "Fri Dec  4 00:15:56 2026 (55800): Fatal Error ..." -> "Fatal Error ..."
-        this.lastError = line.replace(/^\w{3} \w{3} +\d+ [\d:]+ \d{4} \(\d+\): /, "");
+        if (/Development Server \(.*\) started$/.test(line)) continue;
+        // "[Sat Dec  5 02:16:45 2026] Failed to listen on ..." -> "Failed to listen on ..."
+        this.lastError = line.replace(/^\[\w{3} \w{3} +\d+ [\d:]+ \d{4}\] /, "");
       }
     });
-    child.on("error", (error) => log(`php-cgi on port ${port}: ${error.message}`));
+    child.on("error", (error) => log(`PHP on port ${port}: ${error.message}`));
     child.on("exit", () => {
       if (this.stopped || this.procs.get(port) !== child) return;
       this.fastExits = Date.now() - startedAt < FAST_EXIT_MS ? this.fastExits + 1 : 0;
       if (this.fastExits >= MAX_FAST_EXITS) {
-        void this.stop().then(() => this.options.onFailed(this.lastError ?? "php-cgi exits right after starting"));
+        void this.stop().then(() => this.options.onFailed(this.lastError ?? "PHP exits right after starting"));
         return;
       }
       try {
         this.startOne(port);
       } catch (error) {
         // Blocked since the site started (e.g. Smart App Control turned on): give up instead of throwing in an event handler.
-        log(`php-cgi on port ${port}: ${(error as Error).message}`);
+        log(`PHP on port ${port}: ${(error as Error).message}`);
         void this.stop().then(() => this.options.onFailed(this.lastError ?? (error as Error).message));
       }
     });

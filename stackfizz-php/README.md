@@ -5,7 +5,7 @@
 > **Status: pre-release (0.1), Windows x64 only.** macOS and Linux are planned for 0.2.
 
 ## What you get
-- **A PHP version per project.** PHP 8.3, 8.4 (default) or 8.5, downloaded the first time a project needs it. The SHA-256 is checked, and you see the license before the download.
+- **PHP 8.5, kept current.** PHP 8.5.13, the latest release with the fixes for the AI-found PHP2Shell and PHPAfterShell bugs, downloads the first time a site starts. The SHA-256 is checked, and you see the license before the download. A project that asks for an older PHP runs on 8.5, and the log says so.
 - **Several sites at once.** Each project gets its own `*.localhost` address, and one shared web server (Caddy) serves them all, also across VS Code windows.
 - **Live reload.** Save a `.php`, `.twig`, `.js` or `.html` file and the page reloads. Save a `.css` file and the styles swap in without a reload.
 - **No stale pages.** Every response is sent with `Cache-Control: no-store`, and PHP rechecks changed files on every request.
@@ -32,7 +32,7 @@ Your choices are saved in `.stackfizz.json`, which you can commit so your team g
 - **Microsoft Visual C++ 2015–2022 Redistributable (x64)**. Most PCs already have it; Doctor links to Microsoft's download if yours doesn't.
 
 ## Known limits
-- **Smart App Control (Windows 11)** blocks the official PHP builds because they aren't code-signed. If it's on, PHP can't start, and Doctor explains how to check it. Stackfizz can't allow single files for you.
+- **Smart App Control (Windows 11)** only runs programs Windows recognises. Stackfizz uses the official PHP 8.5 build that Windows already knows, so PHP runs with Smart App Control on. If antivirus software or Windows still blocks it, Doctor explains what to check.
 - **Plain `.html` files** in a PHP site don't get live reload. Use Stackfizz's Live Server for static sites.
 - **PHP code calling its own `*.localhost` address** works through curl (used by WordPress, Guzzle and Laravel's HTTP client), but not through `file_get_contents()` or `fsockopen()`.
 - **Symlinks:** PHP can't open files outside the project (`open_basedir`). Static files that are symlinked from outside the project are still served.
@@ -44,7 +44,7 @@ Open the Command Palette and type **Stackfizz**. The PHP commands are Start PHP 
 ## Settings
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `devstack.web.defaultPhp` | `8.4` | PHP version for projects whose `.stackfizz.json` doesn't set one |
+| `devstack.web.defaultPhp` | `8.5` | PHP version for projects whose `.stackfizz.json` doesn't set one |
 | `devstack.web.port` | `8080` | Preferred port; if it's taken, the next free one is used |
 | `devstack.web.memoryLimit` | `256M` | PHP `memory_limit` |
 | `devstack.web.uploadMaxFilesize` | `64M` | PHP `upload_max_filesize` |

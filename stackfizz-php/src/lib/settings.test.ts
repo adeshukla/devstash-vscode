@@ -6,16 +6,16 @@ const empty: FormValues = { php: "", root: "", domain: "", port: "", memoryLimit
 
 describe("applyForm", () => {
   it("writes only what the user set and keeps other keys", () => {
-    const r = applyForm({ databases: [{ engine: "mariadb", name: "shop" }], web: { server: "caddy" } }, { ...empty, php: "8.3", domain: "Shop.localhost", port: "8081" }, messages);
+    const r = applyForm({ databases: [{ engine: "mariadb", name: "shop" }], web: { server: "caddy" } }, { ...empty, php: "8.5", domain: "Shop.localhost", port: "8081" }, messages);
     expect(r).toEqual({
       ok: true,
-      config: { databases: [{ engine: "mariadb", name: "shop" }], web: { server: "caddy", domain: "shop.localhost", port: 8081 }, php: "8.3" },
+      config: { databases: [{ engine: "mariadb", name: "shop" }], web: { server: "caddy", domain: "shop.localhost", port: 8081 }, php: "8.5" },
       limits: {},
     });
   });
 
   it("removes keys when fields are emptied", () => {
-    const r = applyForm({ php: "8.4", web: { root: "public", domain: "a.localhost" } }, empty, messages);
+    const r = applyForm({ php: "8.5", web: { root: "public", domain: "a.localhost" } }, empty, messages);
     expect(r).toEqual({ ok: true, config: {}, limits: {} });
   });
 

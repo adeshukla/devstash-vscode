@@ -17,7 +17,7 @@ export interface Site {
   domain: string;
   /** Absolute document root, already resolved inside the project by the caller. */
   root: string;
-  /** php-cgi FastCGI ports on 127.0.0.1. */
+  /** PHP built-in server (php.exe -S) ports on 127.0.0.1. */
   phpPorts: readonly number[];
   /** The owning window's live-reload server on 127.0.0.1 (serves /__stackfizz/*). */
   reloadPort: number;
@@ -80,7 +80,7 @@ export function baseConfig(adminPort: number, listenPorts: readonly number[], lo
   };
 }
 
-/** One site: host match, hidden files blocked, no-store, then Caddy's own php_fastcgi expansion (caddy adapt, 2.11.9). */
+/** One site: host match, hidden files blocked, no-store, folder redirect, static files, then PHP. */
 export function siteRoute(site: Site): object {
   const errors = validateSite(site);
   if (errors.length) throw new Error(`Unsafe site config: ${errors.join("; ")}`);
@@ -116,31 +116,25 @@ export function siteRoute(site: Site): object {
               },
             ],
           },
+          // Existing files that aren't PHP (CSS, images, JS): Caddy serves them, so PHP's one-at-a-time servers only run PHP.
+          // Any ".php" or ":" in the path goes to PHP: Windows opens index.php for "index.php." and "index.php::$DATA",
+          // which a plain *.php match would serve as source code.
           {
-            match: [
-              {
-                file: {
-                  split_path: [".php"],
-                  try_files: ["{http.request.uri.path}", "{http.request.uri.path}/index.php", "index.php"],
-                  try_policy: "first_exist_fallback",
-                },
-              },
-            ],
-            handle: [{ handler: "rewrite", uri: "{http.matchers.file.relative}" }],
+            match: [{ file: { try_files: ["{http.request.uri.path}"] }, not: [{ path: ["*/"] }, { path_regexp: { pattern: "(?i)\\.php|:" } }] }],
+            handle: [{ handler: "file_server" }],
+            terminal: true,
           },
+          // Everything else: PHP's built-in server with the original URL; its router picks the script (inject.ts ROUTER_PHP).
           {
-            match: [{ path: ["*.php"] }],
             handle: [
               {
                 handler: "reverse_proxy",
-                transport: { protocol: "fastcgi", split_path: [".php"] },
-                // php-cgi exits after 500 requests and is respawned; retry another one meanwhile (spike a).
+                // A PHP process that is busy or restarting: retry another one meanwhile (spike a).
                 load_balancing: { try_duration: "3s", try_interval: "20ms" },
                 upstreams: site.phpPorts.map((p) => ({ dial: `127.0.0.1:${p}` })),
               },
             ],
           },
-          { handle: [{ handler: "file_server" }] },
         ],
       },
     ],

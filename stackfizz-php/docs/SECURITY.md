@@ -15,7 +15,7 @@ Source code and `.env` files in the project; the user's machine (we start long-r
 
 | # | Threat | Control | Proof |
 | --- | --- | --- | --- |
-| P1 | LAN device reaches Caddy, php-cgi, the admin API or the reload socket | Every listener binds `127.0.0.1` (no firewall prompt). php-cgi `-b 127.0.0.1:<port>` | Unit: generated config has only `127.0.0.1` listeners. Integration: connect via the LAN address fails |
+| P1 | LAN device reaches Caddy, PHP, the admin API or the reload socket | Every listener binds `127.0.0.1` (no firewall prompt). PHP `-S 127.0.0.1:<port>` | Unit: generated config has only `127.0.0.1` listeners. Integration: connect via the LAN address fails |
 | P2 | DNS rebinding: a hostile page resolves `evil.com` to 127.0.0.1 and reads the site | Every Caddy route matches only our `*.localhost` hosts; a last catch-all route answers 421 | Unit: config has a host matcher per route + catch-all. Integration: request with `Host: evil.com` → 421 |
 | P3 | A web page drives Caddy's admin API (load config = run anything) | Admin on loopback only (named pipe if spike e confirms it works on Windows); `enforce_origin` with only our origin; never on the site port | Integration: `fetch` with `Origin: http://evil.com` and with a rebinding `Host` → rejected |
 | P4 | Injection into the server config through domain, root or folder names (newlines, braces, quotes, `..`) | Config is a **JSON object** built by a pure function and sent with `JSON.stringify` (no text templating). Domain checked with the schema regex; root must pass `resolveInside(project)`; ports are integers | Unit: injection cases (`\n`, `{}`, `"`, `` ` ``, `..`, absolute paths, Unicode look-alikes) are rejected or stay inert strings |
