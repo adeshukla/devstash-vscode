@@ -5,6 +5,9 @@ import { defineConfig } from "@vscode/test-cli";
 const common = {
   version: "1.105.0", // matches engines.vscode
   extensionDevelopmentPath: [".", "../stackfizz"],
+  // Core is loaded from ../stackfizz above; don't also install the Marketplace copy (a network call
+  // whose CLI crashed on the Windows runner, and an older Core than the one under test).
+  skipExtensionDependencies: true,
   launchArgs: ["--disable-extensions", "--disable-workspace-trust"],
   mocha: { ui: "tdd", timeout: 20000 },
 };
