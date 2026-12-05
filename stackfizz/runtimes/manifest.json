@@ -27,33 +27,11 @@
     },
     {
       "name": "php",
-      "version": "8.3.37",
-      "platform": "win32-x64",
-      "url": "https://downloads.php.net/~windows/releases/archives/php-8.3.37-nts-Win32-vs16-x64.zip",
-      "sha256": "38808a798485e1c0938dfcce7e942131415fc6c7834f83a5a85a4c4edb5539d6",
-      "sizeBytes": 34185054,
-      "archive": "zip",
-      "license": "PHP License 3.01",
-      "licenseUrl": "https://www.php.net/license/3_01.txt"
-    },
-    {
-      "name": "php",
-      "version": "8.4.28",
-      "platform": "win32-x64",
-      "url": "https://downloads.php.net/~windows/releases/archives/php-8.4.28-nts-Win32-vs17-x64.zip",
-      "sha256": "c1f9280588b7b6ad7b518969022f0b0175f106fab9d0639ad0e4ce7cd47ac1ed",
-      "sizeBytes": 35384096,
-      "archive": "zip",
-      "license": "PHP License 3.01",
-      "licenseUrl": "https://www.php.net/license/3_01.txt"
-    },
-    {
-      "name": "php",
       "version": "8.5.13",
       "platform": "win32-x64",
-      "url": "https://downloads.php.net/~windows/releases/archives/php-8.5.13-nts-Win32-vs17-x64.zip",
-      "sha256": "4ae6c72bc0ca4f6b8f3e9b107874bae0135699f3aabe6c26a1f6103d040eea97",
-      "sizeBytes": 36399949,
+      "url": "https://downloads.php.net/~windows/releases/archives/php-8.5.13-Win32-vs17-x64.zip",
+      "sha256": "792fe1553895ee98f9bc3c9d50c539910f7d0066676a6523207ca91429d4d475",
+      "sizeBytes": 36539776,
       "archive": "zip",
       "license": "PHP License 3.01",
       "licenseUrl": "https://www.php.net/license/3_01.txt"

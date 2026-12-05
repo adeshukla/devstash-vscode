@@ -8,7 +8,7 @@ Status values: Planned · In progress · Pre-release · Released · Paused
 | --- | --- | --- | --- | --- |
 | shared-api | Done for v1 | 1.0.0 | – | – |
 | stackfizz | Code done (v0.1–v0.4); installed + 8 integration tests pass in VS Code 1.145.2 | 0.0.1 | Manual checks (F5, phone, screen readers, WSL/SSH, languages), README GIFs | Publisher account + homepage page (before publish). |
-| stackfizz-php (Stackfizz PHP Server) | In progress: scaffold restored, v0.1 plan awaiting approval | 0.0.1 | v0.1: PHP + Caddy on Windows | Plan approval; Core release with PHP/Caddy/Composer manifest entries |
+| stackfizz-php-server (Stackfizz PHP Server) | In progress: scaffold restored, v0.1 plan awaiting approval | 0.0.1 | v0.1: PHP + Caddy on Windows | Plan approval; Core release with PHP/Caddy/Composer manifest entries |
 | stackfizz-databases | Planned | 0.0.1 | v0.1: MariaDB + DB viewer | Core v0.1 |
 | stackfizz-mail-share | Planned | 0.0.1 | v0.1: Mailpit inbox | Core v0.2 |
 | stackfizz-ai-agents | Planned | 0.0.1 | v0.1: read-only MCP server | Databases v0.2 |

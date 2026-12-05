@@ -16,7 +16,7 @@ Each gets its own `stackfizz-<name>/` folder when work on it starts. Plans and o
 
 | Planned folder | For | Needs |
 | --- | --- | --- |
-| `stackfizz-php` | PHP developers (WordPress, Laravel, plain PHP) | Stackfizz |
+| `stackfizz-php-server` | PHP developers (WordPress, Laravel, plain PHP) | Stackfizz |
 | `stackfizz-databases` | Anyone using a database | Stackfizz |
 | `stackfizz-mail-share` | Apps that send email, client demos, webhooks | Stackfizz |
 | `stackfizz-ai-agents` | Copilot, Claude and Cursor users | Stackfizz (Databases recommended) |
