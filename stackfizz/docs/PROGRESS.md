@@ -62,6 +62,7 @@
 - [x] Preview from anywhere v2: one click, no sign-in (Cloudflare Quick Tunnel + secret key, 60-minute auto-stop; unit-tested with a fake cloudflared)
 - [ ] Try Preview from anywhere on a real phone over mobile data, including reload on save
 - [x] One-time "Install PHP Server" hint in PHP, Laravel and CMS projects (`shouldSuggestPhpServer`, unit-tested); dashboard label is now "PHP Server"
+- [x] PHP is only 8.5.13, official TS zip. Smart App Control blocks the NTS builds, 8.4.28 TS php.exe and 8.3.37 TS php_opcache.dll; the older 8.3.36/8.4.27 that run have CVE-2026-126714. The ready marker holds the sha256, so a changed entry reinstalls
 - [ ] Add "webServer" to `PUBLISHED` in the Core release that ships with PHP Server's first Marketplace release (the hint and the dashboard "Add" stay hidden until then)
 - [ ] macOS cloudflared: add once Cloudflare's published checksums match the .tgz files (2026.11.2 didn't; GitHub's own digest did)
 - [x] Extension icon: option A "Stack + fizz" (teal #0F5C55, cream #F3E9D2, amber #F2A541). Source `media/stackfizz-icon.svg`, rendered to `media/stackfizz-icon.png` (256×256). Other options were B "Soda S" and C "Reload loop + phone" (looked like a power button)

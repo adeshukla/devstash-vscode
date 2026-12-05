@@ -143,6 +143,30 @@ describe("RuntimeStore", () => {
     expect(downloads).toBe(1);
   });
 
+  it("reinstalls when the manifest's sha256 changes for the same name and version (PHP NTS -> TS)", async () => {
+    const root = join(await tempDir(), "runtimes");
+    let downloads = 0;
+    const make = (m: typeof manifest) =>
+      new RuntimeStore({
+        root,
+        manifest: m,
+        platform: "linux-x64",
+        consent: async () => true,
+        download: async (_url, dest) => {
+          downloads++;
+          await writeFile(dest, tinyZip());
+        },
+      });
+    const spec = { name: "tool", version: "1.0.0" };
+    const folder = await make(manifest).ensure(spec);
+    const changed = parseManifest({ manifestVersion: 1, allowedHosts: ["github.com"], runtimes: [{ ...manifest.runtimes[0]!, sha256: "d".repeat(64) }] });
+    expect(await make(changed).ensure(spec)).toBe(folder);
+    expect(downloads).toBe(2);
+    expect(await readFile(join(folder, ".stackfizz-ready"), "utf8")).toBe("d".repeat(64));
+    await make(changed).ensure(spec);
+    expect(downloads).toBe(2);
+  });
+
   it("formats sizes", () => {
     expect(formatBytes(500)).toBe("500 B");
     expect(formatBytes(1536)).toBe("1.5 KB");
