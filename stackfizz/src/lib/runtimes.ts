@@ -90,7 +90,7 @@ export class RuntimeStore {
       if (opts.onProgress) dl.onProgress = opts.onProgress;
       await (this.options.download ?? downloadVerified)(entry.url, archive, dl);
       await mkdir(join(this.options.root, entry.name), { recursive: true });
-      await extractArchive(archive, entry.archive, folder, undefined, file);
+      await extractArchive(archive, entry.archive, folder, { fileName: file, skip: entry.skip ?? [] });
       await writeFile(join(folder, READY), entry.sha256);
     } finally {
       await rm(archive, { force: true });

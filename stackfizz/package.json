@@ -2,7 +2,7 @@
   "name": "stackfizz",
   "displayName": "Stackfizz: Live Server & Phone Preview",
   "description": "%description%",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "publisher": "devstash",
   "author": {
     "name": "Adesh Shukla"

@@ -6,7 +6,7 @@ All extensions run locally in the VS Code extension host. **Core is the hub.** I
             ┌────────────────────────────── Stackfizz ──────────────────────────────┐
             │ Dashboard (webview) · Live Server · Port manager · Doctor · Logs       │
             │ Runtime manager (download + verify) · Process manager · .stackfizz.json │
-            │                     exports DevStackApi (v1)                           │
+            │                     exports DevStackApi (v2)                           │
             └──────────▲──────────────▲──────────────▲──────────────▲────────────────┘
                        │              │              │              │
                Web Server        Databases      Mail + Share    Container Templates
@@ -34,7 +34,7 @@ export async function activate(context: vscode.ExtensionContext) {
 }
 ```
 
-## Core API v1 (contract)
+## Core API v2 (contract)
 
 Defined in `shared-api/src/index.ts`. Summary:
 
@@ -52,6 +52,11 @@ Defined in `shared-api/src/index.ts`. Summary:
 - Adding optional members: no version bump.
 - Changing or removing members: bump `API_VERSION`, keep the old shape working for at least one minor Core release, and note it in CHANGELOG.
 - Consumers pass `minApiVersion`. If Core is older, they show "Update Stackfizz" with a button and stay idle.
+- `getCoreApi()` without `minApiVersion` requires the `API_VERSION` the extension was built with, so pass the lowest version you actually need.
+
+**History**
+- v2 (Core 0.0.6): `.stackfizz.json` `databases[].engine` also accepts `"mysql"`. Nothing was removed, so v1 consumers keep working. Pass `minApiVersion: 2` to be sure Core accepts `"mysql"`.
+- v1 (Core 0.0.1): first contract.
 
 ## Extension-to-extension APIs (beyond Core)
 
@@ -73,7 +78,7 @@ One file at the project root, committed to git so the whole team gets the same s
   "$schema": "https://stackfizz.devstash.me/schema/v1.json",
   "php": "8.5",
   "web": { "server": "caddy", "root": "public", "domain": "myapp.localhost" },
-  "databases": [{ "engine": "mariadb", "version": "11.4", "name": "myapp" }],
+  "databases": [{ "engine": "mysql", "version": "8.4", "name": "myapp" }],
   "cache": { "engine": "valkey" },
   "mail": true,
   "liveServer": { "root": ".", "port": 5510 }
@@ -83,7 +88,7 @@ One file at the project root, committed to git so the whole team gets the same s
 ## Runtime manager (in Core)
 
 - A **manifest** shipped inside Core lists every runtime: name, version, OS/arch, official download URL, SHA-256, license and license URL.
-- `ensure()` downloads only manifest entries, over HTTPS, from allowlisted hosts. It verifies SHA-256, extracts safely (no `..` paths, no symlinks outside the target) into `globalStorageUri/runtimes/<name>/<version>/`, then marks it ready atomically.
+- `ensure()` downloads only manifest entries, over HTTPS, from allowlisted hosts. It verifies SHA-256, extracts safely (no `..` paths, no symlinks outside the target) into `globalStorageUri/runtimes/<name>/<version>/`, then marks it ready atomically. Zip entries are streamed to disk one at a time, so memory use stays small for large runtimes. An entry's optional `skip` globs (for example `"**/*.pdb"`) list files that are never written.
 - Before the first download of each runtime, the user sees its license and size and confirms.
 - "Remove downloaded runtimes" frees disk space; the dashboard shows the total size.
 
