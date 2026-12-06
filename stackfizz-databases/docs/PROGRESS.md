@@ -5,7 +5,7 @@
 | Status | v0.1 built (MySQL 8.4), live server tests pass; manual checklist still to do |
 | Current version | 0.0.1 (not released) |
 | Working on | v0.1: MySQL on Windows |
-| Blocked by | Core 0.0.7 on the Marketplace (the MySQL manifest entry ships there, not in 0.0.6; on 0.0.6 the start error and Doctor say to update Stackfizz) |
+| Blocked by | Core 0.0.7 on the Marketplace (on main since 2026-12-07; the MySQL manifest entry ships there, not in 0.0.6; on 0.0.6 the start error and Doctor say to update Stackfizz) |
 | Last updated | 2026-12-07 |
 
 ## Scaffold (done 2026-12-05)
@@ -24,6 +24,7 @@ Live MySQL test (`test/integration/runtime.test.ts`, opt-in with `STACKFIZZ_MYSQ
 - [x] `getCoreApi(vscode.extensions, { minApiVersion: 2 })` in `src/extension.ts`: API 2 is the first Core that accepts `"mysql"` in `.stackfizz.json`
 - [x] Re-run the integration tests against Core 0.0.6: 6/6 pass, MySQL run from the folder Core unpacked
 - [x] The real 281 MB zip through Core's `RuntimeStore` (local copy, SHA-256 checked): 1.7 s, peak 122 MB memory, 416 MB on disk instead of 1.2 GB
+- [x] Repeated with Core 0.0.7 (main merged here 2026-12-07, new zip reading code): 1.7 s, peak 124 MB, no listener warning, all 256 files identical to a separate unpack; integration 6/6
 
 ## Decision log
 | Date | Decision | Why |

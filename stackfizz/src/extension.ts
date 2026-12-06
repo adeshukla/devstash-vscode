@@ -40,7 +40,7 @@ const EXTENSION_LABELS: Record<ExtensionKey, string> = {
 };
 
 /** Sister extensions that are on the Marketplace. Only these are suggested ("Add" would open an empty page otherwise). */
-const PUBLISHED: ReadonlySet<ExtensionKey> = new Set<ExtensionKey>([]);
+const PUBLISHED: ReadonlySet<ExtensionKey> = new Set<ExtensionKey>(["webServer"]);
 
 let liveServer: LiveServerService | undefined;
 let registry: ServiceRegistry | undefined;

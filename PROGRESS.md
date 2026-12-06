@@ -9,7 +9,7 @@ Status values: Planned · In progress · Pre-release · Released · Paused
 | shared-api | Done for v1 | 1.0.0 | – | – |
 | stackfizz | Code done (v0.1–v0.4); installed + 8 integration tests pass in VS Code 1.145.2 | 0.0.1 | Manual checks (F5, phone, screen readers, WSL/SSH, languages), README GIFs | Publisher account + homepage page (before publish). |
 | stackfizz-php-server (Stackfizz PHP Server) | In progress: scaffold restored, v0.1 plan awaiting approval | 0.0.1 | v0.1: PHP + Caddy on Windows | Plan approval; Core release with PHP/Caddy/Composer manifest entries |
-| stackfizz-databases (Stackfizz Databases) | In progress: v0.1 built (MySQL 8.4), live server test passes; manual checklist to do | 0.0.1 | v0.1: MySQL on Windows | Core release with the MySQL manifest entry |
+| stackfizz-databases (Stackfizz Databases) | In progress: v0.1 built (MySQL 8.4), live server test passes; manual checklist to do | 0.0.1 | v0.1: MySQL on Windows | Core 0.0.7 on the Marketplace |
 | stackfizz-mail-share | Planned | 0.0.1 | v0.1: Mailpit inbox | Core v0.2 |
 | stackfizz-ai-agents | Planned | 0.0.1 | v0.1: read-only MCP server | Databases v0.2 |
 | stackfizz-utilities (Stackfizz Minify & Format) | Released: 0.2.0 on the VS Code Marketplace (2026-12-01); formatting for 25+ languages, minify/optimize incl. PHP, Blade, SCSS, Less | 0.2.0 | Open VSX with the next release; then encoders + JWT decode (v0.4) | Trusted Publishing and Open VSX token (for automated releases) |

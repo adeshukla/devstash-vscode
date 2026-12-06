@@ -1,15 +1,13 @@
 import * as vscode from "vscode";
 import { access, mkdir, readdir, realpath, writeFile } from "node:fs/promises";
-import { execFile } from "node:child_process";
 import { connect } from "node:net";
 import { basename, join, relative, isAbsolute } from "node:path";
 import type { DevStackApi, DoctorFinding, Event, ServiceProvider, ServiceStatus } from "@devstack/api";
 import { Emitter } from "../../../stackfizz/src/lib/emitter";
-import { parseNetstatPid } from "../../../stackfizz/src/lib/portOwner";
 import { resolveInside } from "../../../stackfizz/src/lib/safePath";
 import { INJECT_PHP, ROUTER_PHP } from "../lib/inject";
 import { DEFAULT_LIMITS, phpIni, siteArgs, validateLimits, type Limits } from "../lib/phpIni";
-import { PhpPool } from "../lib/pool";
+import { freePorts, PhpPool } from "../lib/pool";
 import { ReloadServer } from "../lib/reloadServer";
 import { SharedCaddy, SiteConflictError } from "../lib/sharedCaddy";
 import { batchKind, siteDefaults } from "../lib/site";
@@ -199,50 +197,34 @@ export class PhpSite implements ServiceProvider {
       const reloadPort = await reload.start();
       cleanups.push(() => reload.stop());
 
-      // If another window takes a port between findFree and bind (both starting at once), this site would reach
-      // that window's PHP. So: check the listener is ours, else new ports.
-      let phpPorts: number[] = [];
-      let pool: PhpPool | undefined;
-      for (let attempt = 0; attempt < 3 && !pool; attempt++) {
-        const ports: number[] = [];
-        for (let i = 0; i < POOL_SIZE; i++) ports.push(await core.ports.findFree((ports.at(-1) ?? phpPorts.at(-1) ?? 9099) + 1));
-        const candidate: PhpPool = new PhpPool({
-          php: join(phpDir, "php.exe"),
-          args: [
-            "-c", join(iniDir, "php.ini"),
-            ...siteArgs(limits, errorLog, [realFolder, tmp, injectDir]),
-            "-d", `auto_prepend_file="${join(injectDir, "inject.php")}"`,
-            // The built-in server counts as CLI for OPcache; php.ini keeps it off for the terminal.
-            "-d", "opcache.enable_cli=1",
-            "-t", realRoot,
-          ],
-          router: join(injectDir, "router.php"),
-          ports,
-          env: phpEnv(phpDir, tmp, this.host.logUrl(this)),
-          log: (line) => this.log(line),
-          onFailed: () => {
-            this.set({ state: "error", message: startFailedMessage(candidate.error) });
-            void this.stop();
-          },
-        });
-        candidate.start();
-        phpPorts = ports;
-        // 15 s: with Smart App Control on, Windows checks PHP's files online the first time (2–5 s measured).
-        const up = await Promise.all(ports.map((p) => waitForPort(p, 15000)));
-        if (!up.every(Boolean)) {
-          await candidate.stop();
-          return this.set({ state: "error", message: startFailedMessage(candidate.error) });
-        }
-        const netstat = await listeners();
-        if (ports.every((p) => { const pid = parseNetstatPid(netstat, p); return pid === undefined || candidate.pids.includes(pid); })) pool = candidate;
-        else {
-          this.log(t("PHP ports {0} were taken by another program; trying other ports.", ports.join(", ")));
-          await candidate.stop();
-        }
+      const phpPorts = await freePorts(POOL_SIZE);
+      const pool = new PhpPool({
+        php: join(phpDir, "php.exe"),
+        args: [
+          "-c", join(iniDir, "php.ini"),
+          ...siteArgs(limits, errorLog, [realFolder, tmp, injectDir]),
+          "-d", `auto_prepend_file="${join(injectDir, "inject.php")}"`,
+          // The built-in server counts as CLI for OPcache; php.ini keeps it off for the terminal.
+          "-d", "opcache.enable_cli=1",
+          "-t", realRoot,
+        ],
+        router: join(injectDir, "router.php"),
+        ports: phpPorts,
+        env: phpEnv(phpDir, tmp, this.host.logUrl(this)),
+        log: (line) => this.log(line),
+        onFailed: () => {
+          this.set({ state: "error", message: startFailedMessage(pool.error) });
+          void this.stop();
+        },
+      });
+      pool.start();
+      cleanups.push(() => pool.stop());
+      // 15 s: with Smart App Control on, Windows checks PHP's files online the first time (2–5 s measured).
+      const up = await Promise.all(phpPorts.map((p) => waitForPort(p, 15000)));
+      if (!up.every(Boolean)) {
+        await Promise.all([pool.stop(), reload.stop()]);
+        return this.set({ state: "error", message: startFailedMessage(pool.error) });
       }
-      if (!pool) return this.set({ state: "error", message: t("Other programs kept taking the ports PHP needs. Start the site again.") });
-      const started = pool;
-      cleanups.push(() => started.stop());
 
       const caddy = new SharedCaddy({
         dir: join(this.host.storage, "caddy"),
@@ -431,14 +413,6 @@ function blockedFinding(): DoctorFinding {
     detail: t("Smart App Control (Windows 11) only runs programs Windows recognises. Stackfizz uses the PHP 8.5 build Windows knows, so this is rare: check your antivirus quarantine first. If Smart App Control still blocks PHP, turn it off in Windows Security > App & browser control > Smart App Control. Your antivirus keeps protecting you either way."),
     fix: { label: t("Open Windows Security"), commandId: "devstack.web.openLink", args: ["windowsSecurity"] },
   };
-}
-
-/** `netstat -ano -p tcp` output (one run for all ports; Core's whoUses also runs tasklist, ~0.5 s per port). Empty on failure. */
-function listeners(): Promise<string> {
-  const netstat = join(process.env.SystemRoot ?? "C:\\Windows", "System32", "netstat.exe");
-  return new Promise((resolve) => {
-    execFile(netstat, ["-ano", "-p", "tcp"], { timeout: 4000, windowsHide: true, maxBuffer: 4 * 1024 * 1024, shell: false }, (error, stdout) => resolve(error && !stdout ? "" : String(stdout)));
-  });
 }
 
 function waitForPort(port: number, timeoutMs: number): Promise<boolean> {
