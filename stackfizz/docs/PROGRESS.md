@@ -64,7 +64,7 @@
 - [x] One-time "Install PHP Server" hint in PHP, Laravel and CMS projects (`shouldSuggestPhpServer`, unit-tested); dashboard label is now "PHP Server"
 - [x] PHP is only 8.5.13, official TS zip. Smart App Control blocks the NTS builds, 8.4.28 TS php.exe and 8.3.37 TS php_opcache.dll; the older 8.3.36/8.4.27 that run have CVE-2026-126714. The ready marker holds the sha256, so a changed entry reinstalls
 - [x] 0.0.6 for Stackfizz Databases (MySQL 8.4): zip entries stream to disk (a 600 MB test zip grew memory by 34 MB). The manifest has an optional `skip` glob list for debug files. `.stackfizz.json` accepts engine "mysql", and API_VERSION is 2. Add the 0.0.6 row to the release table once the 0.0.5 "published" row (PR #12) is on main
-- [ ] Add "webServer" to `PUBLISHED` in the Core release that ships with PHP Server's first Marketplace release (the hint and the dashboard "Add" stay hidden until then)
+- [x] 0.0.7: "webServer" is in `PUBLISHED` (PHP Server 0.0.1 is on the Marketplace), the MySQL 8.4.13.1 manifest entry and `cdn.mysql.com` for Stackfizz Databases, and zip reading without the FileHandle listener warning
 - [ ] macOS cloudflared: add once Cloudflare's published checksums match the .tgz files (2026.11.2 didn't; GitHub's own digest did)
 - [x] Extension icon: option A "Stack + fizz" (teal #0F5C55, cream #F3E9D2, amber #F2A541). Source `media/stackfizz-icon.svg`, rendered to `media/stackfizz-icon.png` (256×256). Other options were B "Soda S" and C "Reload loop + phone" (looked like a power button)
 

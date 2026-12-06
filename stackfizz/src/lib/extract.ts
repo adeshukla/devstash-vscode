@@ -208,6 +208,18 @@ export async function listZip(fh: FileHandle, maxBytes = MAX_UNPACKED_BYTES, ski
   return entries;
 }
 
+/**
+ * Reads a byte range in chunks. Not fh.createReadStream(): each call leaves a "close" listener on the
+ * shared handle, so Node warns about a leak after ten files.
+ */
+async function* readRange(fh: FileHandle, start: number, length: number): AsyncGenerator<Buffer> {
+  for (let done = 0; done < length; ) {
+    const chunk = await readAt(fh, start + done, Math.min(length - done, 256 * 1024));
+    done += chunk.length;
+    yield chunk;
+  }
+}
+
 /** Streams one entry to `path`, failing if it inflates to anything but its declared size. */
 async function writeZipEntry(fh: FileHandle, entry: ZipEntry, path: string): Promise<void> {
   const header = await readAt(fh, entry.local, 30);
@@ -226,7 +238,7 @@ async function writeZipEntry(fh: FileHandle, entry: ZipEntry, path: string): Pro
       done(written > entry.size ? new Error(t("The downloaded archive is damaged.")) : null, chunk);
     },
   });
-  const source = fh.createReadStream({ start, end: start + entry.compSize - 1, autoClose: false });
+  const source = readRange(fh, start, entry.compSize);
   const out = createWriteStream(path);
   try {
     if (entry.method === 8) await pipeline(source, createInflateRaw(), limit, out);
