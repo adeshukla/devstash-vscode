@@ -13,7 +13,7 @@ export const PUBLISHER = "devstash" as const;
 export const EXTENSION_IDS = {
   core: `${PUBLISHER}.stackfizz`,
   webServer: `${PUBLISHER}.stackfizz-php`,
-  databases: `${PUBLISHER}.devstack-databases`,
+  databases: `${PUBLISHER}.stackfizz-databases`,
   mailShare: `${PUBLISHER}.devstack-mail-share`,
   aiAgents: `${PUBLISHER}.devstack-ai-agents`,
   utilities: `${PUBLISHER}.devstack-utilities`,
@@ -161,6 +161,27 @@ export interface DevStackApi {
   readonly runtimes: RuntimesApi;
   readonly project: ProjectApi;
   log(source: string, line: string): void;
+}
+
+// ---------------------------------------------------------------------------
+// Databases API (exported by Stackfizz Databases; read it with getOptionalApi(..., "databases"))
+// ---------------------------------------------------------------------------
+
+/** A project database on the local server. Never holds the password. */
+export interface DatabaseConnection {
+  engine: "mysql";
+  host: "127.0.0.1";
+  port: number;
+  database: string;
+  user: string;
+}
+
+export interface DatabasesApi {
+  /** Databases of the open workspace folders. */
+  listDatabases(): DatabaseConnection[];
+  getConnection(name: string): DatabaseConnection | undefined;
+  /** The project user's password, from VS Code's SecretStorage. Only for local, per-project users. */
+  getPassword(name: string): Promise<string | undefined>;
 }
 
 // ---------------------------------------------------------------------------

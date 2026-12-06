@@ -23,7 +23,7 @@ Ship small, publish early, and let installs decide what comes next. Timeline ass
 ## Phase 2: PHP + databases (weeks 5–10)
 | Extension | Version | Scope |
 | --- | --- | --- |
-| stackfizz-databases | 0.1 → 0.2 | MariaDB + PostgreSQL, DB viewer, credentials in SecretStorage, `.env` autofill |
+| stackfizz-databases | 0.1 → 0.2 | MySQL 8.4 + PostgreSQL, DB viewer, credentials in SecretStorage, `.env` autofill |
 | stackfizz-php | 0.1 → 0.2 | PHP version switcher, Caddy web server, PHP live reload, `*.localhost` domains, Composer |
 
 - Windows first (week 5–8), then macOS and Linux (week 9–10).

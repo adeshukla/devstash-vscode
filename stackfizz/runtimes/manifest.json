@@ -10,7 +10,8 @@
     "release-assets.githubusercontent.com",
     "nginx.org",
     "archive.mariadb.org",
-    "getcomposer.org"
+    "getcomposer.org",
+    "cdn.mysql.com"
   ],
   "runtimes": [
     {
@@ -79,6 +80,17 @@
       "archive": "file",
       "license": "MIT",
       "licenseUrl": "https://github.com/composer/composer/blob/2.11.3/LICENSE"
+    },
+    {
+      "name": "mysql",
+      "version": "8.4.13.1",
+      "platform": "win32-x64",
+      "url": "https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.13.1-winx64.zip",
+      "sha256": "b96b13299bd0e74deaf543ae77d7aea5dac57bfae24ae30902d8899912a43382",
+      "sizeBytes": 281355352,
+      "archive": "zip",
+      "license": "GPL-2.0 with the Universal FOSS Exception",
+      "licenseUrl": "https://github.com/mysql/mysql-server/blob/mysql-8.4.13/LICENSE"
     },
     {
       "name": "cloudflared",
