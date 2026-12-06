@@ -1,8 +1,8 @@
 import * as vscode from "vscode";
-import { access, mkdir, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir, totalmem } from "node:os";
 import { delimiter, join } from "node:path";
-import type { DevStackApi, DoctorFinding, Event, ServiceProvider, ServiceStatus } from "@devstack/api";
+import { EXTENSION_IDS, type DevStackApi, type DoctorFinding, type Event, type ServiceProvider, type ServiceStatus } from "@devstack/api";
 import { Emitter } from "../../../stackfizz/src/lib/emitter";
 import { diskFree } from "../../../stackfizz/src/lib/doctor";
 import { shutdown, useServerKey } from "../lib/db";
@@ -126,7 +126,8 @@ export class MySqlService implements ServiceProvider {
     if (!(await hasVcRuntime())) f.push(vcRuntimeFinding());
     if (this.lastBlocked) f.push(blockedFinding());
     const installed = await this.core.runtimes.installed();
-    if (!installed.some((r) => r.name === MYSQL.name && r.version === MYSQL.version)) {
+    if (!(await coreListsMySql())) f.push(oldCoreFinding());
+    else if (!installed.some((r) => r.name === MYSQL.name && r.version === MYSQL.version)) {
       f.push({ id: "db.notDownloaded", severity: "info", title: t("MySQL {0} isn't downloaded yet", MYSQL.version), detail: t("It downloads (about {0} MB) the first time you start the database server.", DOWNLOAD_MB), fix: { label: t("Start Database Server"), commandId: "devstack.db.start" } });
     }
     if (this.current.state !== "running") {
@@ -171,6 +172,7 @@ export class MySqlService implements ServiceProvider {
     try {
       this.set({ state: "starting", message: t("Starting…") });
       if (!(await hasVcRuntime())) return this.set({ state: "error", message: vcRuntimeFinding().detail });
+      if (!(await coreListsMySql())) return this.set({ state: "error", message: oldCoreFinding().detail });
       const dir = await this.core.runtimes.ensure(MYSQL);
       const server = this.makeServer(dir);
       const s = settings();
@@ -274,6 +276,28 @@ const exists = (p: string) => access(p).then(
   () => true,
   () => false,
 );
+
+/** Core 0.0.6 has API version 2 but no MySQL in its download list, so minApiVersion can't catch it. */
+async function coreListsMySql(): Promise<boolean> {
+  const core = vscode.extensions.getExtension(EXTENSION_IDS.core);
+  if (!core) return true;
+  try {
+    const { runtimes } = JSON.parse(await readFile(join(core.extensionPath, "runtimes", "manifest.json"), "utf8")) as { runtimes: Array<{ name: string; version: string }> };
+    return runtimes.some((r) => r.name === MYSQL.name && r.version === MYSQL.version);
+  } catch {
+    return true; // can't tell: let Core's own error speak
+  }
+}
+
+function oldCoreFinding(): DoctorFinding {
+  return {
+    id: "db.oldCore",
+    severity: "error",
+    title: t("Stackfizz needs an update to run MySQL"),
+    detail: t("Your version of Stackfizz can't download MySQL {0}. Update the Stackfizz extension, then start the database server again.", MYSQL.version),
+    fix: { label: t("Update Stackfizz"), commandId: "workbench.extensions.search", args: [EXTENSION_IDS.core] },
+  };
+}
 
 /** Oracle's MySQL for Windows needs the Visual C++ 2015–2022 runtime (it isn't in the zip; spike a). */
 async function hasVcRuntime(): Promise<boolean> {

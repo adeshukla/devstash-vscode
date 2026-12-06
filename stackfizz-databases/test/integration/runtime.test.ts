@@ -1,6 +1,6 @@
 /// <reference types="mocha" />
 // Runs the real MySQL server: start, create databases, query as the project user, stop.
-// Opt-in, because it needs the unpacked MySQL zip (about 1.2 GB) that Core's runtime manager downloads:
+// Opt-in, because it needs the unpacked MySQL zip (about 420 MB) that Core's runtime manager downloads:
 //   $env:STACKFIZZ_MYSQL_DIR = "<folder with bin\mysqld.exe>"; corepack pnpm test:integration
 import * as assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

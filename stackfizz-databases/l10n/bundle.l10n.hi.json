@@ -8,6 +8,8 @@
   "Show logs": "लॉग दिखाएँ",
   "Stackfizz Databases: {0}": "Stackfizz Databases: {0}",
   "Restarting the database server…": "डेटाबेस सर्वर फिर से शुरू हो रहा है…",
+  "Stackfizz needs an update to run MySQL": "MySQL चलाने के लिए Stackfizz को अपडेट करना ज़रूरी है",
+  "Your version of Stackfizz can't download MySQL {0}. Update the Stackfizz extension, then start the database server again.": "आपका Stackfizz संस्करण MySQL {0} डाउनलोड नहीं कर सकता। Stackfizz एक्सटेंशन अपडेट करें, फिर डेटाबेस सर्वर दोबारा शुरू करें।",
   "Update Stackfizz": "Stackfizz अपडेट करें",
   "Which database?": "कौन सा डेटाबेस?",
   "This workspace has no database yet.": "इस वर्कस्पेस में अभी कोई डेटाबेस नहीं है।",

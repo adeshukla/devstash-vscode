@@ -2,11 +2,11 @@
 
 | Field | Value |
 | --- | --- |
-| Status | v0.1 built (MySQL 8.4); live server checks and the manual checklist still to do |
+| Status | v0.1 built (MySQL 8.4), live server tests pass; manual checklist still to do |
 | Current version | 0.0.1 (not released) |
 | Working on | v0.1: MySQL on Windows |
-| Blocked by | Core 0.0.6 (built in the Core session, not merged yet: streaming extractor, manifest `skip`, `"mysql"` engine, API_VERSION 2) and a Core release with the MySQL manifest entry |
-| Last updated | 2026-12-06 |
+| Blocked by | Core 0.0.7 on the Marketplace (the MySQL manifest entry ships there, not in 0.0.6; on 0.0.6 the start error and Doctor say to update Stackfizz) |
+| Last updated | 2026-12-07 |
 
 ## Scaffold (done 2026-12-05)
 - [x] Restored from 05b372f^ (03-databases) as stackfizz-databases; DevStack display strings → Stackfizz; IDs stay devstack.*
@@ -19,10 +19,11 @@
 See PHASES.md for the ticked build order. Checks: typecheck ✓, lint ✓, 55 unit tests ✓ (incl. 7 languages), integration ✓ (activation 23.7 ms, commands, API), license check ✓, VSIX 203 KB, bundle 85 KB + 380 KB lazy driver.
 Live MySQL test (`test/integration/runtime.test.ts`, opt-in with `STACKFIZZ_MYSQL_DIR`): **6/6 pass** on this PC with Smart App Control on (2026-12-07).
 
-## After Core 0.0.6 is merged into main (then merge main here)
-- [ ] Manifest entry `mysql`: add `"skip": ["**/*.pdb", "**/*-debug.dll", "*/lib/*.lib"]` (Core 0.0.4's manifest schema is strict, so not before)
-- [ ] `getCoreApi(vscode.extensions, { minApiVersion: 2 })` in `src/extension.ts`: API 2 is the first Core that accepts `"mysql"` in `.stackfizz.json`
-- [ ] Re-run the integration tests against Core 0.0.6
+## After Core 0.0.6 (merged into main 2026-12-06, main merged here 2026-12-07)
+- [x] Manifest entry `mysql`: add `"skip": ["**/*.pdb", "**/*-debug.dll", "*/lib/*.lib"]` (Core 0.0.4's manifest schema is strict, so not before)
+- [x] `getCoreApi(vscode.extensions, { minApiVersion: 2 })` in `src/extension.ts`: API 2 is the first Core that accepts `"mysql"` in `.stackfizz.json`
+- [x] Re-run the integration tests against Core 0.0.6: 6/6 pass, MySQL run from the folder Core unpacked
+- [x] The real 281 MB zip through Core's `RuntimeStore` (local copy, SHA-256 checked): 1.7 s, peak 122 MB memory, 416 MB on disk instead of 1.2 GB
 
 ## Decision log
 | Date | Decision | Why |

@@ -6,7 +6,7 @@
  */
 
 /** Bump when a member is changed or removed (not when an optional member is added). */
-export const API_VERSION = 1 as const;
+export const API_VERSION = 2 as const;
 
 export const PUBLISHER = "devstash" as const;
 
@@ -137,7 +137,7 @@ export interface ProjectInfo {
 export interface DevStackConfig {
   php?: string;
   web?: { server?: "caddy" | "nginx" | "apache"; root?: string; domain?: string; port?: number };
-  databases?: Array<{ engine: "mariadb" | "postgresql"; version?: string; name: string }>;
+  databases?: Array<{ engine: "mariadb" | "mysql" | "postgresql"; version?: string; name: string }>;
   cache?: { engine: "valkey" | "garnet" };
   mail?: boolean;
   liveServer?: { root?: string; port?: number };

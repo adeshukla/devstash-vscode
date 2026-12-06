@@ -20,6 +20,8 @@ const entrySchema = z.strictObject({
   license: z.string().check(z.minLength(1), z.maxLength(100)),
   licenseUrl: z.string(),
   disabled: z.optional(z.boolean()),
+  /** Files in the archive that are never written (debug symbols): globs, see skipMatcher in extract.ts. */
+  skip: z.optional(z.array(z.string().check(z.minLength(1), z.maxLength(200)))),
 });
 
 const manifestSchema = z.strictObject({

@@ -1,0 +1,19 @@
+{
+  "description": "Ejecuta cualquier proyecto PHP con un clic en http://<carpeta>.localhost. Sin XAMPP, WAMP ni instalar Apache aparte: PHP, el servidor web y Composer se descargan una vez, verificados, y funcionan dentro del editor. Recarga en vivo al guardar, PHP 8.5 con las últimas correcciones de seguridad, varios sitios a la vez. Por ahora en Windows. Gratis, sin telemetría.",
+  "category": "Stackfizz",
+  "command.start": "Iniciar sitio PHP",
+  "command.stop": "Detener sitio PHP",
+  "command.openSite": "Abrir sitio en el navegador",
+  "command.clearCache": "Vaciar caché (reiniciar PHP)",
+  "command.siteSettings": "Ajustes del sitio",
+  "config.title": "Stackfizz PHP Server",
+  "config.defaultPhp": "Versión de PHP para proyectos cuyo `.stackfizz.json` no indica ninguna.",
+  "config.port": "Puerto preferido. Si está ocupado, se usa el siguiente libre.",
+  "untrusted": "En el modo restringido no se puede iniciar ningún sitio PHP.",
+  "command.openLink": "Abrir enlace de ayuda",
+  "view.sites": "Sitios PHP",
+  "config.memoryLimit": "`memory_limit` de PHP para los sitios de este espacio de trabajo, como 256M o 1G. -1 significa sin límite.",
+  "config.uploadMaxFilesize": "Archivo más grande que PHP acepta al subir (`upload_max_filesize`), como 64M.",
+  "config.postMaxSize": "Envío de formulario más grande que PHP acepta (`post_max_size`), como 64M. Debe ser al menos igual al límite de subida.",
+  "config.maxExecutionTime": "Segundos que puede durar una petición PHP (`max_execution_time`). 0 significa sin límite."
+}

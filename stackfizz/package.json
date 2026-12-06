@@ -2,7 +2,7 @@
   "name": "stackfizz",
   "displayName": "Stackfizz: Live Server & Phone Preview",
   "description": "%description%",
-  "version": "0.0.4",
+  "version": "0.0.6",
   "publisher": "devstash",
   "author": {
     "name": "Adesh Shukla"
@@ -147,13 +147,13 @@
           "enumItemLabels": [
             "%config.language.auto%",
             "English",
-            "Español",
-            "Português (Brasil)",
-            "简体中文",
-            "日本語",
+            "EspaÃ±ol",
+            "PortuguÃªs (Brasil)",
+            "ç®€ä½“ä¸­æ–‡",
+            "æ—¥æœ¬èªž",
             "Deutsch",
-            "Français",
-            "हिन्दी"
+            "FranÃ§ais",
+            "à¤¹à¤¿à¤¨à¥à¤¦à¥€"
           ],
           "markdownDescription": "%config.language%"
         },

@@ -32,7 +32,7 @@ export const configSchema = z.strictObject({
   ),
   databases: z.optional(
     z
-      .array(z.strictObject({ engine: z.enum(["mariadb", "postgresql"]), version: z.optional(version), name }))
+      .array(z.strictObject({ engine: z.enum(["mariadb", "mysql", "postgresql"]), version: z.optional(version), name }))
       .check(z.maxLength(10)),
   ),
   cache: z.optional(z.strictObject({ engine: z.enum(["valkey", "garnet"]) })),

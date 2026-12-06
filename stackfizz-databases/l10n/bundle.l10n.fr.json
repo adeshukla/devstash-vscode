@@ -8,6 +8,8 @@
   "Show logs": "Afficher les journaux",
   "Stackfizz Databases: {0}": "Stackfizz Databases : {0}",
   "Restarting the database server…": "Redémarrage du serveur de bases de données…",
+  "Stackfizz needs an update to run MySQL": "Stackfizz doit être mis à jour pour exécuter MySQL",
+  "Your version of Stackfizz can't download MySQL {0}. Update the Stackfizz extension, then start the database server again.": "Votre version de Stackfizz ne peut pas télécharger MySQL {0}. Mettez à jour l'extension Stackfizz, puis redémarrez le serveur de bases de données.",
   "Update Stackfizz": "Mettre à jour Stackfizz",
   "Which database?": "Quelle base de données ?",
   "This workspace has no database yet.": "Cet espace de travail n'a pas encore de base de données.",

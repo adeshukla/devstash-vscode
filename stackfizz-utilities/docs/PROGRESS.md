@@ -2,10 +2,10 @@
 
 | Field | Value |
 | --- | --- |
-| Status | v0.1 done; v0.2 formatting, 25+ languages, optimize and batch minify done (encoders open) |
-| Current version | 0.2.0 (ready to publish, not published yet) |
+| Status | Released: 0.2.0 on the VS Code Marketplace (encoders open) |
+| Current version | 0.2.0 (published 2026-12-01) |
 | Working on | v0.2: more languages, optimize tools, easier access (user feedback, 2026-11-30) |
-| Blocked by | Merging PR #2, then your approval of the release run |
+| Blocked by | – |
 | Last updated | 2026-11-30 |
 
 ## Scaffold (done)
@@ -137,4 +137,4 @@ Formatting times in Node: Python 7 ms, Go 3 ms, SQL 4 ms, Angular 18 ms, Svelte 
 ## Release history
 | Version | Date | Channel | Notes |
 | --- | --- | --- | --- |
-| 0.2.0 | (pending) | Marketplace + Open VSX, release | First release. Tag `stackfizz-utilities@v0.2.0` after PR #2 is merged; release.yml waits for approval in the `marketplace` and `openvsx` environments |
+| 0.2.0 | 2026-12-01 | VS Code Marketplace, release | First release, uploaded by hand (verified: the live listing has the final description, FAQ and images). Tag `stackfizz-utilities@v0.2.0` on main; its release run failed only at the publish steps (Trusted Publishing and the Open VSX token aren't set up), which changed nothing. Open VSX: not published yet, planned with the next release once publishing is automated |

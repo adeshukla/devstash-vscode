@@ -38,7 +38,7 @@ Start → Create database for this project → your `.env` or `wp-config.php` is
 - Laravel: `DB_CONNECTION=mysql`.
 
 ### Smart App Control (Windows 11)
-Smart App Control blocks unsigned programs that have no reputation; it blocked the official PHP builds (see stackfizz-php/docs/PROGRESS.md). Spike a2 found MariaDB's Windows programs unsigned and blocked, and every Oracle MySQL 8.4 program signed, so v0.1 runs MySQL (confirmed: MySQL starts and runs on a PC with Smart App Control on). If Windows or an antivirus blocks it anyway, we **detect and explain** it (Doctor + a plain-language start error); we never try to get around it. Windows offers no per-file exception under Smart App Control.
+Smart App Control blocks unsigned programs that have no reputation; it blocked the official PHP builds (see stackfizz-php-server/docs/PROGRESS.md). Spike a2 found MariaDB's Windows programs unsigned and blocked, and every Oracle MySQL 8.4 program signed, so v0.1 runs MySQL (confirmed: MySQL starts and runs on a PC with Smart App Control on). If Windows or an antivirus blocks it anyway, we **detect and explain** it (Doctor + a plain-language start error); we never try to get around it. Windows offers no per-file exception under Smart App Control.
 
 ## Backlog (v0.2 and later, plan only)
 | Version | Item |

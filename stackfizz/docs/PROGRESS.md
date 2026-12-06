@@ -62,6 +62,8 @@
 - [x] Preview from anywhere v2: one click, no sign-in (Cloudflare Quick Tunnel + secret key, 60-minute auto-stop; unit-tested with a fake cloudflared)
 - [ ] Try Preview from anywhere on a real phone over mobile data, including reload on save
 - [x] One-time "Install PHP Server" hint in PHP, Laravel and CMS projects (`shouldSuggestPhpServer`, unit-tested); dashboard label is now "PHP Server"
+- [x] PHP is only 8.5.13, official TS zip. Smart App Control blocks the NTS builds, 8.4.28 TS php.exe and 8.3.37 TS php_opcache.dll; the older 8.3.36/8.4.27 that run have CVE-2026-126714. The ready marker holds the sha256, so a changed entry reinstalls
+- [x] 0.0.6 for Stackfizz Databases (MySQL 8.4): zip entries stream to disk (a 600 MB test zip grew memory by 34 MB). The manifest has an optional `skip` glob list for debug files. `.stackfizz.json` accepts engine "mysql", and API_VERSION is 2. Add the 0.0.6 row to the release table once the 0.0.5 "published" row (PR #12) is on main
 - [ ] Add "webServer" to `PUBLISHED` in the Core release that ships with PHP Server's first Marketplace release (the hint and the dashboard "Add" stay hidden until then)
 - [ ] macOS cloudflared: add once Cloudflare's published checksums match the .tgz files (2026.11.2 didn't; GitHub's own digest did)
 - [x] Extension icon: option A "Stack + fizz" (teal #0F5C55, cream #F3E9D2, amber #F2A541). Source `media/stackfizz-icon.svg`, rendered to `media/stackfizz-icon.png` (256×256). Other options were B "Soda S" and C "Reload loop + phone" (looked like a power button)
@@ -121,4 +123,5 @@
 | 0.0.1 | 2026-11-28 | Marketplace (stable) | First public release, uploaded by hand |
 | 0.0.2 | 2026-11-28 | Marketplace (stable) | QR code for Preview from anywhere |
 | 0.0.3 | 2026-12-01 | Marketplace (stable) | One-click Preview from anywhere, no sign-in |
-| 0.0.4 | 2026-12-04 | not published yet | PHP, Caddy, Composer runtimes for PHP Server; single-file downloads by URL name; PHP Server hint (hidden until PHP Server is published). Ship with the Databases extension's MariaDB entries if they're ready |
+| 0.0.4 | 2026-12-04 | Marketplace (stable), uploaded 2026-12-05 | PHP, Caddy, Composer runtimes for PHP Server; single-file downloads by URL name; PHP Server hint (hidden until PHP Server is published). Uploaded from an older build that still listed the PHP NTS zips, which Smart App Control blocks |
+| 0.0.5 | 2026-12-05 | Marketplace (stable), uploaded by hand | PHP 8.5.13 TS only, and the sha256 ready marker, so a PHP that 0.0.4 installed is downloaded again. Tested on the user's PC with Smart App Control on: the TS build was downloaded again and the PHP site ran without blocks |

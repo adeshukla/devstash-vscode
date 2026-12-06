@@ -109,7 +109,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Databa
   };
 
   try {
-    core = await getCoreApi(vscode.extensions, { minApiVersion: 1 });
+    core = await getCoreApi(vscode.extensions, { minApiVersion: 2 });
   } catch (error) {
     if (error instanceof CoreTooOldError) {
       const update = t("Update Stackfizz");

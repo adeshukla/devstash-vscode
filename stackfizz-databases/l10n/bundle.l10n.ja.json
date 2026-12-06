@@ -8,6 +8,8 @@
   "Show logs": "ログを表示",
   "Stackfizz Databases: {0}": "Stackfizz Databases: {0}",
   "Restarting the database server…": "データベース サーバーを再起動しています…",
+  "Stackfizz needs an update to run MySQL": "MySQL を実行するには Stackfizz の更新が必要です",
+  "Your version of Stackfizz can't download MySQL {0}. Update the Stackfizz extension, then start the database server again.": "お使いの Stackfizz のバージョンでは MySQL {0} をダウンロードできません。Stackfizz 拡張機能を更新してから、データベースサーバーをもう一度起動してください。",
   "Update Stackfizz": "Stackfizz を更新",
   "Which database?": "どのデータベースですか?",
   "This workspace has no database yet.": "このワークスペースにはまだデータベースがありません。",

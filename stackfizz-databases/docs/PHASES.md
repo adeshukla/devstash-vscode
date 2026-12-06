@@ -12,7 +12,7 @@ Versions follow the suite rule: **odd minor = pre-release, even minor = release*
 
 ## v0.1: Pre-release: MySQL on Windows
 Build order, each step with its check (tests, then the real app):
-- [x] Manifest entry (MySQL 8.4.13.1 win32-x64, `cdn.mysql.com` allowed) → manifest JSON valid; `ensure()` with SHA-256 waits on Core's streaming extractor
+- [x] Manifest entry (MySQL 8.4.13.1 win32-x64, `cdn.mysql.com` allowed) → `ensure()` unpacks the real zip with SHA-256 checked (416 MB on disk)
 - [x] `my.ini` generator (pure) → unit tests (bind 127.0.0.1, `local_infile=0`, `secure_file_priv`, paths quoted)
 - [x] Init + start/stop provider `databases.mysql`, shared across windows (lock file, owner files, orphan cleanup) → runtime integration test (opt-in)
 - [x] Secure install (random root password, no anonymous users, no `test` DB, root only from this computer) → unit test for the SQL; runtime test checks it live

@@ -8,6 +8,8 @@
   "Show logs": "显示日志",
   "Stackfizz Databases: {0}": "Stackfizz Databases: {0}",
   "Restarting the database server…": "正在重启数据库服务器…",
+  "Stackfizz needs an update to run MySQL": "需要更新 Stackfizz 才能运行 MySQL",
+  "Your version of Stackfizz can't download MySQL {0}. Update the Stackfizz extension, then start the database server again.": "你的 Stackfizz 版本无法下载 MySQL {0}。请更新 Stackfizz 扩展,然后重新启动数据库服务器。",
   "Update Stackfizz": "更新 Stackfizz",
   "Which database?": "哪个数据库?",
   "This workspace has no database yet.": "此工作区还没有数据库。",
