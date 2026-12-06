@@ -2,6 +2,14 @@
 
 All notable changes to this extension are listed here. Versions with an odd minor number (0.1.x, 0.3.x) are pre-releases.
 
+## [0.0.7] - 2026-12-07
+### Added
+- MySQL 8.4.13.1 (Windows x64) is in the runtime list, for Stackfizz Databases. It is downloaded from cdn.mysql.com only when you ask for it, and checked against a pinned SHA-256.
+- Stackfizz PHP Server is suggested in PHP, Laravel and CMS projects: an "Add" button in the dashboard and a one-time hint.
+
+### Fixed
+- Unpacking a runtime with more than ten files no longer logs a "MaxListenersExceededWarning".
+
 ## [0.0.6] - 2026-12-06
 ### Changed
 - Large runtimes unpack with little memory. Each file in a zip is written to disk as it is unpacked, instead of the whole archive being held in memory first. A runtime can also leave out files it doesn't need, such as debug symbols, so less disk space is used.

@@ -300,6 +300,26 @@ describe("zip reader", () => {
     }
   });
 
+  it("unpacks many files, and one larger than a read chunk, without a listener-leak warning", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "stackfizz-x-"));
+    const warnings: Error[] = [];
+    const onWarning = (w: Error) => warnings.push(w);
+    process.on("warning", onWarning);
+    try {
+      const big = "0123456789".repeat(70_000);
+      const small = Array.from({ length: 20 }, (_, i) => ({ name: `f${i}.txt`, data: `file ${i}`, deflate: i % 2 === 0 }));
+      await writeFile(join(dir, "m.zip"), makeZip([...small, { name: "big.txt", data: big }]));
+      await extractArchive(join(dir, "m.zip"), "zip", join(dir, "out"));
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(await readdir(join(dir, "out"))).toHaveLength(21);
+      expect((await readFile(join(dir, "out", "big.txt"), "utf8")) === big).toBe(true);
+      expect(warnings.filter((w) => w.name === "MaxListenersExceededWarning")).toEqual([]);
+    } finally {
+      process.off("warning", onWarning);
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it("skips files matching the manifest's skip globs", async () => {
     const zip = makeZip([
       { name: "mysql/bin/mysqld.exe", data: "M" },
