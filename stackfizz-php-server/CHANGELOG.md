@@ -2,7 +2,7 @@
 
 All notable changes to this extension are listed here. Versions with an odd minor number (0.1.x, 0.3.x) are pre-releases.
 
-## [Unreleased]
+## [0.0.2] - 2026-12-07
 - Fixed: two VS Code windows starting a site at the same moment could both show the same site
 
 ## [0.0.1] - 2026-12-05

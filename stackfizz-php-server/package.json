@@ -2,7 +2,7 @@
   "name": "stackfizz-php",
   "displayName": "Stackfizz PHP Server: One-Click PHP Sites, Nothing to Install",
   "description": "%description%",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "devstash",
   "icon": "media/stackfizz-php-icon.png",
   "author": {
