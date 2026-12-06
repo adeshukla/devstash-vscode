@@ -205,7 +205,7 @@ export async function deactivate(): Promise<void> {
 async function suggestDatabases(context: vscode.ExtensionContext, site: PhpSite): Promise<void> {
   const key = "databasesHintShown";
   if (context.workspaceState.get<boolean>(key)) return;
-  const core = await getCoreApi(vscode.extensions).catch(() => undefined);
+  const core = await getCoreApi(vscode.extensions, { minApiVersion: 1 }).catch(() => undefined);
   const type = core && (await core.project.detect(site.folder.uri.fsPath)).type;
   if (type !== "cms" && type !== "laravel") return;
   if (await getOptionalApi(vscode.extensions, "databases")) return;
