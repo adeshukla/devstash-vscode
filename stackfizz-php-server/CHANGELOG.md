@@ -2,6 +2,9 @@
 
 All notable changes to this extension are listed here. Versions with an odd minor number (0.1.x, 0.3.x) are pre-releases.
 
+## [Unreleased]
+- Fixed: two VS Code windows starting a site at the same moment could both show the same site
+
 ## [0.0.1] - 2026-12-05
 First pre-release (0.1), Windows x64.
 - Start, stop and open PHP sites at `http://<folder>.localhost`, on PHP 8.5.13, the latest release with all security fixes; a project that asks for an older PHP runs on 8.5 and the log says so

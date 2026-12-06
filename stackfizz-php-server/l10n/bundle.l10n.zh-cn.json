@@ -41,8 +41,6 @@
   "Download from Microsoft": "从 Microsoft 下载",
   "PHP couldn't start. Windows Smart App Control or antivirus software may be blocking php.exe. Run Doctor for details.": "PHP 无法启动。可能是 Windows 智能应用控制或杀毒软件拦截了 php.exe。请运行诊断查看详情。",
   "PHP couldn't start: {0}": "PHP 无法启动：{0}",
-  "PHP ports {0} were taken by another program; trying other ports.": "PHP 端口 {0} 已被其他程序占用；正在尝试其他端口。",
-  "Other programs kept taking the ports PHP needs. Start the site again.": "其他程序一直占用 PHP 需要的端口。请重新启动站点。",
   "Windows blocked PHP": "Windows 拦截了 PHP",
   "Smart App Control (Windows 11) only runs programs Windows recognises. Stackfizz uses the PHP 8.5 build Windows knows, so this is rare: check your antivirus quarantine first. If Smart App Control still blocks PHP, turn it off in Windows Security > App & browser control > Smart App Control. Your antivirus keeps protecting you either way.": "智能应用控制 (Windows 11) 只运行 Windows 认识的程序。Stackfizz 使用 Windows 认识的 PHP 8.5 版本，所以这种情况很少见：请先检查杀毒软件的隔离区。如果智能应用控制仍然阻止 PHP，请在 Windows 安全中心 > 应用和浏览器控制 > 智能应用控制 中将其关闭。两种情况下杀毒软件都会继续保护你。",
   "Open Windows Security": "打开 Windows 安全中心",

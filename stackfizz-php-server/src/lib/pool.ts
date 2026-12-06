@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
+import { createServer, type AddressInfo } from "node:net";
 
 /**
  * A pool of PHP built-in web servers (php.exe -S) for one site, each on its own 127.0.0.1 port: one
@@ -18,6 +19,23 @@ export interface PoolOptions {
   /** Called when processes keep dying (bad php.ini, blocked by Windows): the pool has given up. */
   onFailed(message: string): void;
   spawn?: typeof spawn;
+}
+
+/**
+ * Free 127.0.0.1 ports chosen by the OS, all different. Never count up from a fixed port here: two VS Code
+ * windows starting a site at once would choose the same one, and on Windows two php.exe -S can share a port,
+ * so both sites would show the same pages.
+ */
+export async function freePorts(count: number): Promise<number[]> {
+  const servers = Array.from({ length: count }, () => createServer());
+  try {
+    // Held open together, so the OS can't hand out one port twice.
+    return await Promise.all(
+      servers.map((s) => new Promise<number>((resolve, reject) => s.once("error", reject).listen(0, "127.0.0.1", () => resolve((s.address() as AddressInfo).port)))),
+    );
+  } finally {
+    await Promise.all(servers.map((s) => new Promise<void>((resolve) => s.close(() => resolve()))));
+  }
 }
 
 /** Processes that die within 2 s of starting, this many times in a row: PHP can't run. */

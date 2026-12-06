@@ -41,8 +41,6 @@
   "Download from Microsoft": "Télécharger chez Microsoft",
   "PHP couldn't start. Windows Smart App Control or antivirus software may be blocking php.exe. Run Doctor for details.": "PHP n'a pas pu démarrer. Le contrôle intelligent des applications de Windows ou un antivirus bloque peut-être php.exe. Lancez le diagnostic pour en savoir plus.",
   "PHP couldn't start: {0}": "PHP n'a pas pu démarrer : {0}",
-  "PHP ports {0} were taken by another program; trying other ports.": "Les ports PHP {0} ont été pris par un autre programme ; essai d'autres ports.",
-  "Other programs kept taking the ports PHP needs. Start the site again.": "D'autres programmes ont continué à prendre les ports dont PHP a besoin. Redémarrez le site.",
   "Windows blocked PHP": "Windows a bloqué PHP",
   "Smart App Control (Windows 11) only runs programs Windows recognises. Stackfizz uses the PHP 8.5 build Windows knows, so this is rare: check your antivirus quarantine first. If Smart App Control still blocks PHP, turn it off in Windows Security > App & browser control > Smart App Control. Your antivirus keeps protecting you either way.": "Smart App Control (Windows 11) n'exécute que les programmes que Windows reconnaît. Stackfizz utilise la version de PHP 8.5 que Windows connaît, donc c'est rare : vérifiez d'abord la quarantaine de votre antivirus. Si Smart App Control bloque toujours PHP, désactivez-le dans Sécurité Windows > Contrôle des applications et du navigateur > Smart App Control. Votre antivirus continue de vous protéger dans les deux cas.",
   "Open Windows Security": "Ouvrir Sécurité Windows",

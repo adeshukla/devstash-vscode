@@ -1,7 +1,8 @@
 import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import { describe, expect, it } from "vitest";
-import { PhpPool } from "./pool";
+import { createServer } from "node:net";
+import { freePorts, PhpPool } from "./pool";
 
 /** A php.exe -S that prints its start line and one error, then exits at once (like a port another program holds). */
 function crashingSpawn(line: string, calls: string[][] = []) {
@@ -18,6 +19,18 @@ function crashingSpawn(line: string, calls: string[][] = []) {
     return child;
   }) as unknown as typeof import("node:child_process").spawn;
 }
+
+describe("freePorts", () => {
+  it("gives two windows starting at once different ports, free to listen on", async () => {
+    const ports = (await Promise.all([freePorts(2), freePorts(2)])).flat();
+    expect(new Set(ports).size).toBe(4);
+    for (const port of ports) {
+      const server = createServer();
+      await new Promise<void>((resolve, reject) => server.once("error", reject).listen(port, "127.0.0.1", resolve));
+      await new Promise((resolve) => server.close(resolve));
+    }
+  });
+});
 
 describe("PhpPool", () => {
   it("starts php -S quietly on 127.0.0.1 with the router last; gives up after repeated fast exits and reports PHP's own error without its timestamp", async () => {
