@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <!-- Stackfizz Databases Marketplace icon (option B "Fizzing cylinder", plum; chosen 2026-12-06): cream database cylinder + amber fizz. Source for stackfizz-databases-icon.png -->
+  <rect width="128" height="128" rx="28" fill="#3A2A4D"/>
+  <path d="M30 50 v46 a34 11 0 0 0 68 0 v-46" fill="#F3E9D2"/>
+  <path d="M30 66 a34 11 0 0 0 68 0" fill="none" stroke="#3A2A4D" stroke-width="5"/>
+  <path d="M30 82 a34 11 0 0 0 68 0" fill="none" stroke="#3A2A4D" stroke-width="5"/>
+  <ellipse cx="64" cy="50" rx="34" ry="11" fill="#F3E9D2" stroke="#3A2A4D" stroke-width="4"/>
+  <circle cx="94" cy="24" r="7" fill="#F2A541"/>
+  <circle cx="108" cy="13" r="4.5" fill="#F2A541"/>
+  <circle cx="80" cy="14" r="3.5" fill="#F2A541"/>
+</svg>

@@ -1,0 +1,219 @@
+{
+  "name": "stackfizz-databases",
+  "displayName": "Stackfizz Databases: One-Click Local Database, Nothing to Install",
+  "description": "%description%",
+  "version": "0.0.1",
+  "publisher": "devstash",
+  "author": {
+    "name": "Adesh Shukla"
+  },
+  "license": "MIT",
+  "homepage": "https://devstash.me",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adeshukla/devstash-vscode",
+    "directory": "stackfizz-databases"
+  },
+  "bugs": {
+    "url": "https://github.com/adeshukla/devstash-vscode/issues"
+  },
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "mysql",
+    "database",
+    "local database",
+    "sql",
+    "env",
+    "import sql"
+  ],
+  "galleryBanner": {
+    "color": "#3A2A4D",
+    "theme": "dark"
+  },
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "devstash.stackfizz"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "%untrusted%"
+    },
+    "virtualWorkspaces": false
+  },
+  "activationEvents": [
+    "workspaceContains:.stackfizz.json"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "devstack.db.start",
+        "title": "%command.start%",
+        "category": "%category%",
+        "icon": "$(play)"
+      },
+      {
+        "command": "devstack.db.stop",
+        "title": "%command.stop%",
+        "category": "%category%",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "devstack.db.create",
+        "title": "%command.create%",
+        "category": "%category%",
+        "icon": "$(add)"
+      },
+      {
+        "command": "devstack.db.open",
+        "title": "%command.open%",
+        "category": "%category%",
+        "icon": "$(table)"
+      },
+      {
+        "command": "devstack.db.import",
+        "title": "%command.import%",
+        "category": "%category%",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "devstack.db.export",
+        "title": "%command.export%",
+        "category": "%category%",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "devstack.db.copyConnection",
+        "title": "%command.copyConnection%",
+        "category": "%category%",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "devstack.db.autofill",
+        "title": "%command.autofill%",
+        "category": "%category%",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "devstack.db.remove",
+        "title": "%command.remove%",
+        "category": "%category%",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "devstack.db.settings",
+        "title": "%command.settings%",
+        "category": "%category%",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "devstack.db.openLink",
+        "title": "%command.openLink%",
+        "category": "%category%"
+      }
+    ],
+    "configuration": {
+      "title": "%config.title%",
+      "properties": {
+        "devstack.db.port": {
+          "type": "number",
+          "default": 3306,
+          "minimum": 1024,
+          "maximum": 65535,
+          "scope": "application",
+          "markdownDescription": "%config.port%"
+        },
+        "devstack.db.memoryMB": {
+          "type": "number",
+          "default": 128,
+          "minimum": 64,
+          "maximum": 65536,
+          "scope": "application",
+          "markdownDescription": "%config.memoryMB%"
+        },
+        "devstack.db.maxPacketMB": {
+          "type": "number",
+          "default": 64,
+          "minimum": 4,
+          "maximum": 1024,
+          "scope": "application",
+          "markdownDescription": "%config.maxPacketMB%"
+        },
+        "devstack.db.maxConnections": {
+          "type": "number",
+          "default": 50,
+          "minimum": 10,
+          "maximum": 1000,
+          "scope": "application",
+          "markdownDescription": "%config.maxConnections%"
+        },
+        "devstack.db.fastWrites": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "markdownDescription": "%config.fastWrites%"
+        },
+        "devstack.db.dataFolder": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "%config.dataFolder%"
+        }
+      }
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "devstack.db.openLink",
+          "when": "false"
+        }
+      ]
+    },
+    "views": {
+      "stackfizz": [
+        {
+          "type": "webview",
+          "id": "devstack.db.view",
+          "name": "%view.databases%"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "node esbuild.mjs --production",
+    "build": "node esbuild.mjs",
+    "build:prod": "node esbuild.mjs --production",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "vitest run src --passWithNoTests",
+    "package": "vsce package --no-dependencies",
+    "test:integration": "node esbuild.mjs && node scripts/build-integration.mjs && vscode-test"
+  },
+  "devDependencies": {
+    "@devstack/api": "workspace:*",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.20.0",
+    "@types/vscode": "1.105.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.1"
+  },
+  "pricing": "Free",
+  "l10n": "./l10n",
+  "dependencies": {
+    "mysql2": "^3.26.1",
+    "zod": "^4.6.7"
+  },
+  "icon": "media/stackfizz-databases-icon.png"
+}
