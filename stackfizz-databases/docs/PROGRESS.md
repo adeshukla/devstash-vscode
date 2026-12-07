@@ -5,7 +5,7 @@
 | Status | v0.1 built (MySQL 8.4), live server tests pass; manual checklist still to do |
 | Current version | 0.0.1 (not released) |
 | Working on | v0.1: MySQL on Windows |
-| Blocked by | Core 0.0.7 on the Marketplace (on main since 2026-12-07; the MySQL manifest entry ships there, not in 0.0.6; on 0.0.6 the start error and Doctor say to update Stackfizz) |
+| Blocked by | Nothing in Core: 0.0.7 is on the Marketplace since 2026-12-07 (the MySQL manifest entry ships there, not in 0.0.6; on 0.0.6 the start error and Doctor say to update Stackfizz) |
 | Last updated | 2026-12-07 |
 
 ## Scaffold (done 2026-12-05)

@@ -2,7 +2,7 @@
 
 All notable changes to this extension are listed here. Versions with an odd minor number (0.1.x, 0.3.x) are pre-releases.
 
-## [Unreleased]
+## [0.0.1] - 2026-12-08
 ### Added
 - Runs MySQL 8.4 LTS on Windows: downloaded through Stackfizz (SHA-256 checked), one server for every project and window, stopped when the last window closes.
 - Create Database: a `utf8mb4` database and a user that can reach only that database; several per project, listed in `.stackfizz.json`.

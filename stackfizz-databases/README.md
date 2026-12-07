@@ -2,7 +2,7 @@
 
 **A local MySQL database for your projects, in one click.** No installer, no admin rights, no root account without a password. Create a database for your project, let it fill in `.env` or `wp-config.php` for you, and get to `php artisan migrate` or the CMS installer in under a minute.
 
-> **Status: pre-release (v0.1), Windows only.** Not published yet.
+> **Status: pre-release (0.1), Windows x64 only.** macOS and Linux are planned for 0.2.
 
 ## What it does
 - **Runs MySQL 8.4 LTS for you.** The first start downloads Oracle's official Windows build (about 270 MB, checked against a pinned SHA-256) through Stackfizz. One server serves all your projects and every VS Code window, and it stops when the last window closes.
@@ -39,7 +39,7 @@ MySQL's Windows programs are signed by Oracle, so Smart App Control lets them ru
 
 ## Requirements
 - Visual Studio Code 1.105 or newer (also Cursor, Windsurf and other editors that use Open VSX)
-- Stackfizz (installed for you)
+- Stackfizz 0.0.7 or newer (installed for you)
 - Microsoft Visual C++ 2015–2022 Redistributable (x64); Doctor links to it if it's missing
 
 ## Privacy
