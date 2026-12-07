@@ -4,11 +4,12 @@
 //   $env:STACKFIZZ_MYSQL_DIR = "<folder with bin\mysqld.exe>"; corepack pnpm test:integration
 import * as assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { isAlive } from "../../../stackfizz/src/lib/pidFiles";
-import { createDatabase, runRead, runWrite, shutdown, useServerKey, withConnection } from "../../src/lib/db";
+import { createDatabase, dropDatabase, listTables, page, runRead, runWrite, shutdown, useServerKey, withConnection } from "../../src/lib/db";
+import { exportSql, importSql } from "../../src/lib/dump";
 import { DEFAULT_SETTINGS } from "../../src/lib/myIni";
 import { generatePassword } from "../../src/lib/secrets";
 import { MySqlServer } from "../../src/lib/server";
@@ -74,6 +75,36 @@ function ramMB(pid: number): number {
     const seen = await runRead(a, "SHOW DATABASES");
     assert.ok(!seen.rows.some(([d]) => d === "app-b"), "app-a can't see app-b");
     await assert.rejects(runRead({ ...a, database: "app-b" }, "SELECT 1"));
+  });
+
+  test("stays up after every start (init-file race in 0.0.1)", async () => {
+    for (let i = 0; i < 10; i++) {
+      await server.stop(rootPw);
+      await server.start(settings, rootPw);
+      await new Promise((r) => setTimeout(r, 1000));
+      assert.ok(await server.live(), `server died after start ${i + 1}`);
+    }
+  });
+
+  test("export and import keep the data (.sql and .sql.gz); the viewer reads it; remove drops it", async () => {
+    const pw = generatePassword();
+    await createDatabase(PORT, rootPw, "dump", "dump", pw);
+    const login = { port: PORT, user: "dump", password: pw, database: "dump" };
+    await runWrite(login, "CREATE TABLE notes (id INT PRIMARY KEY, text VARCHAR(50))");
+    await runWrite(login, "INSERT INTO notes VALUES (1, 'Héllo नमस्ते 🎉'), (2, NULL)");
+    for (const name of ["dump.sql", "dump.sql.gz"]) {
+      const o = { ...login, binDir: server.binDir, tmpDir: join(root, "tmp"), file: join(root, name), signal: new AbortController().signal, onProgress: () => undefined };
+      await exportSql(o);
+      if (name === "dump.sql") assert.match(readFileSync(o.file, "utf8"), /CREATE TABLE `notes`/);
+      await runWrite(login, "DELETE FROM notes");
+      await importSql(o);
+      const r = await runRead(login, "SELECT text FROM notes ORDER BY id");
+      assert.deepEqual(r.rows, [["Héllo नमस्ते 🎉"], [null]]);
+    }
+    assert.deepEqual((await listTables(login)).map((t) => t.name), ["notes"]);
+    assert.equal((await page(login, "notes", 0)).rows.length, 2);
+    await dropDatabase(PORT, rootPw, "dump", "dump");
+    await assert.rejects(runRead(login, "SELECT 1"));
   });
 
   test("stop leaves no mysqld running", async () => {
