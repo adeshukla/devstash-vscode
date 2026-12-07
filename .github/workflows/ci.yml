@@ -35,7 +35,7 @@ jobs:
             node stackfizz-php-server/scripts/fetch-test-runtimes.mjs "$RUNNER_TEMP/stackfizz-runtimes"
             export STACKFIZZ_TEST_RUNTIMES="$RUNNER_TEMP/stackfizz-runtimes"
           fi
-          for pkg in stackfizz stackfizz-utilities stackfizz-theme stackfizz-php; do
+          for pkg in stackfizz stackfizz-utilities stackfizz-theme stackfizz-php stackfizz-databases; do
             if [ "$RUNNER_OS" = "Linux" ]; then
               xvfb-run -a pnpm --filter "$pkg" test:integration
             else
