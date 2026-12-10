@@ -2,7 +2,7 @@
   "name": "stackfizz-utilities",
   "displayName": "Stackfizz Minify & Format",
   "description": "%description%",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "devstash",
   "author": {
     "name": "Adesh Shukla"

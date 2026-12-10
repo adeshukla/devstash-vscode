@@ -2,8 +2,8 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Released: 0.2.0 on the VS Code Marketplace (encoders open) |
-| Current version | 0.2.0 (published 2026-12-01) |
+| Status | Released: 0.2.1 on the VS Code Marketplace and Open VSX (encoders open) |
+| Current version | 0.2.1 (release run 2026-12-10) |
 | Working on | v0.2: more languages, optimize tools, easier access (user feedback, 2026-11-30) |
 | Blocked by | – |
 | Last updated | 2026-11-30 |
@@ -138,3 +138,4 @@ Formatting times in Node: Python 7 ms, Go 3 ms, SQL 4 ms, Angular 18 ms, Svelte 
 | Version | Date | Channel | Notes |
 | --- | --- | --- | --- |
 | 0.2.0 | 2026-12-01 | VS Code Marketplace, release | First release, uploaded by hand (verified: the live listing has the final description, FAQ and images). Tag `stackfizz-utilities@v0.2.0` on main; its release run failed only at the publish steps (Trusted Publishing and the Open VSX token aren't set up), which changed nothing. Open VSX: not published yet, planned with the next release once publishing is automated |
+| 0.2.1 | 2026-12-10 | VS Code Marketplace and Open VSX, release | README links to devstash.me/extensions/minify-format; first Open VSX publish (namespace devstash). Published by the release workflow from tag `stackfizz-utilities@v0.2.1`; no code changes |
