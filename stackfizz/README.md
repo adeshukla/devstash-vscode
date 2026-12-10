@@ -2,6 +2,8 @@
 
 Live Server with instant reload, and one click to see your site on a phone: scan a QR code on the same Wi-Fi, or get a private link that works anywhere, even on mobile data, with no sign-in. Also a port manager that tells you what's blocking a port, and one dashboard for every local service. Free, open source, no account, no telemetry.
 
+More about it, with a live demo: [devstash.me/extensions/live-server](https://devstash.me/extensions/live-server).
+
 ## Quick start
 1. Open a folder with an `index.html`.
 2. Click the Stackfizz icon in the Activity Bar, then **Start** under Live Server. Your browser opens `http://localhost:5510`.

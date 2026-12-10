@@ -2,6 +2,11 @@
 
 All notable changes to this extension are listed here. Versions with an odd minor number (0.1.x, 0.3.x) are pre-releases.
 
+## [0.0.8] - 2026-12-10
+### Added
+- Also published on Open VSX, for editors that install extensions from there.
+- The README links to the extension's page on devstash.me, with a live demo.
+
 ## [0.0.7] - 2026-12-07
 ### Added
 - MySQL 8.4.13.1 (Windows x64) is in the runtime list, for Stackfizz Databases. It is downloaded from cdn.mysql.com only when you ask for it, and checked against a pinned SHA-256.
