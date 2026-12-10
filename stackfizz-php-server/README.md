@@ -2,6 +2,8 @@
 
 **Run PHP sites without installing a server.** Open a PHP folder, click **Start**, and it's live at `http://<folder>.localhost:8080`. You don't need XAMPP, WAMP or an Apache setup, and there's no hosts file or PATH to edit and no admin rights needed. PHP, the web server and Composer download once and run inside VS Code.
 
+More about it, with a live demo: [devstash.me/extensions/php-server](https://devstash.me/extensions/php-server).
+
 > **Status: pre-release (0.1), Windows x64 only.** macOS and Linux are planned for 0.2.
 
 ## What you get
