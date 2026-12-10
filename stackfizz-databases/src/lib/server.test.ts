@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
+import { createServer, type AddressInfo } from "node:net";
 import { join } from "node:path";
 import { databaseNames, freeName, parseJsonObject, withDatabase, withoutDatabase } from "./projectConfig";
-import { blockedOr, BlockedError, minimalEnv, rootInitSql } from "./server";
+import { answers, blockedOr, BlockedError, minimalEnv, rootInitSql } from "./server";
 
 describe("rootInitSql", () => {
   it("sets root's password, keeps root local and removes anonymous users and the test database", () => {
@@ -15,6 +16,23 @@ describe("rootInitSql", () => {
   it("refuses passwords that could break out of the SQL string", () => {
     expect(() => rootInitSql("x'; DROP DATABASE a; --aaaaaaaa")).toThrow();
     expect(() => rootInitSql("short")).toThrow();
+  });
+});
+
+describe("answers", () => {
+  const listen = async (greeting?: string) => {
+    const s = createServer((c) => void (c.on("error", () => undefined), greeting && c.write(greeting)));
+    await new Promise<void>((r) => s.listen(0, "127.0.0.1", r));
+    return { port: (s.address() as AddressInfo).port, close: () => s.close() };
+  };
+  it("waits for the greeting: an open port alone isn't a ready server", async () => {
+    const silent = await listen();
+    const ready = await listen("J");
+    expect(await answers(silent.port, 100)).toBe(false);
+    expect(await answers(ready.port)).toBe(true);
+    silent.close();
+    ready.close();
+    expect(await answers(ready.port)).toBe(false);
   });
 });
 

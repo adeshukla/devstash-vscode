@@ -54,6 +54,12 @@ export class MySqlService implements ServiceProvider {
     return this.lock?.port;
   }
 
+  /** The port, only if the server really answers; a server that died is forgotten, so the next action restarts it. */
+  async livePort(): Promise<number | undefined> {
+    if (this.lock && !(await this.server?.live())) this.lock = undefined;
+    return this.lock?.port;
+  }
+
   /** bin folder of the installed MySQL, once downloaded. */
   get binDir(): string | undefined {
     return this.server?.binDir;

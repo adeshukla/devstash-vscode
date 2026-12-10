@@ -143,7 +143,7 @@ export class Projects {
   async autofill(arg?: unknown): Promise<void> {
     const db = await this.pick(arg);
     if (!db) return;
-    const port = this.service.port ?? (await this.ensureRunning());
+    const port = await this.ensureRunning();
     const password = await this.password(db.name);
     if (port === undefined || !password) return;
     const c = { host: "127.0.0.1", port, database: db.name, user: userFor(db.name), password };
@@ -251,7 +251,7 @@ export class Projects {
 
   /** Port, user and password of a project database, starting the server if needed. */
   async login(name: string): Promise<{ port: number; user: string; password: string } | undefined> {
-    const port = this.service.port ?? (await this.ensureRunning());
+    const port = await this.ensureRunning();
     if (port === undefined) return undefined;
     let password = await this.password(name);
     if (!password) {
@@ -299,7 +299,8 @@ export class Projects {
   }
 
   private async ensureRunning(): Promise<number | undefined> {
-    if (this.service.port !== undefined) return this.service.port;
+    const live = await this.service.livePort();
+    if (live !== undefined) return live;
     const status = await vscode.window.withProgress({ location: vscode.ProgressLocation.Window, title: t("Starting the database server…") }, () => this.service.start());
     if (status.state !== "running") {
       if (status.message) void vscode.window.showWarningMessage(status.message);

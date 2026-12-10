@@ -61,7 +61,7 @@ export class MySqlServer {
     if (!text) return undefined;
     try {
       const j = JSON.parse(text) as Partial<Lock>;
-      if (Number.isInteger(j.pid) && Number.isInteger(j.port) && isAlive(j.pid!) && (await canConnect(j.port!))) return { pid: j.pid!, port: j.port! };
+      if (Number.isInteger(j.pid) && Number.isInteger(j.port) && isAlive(j.pid!) && (await answers(j.port!))) return { pid: j.pid!, port: j.port! };
     } catch {
       // Malformed: stale.
     }
@@ -107,7 +107,7 @@ export class MySqlServer {
         if (!child.pid) throw new BlockedError("mysqld.exe");
         const lock: Lock = { pid: child.pid, port: settings.port };
         for (let i = 0; i < 600; i++) {
-          if (await Promise.race([canConnect(settings.port), failed])) {
+          if (await Promise.race([answers(settings.port), failed])) {
             await writeFile(join(this.o.root, "lock.json"), JSON.stringify(lock));
             await this.addOwner();
             this.o.log(`MySQL started (PID ${lock.pid}, 127.0.0.1:${lock.port}).`);
@@ -269,7 +269,11 @@ function run(file: string, args: string[], timeoutMs: number): Promise<void> {
   });
 }
 
-export function canConnect(port: number, timeoutMs = 500): Promise<boolean> {
+/**
+ * True once MySQL sends its greeting. An open port isn't enough: MySQL opens it before it reads
+ * --init-file, and we delete that file when the server is ready (0.0.1 deleted it too early).
+ */
+export function answers(port: number, timeoutMs = 2000): Promise<boolean> {
   return new Promise((resolve) => {
     const socket = connect(port, "127.0.0.1");
     const done = (ok: boolean) => {
@@ -277,8 +281,9 @@ export function canConnect(port: number, timeoutMs = 500): Promise<boolean> {
       resolve(ok);
     };
     socket.setTimeout(timeoutMs, () => done(false));
-    socket.once("connect", () => done(true));
+    socket.once("data", () => done(true));
     socket.once("error", () => done(false));
+    socket.once("close", () => done(false));
   });
 }
 

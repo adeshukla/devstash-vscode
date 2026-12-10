@@ -26,4 +26,11 @@ suite("Stackfizz Databases in VS Code", () => {
     const api = vscode.extensions.getExtension(ID)!.exports as Record<string, unknown>;
     for (const fn of ["listDatabases", "getConnection", "getPassword"]) assert.equal(typeof api[fn], "function", fn);
   });
+
+  // The MySQL download is Windows x64 only until v0.2; everywhere else Start must say so.
+  (process.platform === "win32" && process.arch === "x64" ? test.skip : test)("Start explains that the server is Windows only", async () => {
+    const s = await vscode.commands.executeCommand<{ state: string; message?: string }>("devstack.db.start");
+    assert.equal(s.state, "error");
+    assert.match(s.message ?? "", /runs on Windows \(x64\) for now/);
+  });
 });
