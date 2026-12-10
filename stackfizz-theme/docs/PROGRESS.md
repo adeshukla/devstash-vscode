@@ -3,10 +3,10 @@
 | Field | Value |
 | --- | --- |
 | Status | v0.1 code done; manual editor check open |
-| Current version | 0.2.0 (release, packaged, not published) |
+| Current version | 0.2.1 (0.2.0 on the Marketplace; 0.2.1 adds Open VSX and the devstash.me link) |
 | Working on | v0.2: first release (themes, editor, fonts) |
 | Blocked by | – |
-| Last updated | 2026-11-30 |
+| Last updated | 2026-12-10 |
 
 ## Scaffold (done)
 - [x] Folder, package.json, build (esbuild), tests (Vitest), launch config

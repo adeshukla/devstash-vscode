@@ -4,6 +4,11 @@ All notable changes to this extension are listed here. Versions with an odd mino
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-10
+### Added
+- Also published on Open VSX.
+- README links to the extension's page on devstash.me, with a live demo.
+
 ## [0.2.0] - 2026-12-02
 First release.
 

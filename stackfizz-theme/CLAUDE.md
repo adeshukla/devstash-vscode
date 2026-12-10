@@ -11,9 +11,9 @@ This extension works on its own.
 4. `docs/TECH.md`, `docs/SECURITY.md`, `docs/INTEGRATION.md`
 5. Suite rules: `../CLAUDE.md`, `../docs/SECURITY-PLAN.md`, `../docs/UX-GUIDELINES.md`
 
-## Current state (2026-12-02)
-- **Version 0.2.0 (first release), code and listing done.** PR [adeshukla/devstash-vscode#3](https://github.com/adeshukla/devstash-vscode/pull/3) (branch `stackfizz-theme`) is stacked on #2 (`stackfizz-utilities`); CI green on Windows, macOS, Linux.
-- **Not published.** Waiting on the user: required reviewers on the `marketplace`/`openvsx` GitHub environments, the `devstash` Marketplace publisher with Trusted Publishing, the Open VSX namespace + `OVSX_PAT`, a manual font-install check after a full VS Code restart, then the tag `stackfizz-theme@v0.2.0` (see `docs/PUBLISH.md`). The pushed tag `stackfizz-theme@v0.1.0` was never published; leave it or delete it after 0.2.0 ships.
+## Current state (2026-12-10)
+- **0.2.0 is on the Marketplace** (published without a git tag). **0.2.1** adds the devstash.me link in the README and is the first tagged release (`stackfizz-theme@v0.2.1`) and the first on Open VSX; the user approves `openvsx` and `marketplace` in the Release run.
+- The tag `stackfizz-theme@v0.1.0` was never published; leave it or delete it.
 - **Ideas for next versions** (not started; ask before building, and demo visual changes first per the user's global rule): a "Switch Preset" Command Palette pick with live preview (0.1.x); theme from an image, focus mode that dims code outside the current block (0.2).
 
 ## Map
@@ -36,7 +36,7 @@ This extension works on its own.
 - **The main folder may be shared.** Other sessions work on `stackfizz-utilities` in the same checkout. Check `git status` first; if it holds someone else's uncommitted work, do yours in a separate worktree (`git worktree add --detach <dir> origin/stackfizz-theme`) and push `HEAD:refs/heads/stackfizz-theme`. Never stash or discard their changes.
 - **The git remote is `origin`** (`adeshukla/devstash-vscode`). `backup` points at a repo that doesn't exist.
 - **Fonts:** VS Code only sees a newly installed font after a **full restart**, not Reload Window. The panel shows "installed, restart VS Code" via `onDisk`.
-- **README images** (`media/readme/`) load from the release tag URL (`…/stackfizz-theme%40v0.2.0/…`): bump that in `README.md` with each version. They were rendered from the real palette and panel script; keep it that way (no mock-ups).
+- **README images** (`media/readme/`) load from the release tag URL (`…/stackfizz-theme%40v0.2.1/…`): bump that in `README.md` with each version. They were rendered from the real palette and panel script; keep it that way (no mock-ups).
 - **Integration tests** need VS Code 1.105 in `.vscode-test/`; locally it was a junction to `../stackfizz-utilities/.vscode-test/vscode-win32-x64-archive-1.105.0` to avoid a download.
 - Before tagging: bump `version`, add the CHANGELOG entry, keep `.vscodeignore` an allowlist (`vsce ls` must show only dist, themes, l10n, package*.json, icons, README, CHANGELOG, LICENSE).
 
