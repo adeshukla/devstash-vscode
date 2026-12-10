@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Status | v0.1 code done; manual editor check open |
-| Current version | 0.2.1 (0.2.0 on the Marketplace; 0.2.1 adds Open VSX and the devstash.me link) |
+| Current version | 0.2.1 on Open VSX (2026-12-10); Marketplace still 0.2.0 (Trusted Publishing for `devstash` not set up: OIDC exchange 401) |
 | Working on | v0.2: first release (themes, editor, fonts) |
 | Blocked by | – |
 | Last updated | 2026-12-10 |
@@ -33,6 +33,7 @@
 - [x] 2026-12-01: 0.1.1 listing: README screenshots generated from the real palette and panel script (`media/readme/`, kept out of the VSIX), pre-release note, preset count 25 in all 8 descriptions, publish kit in `docs/PUBLISH.md`; CI green on Windows, macOS, Linux (PR #3)
 - [x] 2026-12-02, from the user's review ("not modern, weak colour combinations, poor separation, want deeper control, simple panel"): presets rebuilt as 13 hand-designed Night+Day palettes in four families (Neon, Clean, Pastel, Contrast) + From your colour, picked from a demo after two rejected rounds; **Make it yours** (every syntax colour with bold/italic, every window colour, per Night/Day, live mini preview that lights up what a row changes, readability check + Fix); **Save as my theme** (Yours tab, delete with confirmation); **Night | Day** switch at the top of the panel; removed effect sliders, contrast levels, accent presets and the old "Your colours" section; stored choices migrate field by field (text & fonts survive). 283 unit tests (fewer combinations, same checks); README rewritten with new images
 - [x] 2026-12-02: first **release** is 0.2.0, not a pre-release (user's call): even minor per the suite rule; title "Stackfizz Theme: Neon, Pastel & Custom Colors", new short description in 8 languages, README opening rewritten, images load from the `stackfizz-theme@v0.2.0` tag. 0.1.x was never published
+- [x] 2026-12-10: **0.2.1 published on Open VSX** (tag `stackfizz-theme@v0.2.1`, run 48524646614): README links devstash.me/extensions/theme. The Marketplace job failed (OIDC 401), so the Marketplace keeps 0.2.0 until Trusted Publishing is set up and the job is re-run. The `openvsx`/`marketplace` environments had no required reviewers, so both jobs ran without approval
 - [ ] Before publishing: manual test on a second machine (user doing it), README screenshots, test in Cursor/Open VSX editor, Marketplace publisher + Trusted Publishing set up, commit + tag `stackfizz-theme@v0.1.0`
 - [ ] **Manual check of font install** on Windows (then macOS, Linux): install a font, restart VS Code, confirm it's used; confirm the HKCU entry and the licence file
 - [x] Panel UI exercised in a browser harness with the real panel script (2026-11-30): preset switch applies its effects, colour picker → warning → Fix, ↺ back to preset, colours kept across presets, slider messages
