@@ -2,6 +2,8 @@
 
 **Format and minify code in one click, in 25+ languages.** PHP mixed with HTML, Blade, Angular, Vue, Svelte, Python, Go, SQL and every web language. No config files to write, nothing else to install, nothing sent online.
 
+More about it, with a live demo: [devstash.me/extensions/minify-format](https://devstash.me/extensions/minify-format).
+
 ![Format a PHP template in one click: the HTML around the PHP is indented](https://raw.githubusercontent.com/adeshukla/devstash-vscode/main/stackfizz-utilities/media/readme/format-php.png)
 
 ## Format in one click

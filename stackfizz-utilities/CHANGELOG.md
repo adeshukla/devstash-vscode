@@ -2,6 +2,10 @@
 
 All notable changes to this extension are listed here. Versions with an odd minor number (0.1.x, 0.3.x) are pre-releases.
 
+## [0.2.1] - 2026-12-10
+- Now also published on Open VSX (VSCodium, Cursor, Windsurf and other editors).
+- The description links to the extension's page on devstash.me, with a live demo.
+
 ## [0.2.0] - 2026-11-30
 First release.
 
