@@ -2,7 +2,7 @@
   "name": "stackfizz-databases",
   "displayName": "Stackfizz Databases: One-Click Local Database, Nothing to Install",
   "description": "%description%",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "publisher": "devstash",
   "author": {
     "name": "Adesh Shukla"
