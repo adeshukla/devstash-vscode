@@ -2,6 +2,8 @@
 
 **A local MySQL database for your projects, in one click.** No installer, no admin rights, no root account without a password. Create a database for your project, let it fill in `.env` or `wp-config.php` for you, and get to `php artisan migrate` or the CMS installer in under a minute.
 
+More about it, with a live demo: [devstash.me/extensions/databases](https://devstash.me/extensions/databases).
+
 > **Status: pre-release (0.1), Windows x64 only.** macOS and Linux are planned for 0.2.
 
 ## What it does
