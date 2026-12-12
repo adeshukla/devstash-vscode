@@ -1,14 +1,21 @@
 # devstash VS Code extensions
 
-Free, open-source (MIT) VS Code extensions that replace XAMPP-, Laragon- and Herd-style local servers **inside VS Code**: no Docker required, on Windows, macOS and Linux, with no account and no paid tier.
+Free, open-source (MIT) VS Code extensions: a live server with phone preview, one-click local PHP and database servers, a theme and code formatters. No account, no paid tier, no telemetry.
 
-## Folders
+## Published extensions
 
-| Folder | What it is | Status |
-| --- | --- | --- |
-| [`stackfizz/`](stackfizz) | **Stackfizz**: Live Server with instant reload, phone preview, port manager and Doctor | Pre-release |
-| [`stackfizz-utilities/`](stackfizz-utilities) | **Stackfizz Minify & Format**: minify/unminify JSON, JavaScript and CSS, whitespace and line-ending tools | In development |
-| [`shared-api/`](shared-api) | Shared API types, bundled into the extensions (not published on its own) | v1 |
+All five are published under the `devstash` publisher on the VS Code Marketplace and Open VSX. Versions below match each extension's `package.json`.
+
+| Folder | What it is | Version | Install | Platforms |
+| --- | --- | --- | --- | --- |
+| [`stackfizz/`](stackfizz) | **Stackfizz**: Live Server with instant reload, phone preview, port manager and Doctor | 0.0.8 | [Marketplace](https://marketplace.visualstudio.com/items?itemName=devstash.stackfizz) · [Open VSX](https://open-vsx.org/extension/devstash/stackfizz) | Windows, macOS, Linux. "Preview from anywhere" works on Windows and Linux only (no macOS yet) |
+| [`stackfizz-php-server/`](stackfizz-php-server) | **Stackfizz PHP Server**: one-click PHP sites (PHP, Caddy, Composer); needs Stackfizz | 0.0.3 (pre-release) | [Marketplace](https://marketplace.visualstudio.com/items?itemName=devstash.stackfizz-php) · [Open VSX](https://open-vsx.org/extension/devstash/stackfizz-php) | Windows x64 only |
+| [`stackfizz-databases/`](stackfizz-databases) | **Stackfizz Databases**: one-click local MySQL 8.4; needs Stackfizz | 0.0.3 (pre-release) | [Marketplace](https://marketplace.visualstudio.com/items?itemName=devstash.stackfizz-databases) · [Open VSX](https://open-vsx.org/extension/devstash/stackfizz-databases) | Windows x64 only |
+| [`stackfizz-theme/`](stackfizz-theme) | **Stackfizz Theme**: colour themes, custom colours and optional font install | 0.2.1 | [Marketplace](https://marketplace.visualstudio.com/items?itemName=devstash.stackfizz-theme) · [Open VSX](https://open-vsx.org/extension/devstash/stackfizz-theme) | Windows, macOS, Linux |
+| [`stackfizz-utilities/`](stackfizz-utilities) | **Stackfizz Minify & Format**: minify/unminify and format for many languages | 0.2.1 | [Marketplace](https://marketplace.visualstudio.com/items?itemName=devstash.stackfizz-utilities) · [Open VSX](https://open-vsx.org/extension/devstash/stackfizz-utilities) | Windows, macOS, Linux |
+| [`shared-api/`](shared-api) | Shared API types, bundled into the extensions (not published on its own) | 1.0.0 | – | – |
+
+Platform support comes from the code and each extension's README: PHP Server and Databases refuse to start outside Windows x64, and the runtime manifest ([`stackfizz/runtimes/manifest.json`](stackfizz/runtimes/manifest.json)) lists PHP, Caddy, Composer and MySQL only for `win32-x64`.
 
 ### Planned extensions
 
@@ -16,12 +23,9 @@ Each gets its own `stackfizz-<name>/` folder when work on it starts. Plans and o
 
 | Planned folder | For | Needs |
 | --- | --- | --- |
-| `stackfizz-php-server` | PHP developers (WordPress, Laravel, plain PHP) | Stackfizz |
-| `stackfizz-databases` | Anyone using a database | Stackfizz |
 | `stackfizz-mail-share` | Apps that send email, client demos, webhooks | Stackfizz |
 | `stackfizz-ai-agents` | Copilot, Claude and Cursor users | Stackfizz (Databases recommended) |
 | `stackfizz-container-templates` | Docker or Podman users | Stackfizz + a container engine |
-| `stackfizz-theme` | Everyone | Nothing |
 
 Every extension folder has the same layout:
 
@@ -56,4 +60,4 @@ README.md            the Marketplace page (user-facing)
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Runtimes the extensions download (PHP, MariaDB, Nginx and others) keep their own licenses, listed in [docs/LEGAL-COMPLIANCE.md](docs/LEGAL-COMPLIANCE.md).
+MIT. See [LICENSE](LICENSE). Runtimes the extensions download (PHP, Caddy, Composer, MySQL, cloudflared) keep their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and [docs/LEGAL-COMPLIANCE.md](docs/LEGAL-COMPLIANCE.md).

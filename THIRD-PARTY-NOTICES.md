@@ -113,3 +113,13 @@ Production dependencies bundled into the extensions:
 - source-map-js (1.2.4): BSD-3-Clause
 - sax (1.6.1): BlueOak-1.0.0
 - tslib (2.9.1): 0BSD
+
+## Downloaded runtimes (not bundled)
+
+These are not shipped inside any extension. Stackfizz downloads them on request from the hosts in `stackfizz/runtimes/manifest.json` and checks a pinned SHA-256 first. Each keeps its own license.
+
+- PHP (8.5.13, win32-x64): PHP License 3.01, https://www.php.net/license/3_01.txt
+- Caddy (2.11.9, win32-x64): Apache-2.0, https://github.com/caddyserver/caddy/blob/v2.11.9/LICENSE
+- Composer (2.11.3, win32-x64): MIT, https://github.com/composer/composer/blob/2.11.3/LICENSE
+- MySQL Community Server (8.4.13.1, win32-x64): GPL-2.0 with the Universal FOSS Exception, https://github.com/mysql/mysql-server/blob/mysql-8.4.13/LICENSE
+- cloudflared (2026.11.2, win32-x64, win32-arm64, linux-x64, linux-arm64): Apache-2.0, https://github.com/cloudflare/cloudflared/blob/2026.11.2/LICENSE
